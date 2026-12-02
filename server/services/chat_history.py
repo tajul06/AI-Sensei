@@ -1,4 +1,7 @@
-from supabase import acreate_client, AsyncClient
+try:
+    from supabase import acreate_client, AsyncClient
+except ImportError:
+    from supabase._async.client import AsyncClient, create_client as acreate_client
 from config.settings import SUPABASE_URL, SUPABASE_SECRET_KEY
 
 _async_supabase: AsyncClient | None = None
