@@ -7,11 +7,12 @@ Supports both sync and async operations.
 import asyncio
 import os
 import re
+import uuid
 from pathlib import Path
 from typing import List, Tuple
 from datetime import datetime
 
-from langchain_community.document_loaders import PyPDFLoader
+from pypdf import PdfReader
 from langchain_core.documents import Document
 
 from config.perser import load_with_pymupdf4llm
@@ -22,6 +23,35 @@ from logger import logger
 
 UPLOAD_DIR = "./uploaded_docs"
 Path(UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
+UPLOAD_CHUNK_SIZE = 1024 * 1024  # 1 MB
+DEFAULT_MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_SIZE_MB", "25")) * 1024 * 1024
+
+
+def _stream_file_to_disk(
+    src_file,
+    dest_path: Path,
+    chunk_size: int = UPLOAD_CHUNK_SIZE,
+    max_bytes: int = DEFAULT_MAX_UPLOAD_BYTES,
+) -> int:
+    """Stream src_file to dest_path in bounded chunks, enforcing max_bytes."""
+    total_bytes = 0
+    try:
+        with open(dest_path, "wb") as out:
+            while True:
+                chunk = src_file.read(chunk_size)
+                if not chunk:
+                    break
+                total_bytes += len(chunk)
+                if max_bytes is not None and total_bytes > max_bytes:
+                    raise ValueError(
+                        f"Uploaded file '{dest_path.name}' exceeds maximum allowed size of {max_bytes} bytes"
+                    )
+                out.write(chunk)
+    except Exception:
+        if dest_path.exists():
+            dest_path.unlink(missing_ok=True)
+        raise
+    return total_bytes
 
 
 def sanitize_filename(filename: str) -> str:
@@ -76,15 +106,22 @@ def sanitize_filename(filename: str) -> str:
     return filename
 
 
-async def save_uploaded_files_async(uploaded_files) -> List[Tuple[str, str]]:
+async def save_uploaded_files_async(
+    uploaded_files,
+    max_bytes: int = DEFAULT_MAX_UPLOAD_BYTES,
+) -> List[Tuple[str, str]]:
     """
-    Save uploaded files to disk asynchronously.
+    Save uploaded files to disk asynchronously with collision-resistant filenames.
+    
+    Generates unique filenames using pattern: {timestamp}_{uuid8}_{original_filename}
+    This prevents race conditions when multiple users upload files with identical names.
     
     Args:
         uploaded_files: List of UploadFile objects
         
     Returns:
-        List of (file_path, filename) tuples
+        List of (file_path, original_filename) tuples
+        Note: file_path contains unique filename, original_filename preserved for logging
     """
     file_entries: List[Tuple[str, str]] = []
     
@@ -100,7 +137,14 @@ async def save_uploaded_files_async(uploaded_files) -> List[Tuple[str, str]]:
         safe_filename = sanitize_filename(file.filename)
         logger.info(f"[PDF_LOADER] Sanitized '{file.filename}' -> '{safe_filename}'")
         
-        save_path = Path(UPLOAD_DIR) / safe_filename
+        # Generate collision-resistant unique filename
+        # Format: YYYYMMDD_HHmmss_uuid8_originalname.pdf
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        unique_id = uuid.uuid4().hex[:8]
+        unique_filename = f"{timestamp}_{unique_id}_{safe_filename}"
+        
+        save_path = Path(UPLOAD_DIR) / unique_filename
+        logger.info(f"[PDF_LOADER] Unique filename: {unique_filename}")
         
         # Additional safety check: ensure resolved path is within UPLOAD_DIR
         upload_dir_resolved = Path(UPLOAD_DIR).resolve()
@@ -111,17 +155,18 @@ async def save_uploaded_files_async(uploaded_files) -> List[Tuple[str, str]]:
                 f"Path traversal detected: '{file.filename}' resolves outside upload directory"
             )
         
-        # Read file content in thread pool (file.read() is sync, not async)
-        content = await asyncio.to_thread(file.file.read)
-        file_size_mb = len(content) / (1024 * 1024)
-        
-        logger.info(f"[PDF_LOADER] Saving {safe_filename} ({file_size_mb:.2f} MB)...")
-        
-        # Write file in thread pool to avoid blocking
-        await asyncio.to_thread(Path(save_path).write_bytes, content)
+        # Stream file content to disk in bounded chunks to avoid buffering whole PDFs in RAM
+        total_bytes = await asyncio.to_thread(
+            _stream_file_to_disk,
+            file.file,
+            save_path,
+            UPLOAD_CHUNK_SIZE,
+            max_bytes,
+        )
+        file_size_mb = total_bytes / (1024 * 1024)
+        logger.info(f"[PDF_LOADER] Saved {safe_filename} ({file_size_mb:.2f} MB) -> {save_path}")
         
         file_entries.append((str(save_path), safe_filename))
-        logger.info(f"[PDF_LOADER] Saved: {save_path}")
     
     return file_entries
 
@@ -173,6 +218,18 @@ def save_uploaded_files(uploaded_files) -> List[Tuple[str, str]]:
     return file_entries
 
 
+def _load_with_pypdf(file_path: str) -> List[Document]:
+    """Load PDF pages using pypdf directly to avoid langchain_community overhead."""
+    reader = PdfReader(file_path)
+    return [
+        Document(
+            page_content=page.extract_text() or "",
+            metadata={"source": file_path, "page": idx},
+        )
+        for idx, page in enumerate(reader.pages)
+    ]
+
+
 async def load_pdf_documents_async(file_path: str, subject: str) -> List[Document]:
     """
     Load PDF documents asynchronously using appropriate loader based on subject group.
@@ -193,8 +250,7 @@ async def load_pdf_documents_async(file_path: str, subject: str) -> List[Documen
     if group in ("math", "stem"):
         documents = await asyncio.to_thread(load_with_pymupdf4llm, file_path)
     else:
-        loader = PyPDFLoader(file_path)
-        documents = await asyncio.to_thread(loader.load)
+        documents = await asyncio.to_thread(_load_with_pypdf, file_path)
     
     load_time = (datetime.now() - load_start).total_seconds()
     logger.info(f"[PDF_LOADER] Loaded {len(documents)} pages in {load_time:.2f}s")
@@ -221,8 +277,7 @@ def load_pdf_documents(file_path: str, subject: str) -> List[Document]:
     if group in ("math", "stem"):
         documents = load_with_pymupdf4llm(file_path)
     else:
-        loader = PyPDFLoader(file_path)
-        documents = loader.load()
+        documents = _load_with_pypdf(file_path)
     
     load_time = (datetime.now() - load_start).total_seconds()
     logger.info(f"[PDF_LOADER] Loaded {len(documents)} pages in {load_time:.2f}s")

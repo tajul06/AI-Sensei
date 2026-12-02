@@ -1,10 +1,10 @@
 
+import gc
 import time
 import asyncio
 from pathlib import Path
 from datetime import datetime
 
-from tqdm.auto import tqdm 
 from pinecone import Pinecone, ServerlessSpec
 
 from config.settings import PINECONE_API_KEY, PINECONE_INDEX_NAME
@@ -51,8 +51,29 @@ def get_pinecone_index():
     _index = _pc.Index(PINECONE_INDEX_NAME)
     return _index
 
+# Serialize PDF ingestion to bound peak RAM on low-memory instances (e.g. Render 512MB)
+_ingestion_semaphore = asyncio.Semaphore(1)
+
+
 #load, split and embed documents (async)
-async def load_and_embed_documents(uploaded_files, subject: str, user_id: str):
+async def load_and_embed_documents(
+    uploaded_files,
+    subject: str,
+    user_id: str,
+    batch_size: int = 100,
+):
+    async with _ingestion_semaphore:
+        return await _load_and_embed_documents_impl(
+            uploaded_files, subject, user_id, batch_size=batch_size
+        )
+
+
+async def _load_and_embed_documents_impl(
+    uploaded_files,
+    subject: str,
+    user_id: str,
+    batch_size: int = 100,
+):
     start_time = datetime.now()
     logger.info(f"[UPLOAD START] user={user_id}, subject={subject}, files={len(uploaded_files)}")
     
@@ -69,6 +90,8 @@ async def load_and_embed_documents(uploaded_files, subject: str, user_id: str):
     # Process each file
     logger.info(f"[UPLOAD] Processing {len(file_entries)} file(s)...")
     for idx, (file_path, filename) in enumerate(file_entries, 1):
+        documents = None
+        chunks = None
         try:
             file_start = datetime.now()
             logger.info(f"[UPLOAD] [{idx}/{len(file_entries)}] Processing: {filename}")
@@ -76,37 +99,38 @@ async def load_and_embed_documents(uploaded_files, subject: str, user_id: str):
             # Load and chunk PDF asynchronously
             documents = await load_pdf_documents_async(file_path, subject)
             chunks = await chunk_documents_async(documents, subject)
+            del documents
+            documents = None
 
-            # Prepare metadata and IDs
-            texts = [chunk.page_content for chunk in chunks]
-            metadata = []
-            for chunk in chunks:
-                chunk_metadata = dict(chunk.metadata)
-                chunk_metadata["text"] = chunk.page_content
-                chunk_metadata["subject"] = subject
-                chunk_metadata["group"] = group
-                chunk_metadata["user_id"] = user_id
-                metadata.append(chunk_metadata)
-            ids = [f"{user_id}_{Path(file_path).stem}_{i}" for i in range(len(chunks))]
+            total_chunks = len(chunks)
+            total_batches = (total_chunks + batch_size - 1) // batch_size if total_chunks else 0
+            stem = Path(file_path).stem
 
-            # Create embeddings asynchronously
-            embeddings = await create_embeddings_async(texts)
-
-            # Upsert embeddings to Pinecone in batches of 100
-            logger.info(f"[UPLOAD] Uploading {len(embeddings)} embeddings to Pinecone in batches of 100...")
+            logger.info(
+                f"[UPLOAD] Embedding & uploading {total_chunks} chunks to Pinecone in batches of {batch_size}..."
+            )
             upsert_start = datetime.now()
-            with tqdm(total=len(embeddings), desc="Uploading embeddings") as progress_bar:
-                for i in range(0, len(embeddings), 100):
-                    batch_num = (i // 100) + 1
-                    total_batches = (len(embeddings) + 99) // 100
-                    logger.info(f"[UPLOAD] Batch {batch_num}/{total_batches}: uploading vectors {i}-{i+100}...")
-                    
-                    batch_embeddings = embeddings[i:i + 100]
-                    batch_ids = ids[i:i + 100]
-                    batch_metadata = metadata[i:i + 100]
+            for i in range(0, total_chunks, batch_size):
+                batch_num = (i // batch_size) + 1
+                batch_chunks = chunks[i:i + batch_size]
+                batch_texts = [chunk.page_content for chunk in batch_chunks]
+                batch_metadata = []
+                for chunk in batch_chunks:
+                    chunk_metadata = dict(chunk.metadata)
+                    chunk_metadata["text"] = chunk.page_content
+                    chunk_metadata["subject"] = subject
+                    chunk_metadata["group"] = group
+                    chunk_metadata["user_id"] = user_id
+                    batch_metadata.append(chunk_metadata)
+                batch_ids = [f"{user_id}_{stem}_{j}" for j in range(i, i + len(batch_chunks))]
 
-                    index.upsert(vectors=list(zip(batch_ids, batch_embeddings, batch_metadata)))
-                    progress_bar.update(len(batch_embeddings))
+                logger.info(
+                    f"[UPLOAD] Batch {batch_num}/{total_batches}: embedding & uploading vectors {i}-{i + len(batch_chunks)}..."
+                )
+                batch_embeddings = await create_embeddings_async(batch_texts)
+                index.upsert(vectors=list(zip(batch_ids, batch_embeddings, batch_metadata)))
+
+                del batch_chunks, batch_texts, batch_metadata, batch_ids, batch_embeddings
             
             upsert_time = (datetime.now() - upsert_start).total_seconds()
             logger.info(f"[UPLOAD] ✅ Uploaded to Pinecone in {upsert_time:.2f}s")
@@ -121,6 +145,8 @@ async def load_and_embed_documents(uploaded_files, subject: str, user_id: str):
             logger.error(f"[UPLOAD] ❌ Error processing {filename}: {str(e)}", exc_info=True)
             raise
         finally:
+            del documents, chunks
+            gc.collect()
             # Clean up the uploaded file after processing asynchronously
             await cleanup_file_async(file_path)
     
