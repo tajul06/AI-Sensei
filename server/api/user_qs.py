@@ -47,7 +47,7 @@ async def ask_question(
     session_id: str = Form(...),
     user_id: str = Depends(get_current_user)
 ):
-    if not check_and_increment_quota(user_id):
+    if not await check_and_increment_quota(user_id):
         raise HTTPException(status_code=429, detail="Quota exceeded. Please try again later.")
     start = time.perf_counter()
     try:

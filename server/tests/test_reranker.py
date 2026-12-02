@@ -1,13 +1,8 @@
-# test_jina_rerank.py
-import asyncio
 import os
-from pathlib import Path
-from dotenv import load_dotenv
+import pytest
 import httpx
 
-load_dotenv(dotenv_path=Path(__file__).resolve().parents[1] / ".env")
 
-JINA_API_KEY = os.environ.get("JINA_API_KEY")
 JINA_RERANK_URL = "https://api.jina.ai/v1/rerank"
 JINA_RERANK_MODEL = "jina-reranker-v3.5"
 
@@ -19,15 +14,33 @@ DOCUMENTS = [
 ]
 
 
-async def test_jina_rerank():
-    if not JINA_API_KEY:
-        raise RuntimeError("JINA_API_KEY not found — check your .env path and key name")
+def test_httpx_import():
+    """Test that httpx is available."""
+    assert httpx is not None
 
+
+def test_documents_structure():
+    """Test that test data is properly structured."""
+    assert len(DOCUMENTS) == 3
+    assert QUERY == "what is diabetes"
+    assert JINA_RERANK_MODEL == "jina-reranker-v3.5"
+
+
+@pytest.mark.skipif(
+    not os.environ.get("JINA_API_KEY"),
+    reason="Requires JINA_API_KEY for integration test"
+)
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_jina_rerank_integration():
+    """Integration test with real Jina API (skipped in CI)."""
+    jina_api_key = os.environ.get("JINA_API_KEY")
+    
     async with httpx.AsyncClient(timeout=30) as client:
         response = await client.post(
             JINA_RERANK_URL,
             headers={
-                "Authorization": f"Bearer {JINA_API_KEY}",
+                "Authorization": f"Bearer {jina_api_key}",
                 "Content-Type": "application/json",
             },
             json={
@@ -37,19 +50,8 @@ async def test_jina_rerank():
                 "top_n": len(DOCUMENTS),
             },
         )
-
-    print("Status:", response.status_code)
-    print("Raw body:", response.text)
-
-    if response.status_code == 200:
-        result = response.json()
-        print("\nParsed results:")
-        for item in result.get("results", []):
-            idx = item.get("index")
-            score = item.get("relevance_score")
-            doc_text = DOCUMENTS[idx] if idx is not None else "?"
-            print(f"  score={score}  ->  {doc_text}")
-
-
-if __name__ == "__main__":
-    asyncio.run(test_jina_rerank())
+    
+    assert response.status_code == 200
+    result = response.json()
+    assert "results" in result
+    assert len(result["results"]) > 0

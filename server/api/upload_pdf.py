@@ -1,5 +1,4 @@
 from fastapi import APIRouter, UploadFile, File, Form , Depends
-from fastapi.concurrency import run_in_threadpool
 from typing import List
 from services.load_vectorstore import load_and_embed_documents
 from fastapi.responses import JSONResponse
@@ -20,7 +19,7 @@ async def upload_pdf(
     try:
         group_for_subject(subject)  # Validate subject
         logger.info(f"Received request to upload PDF files for subject: {subject}, user_id: {user_id} .")
-        await run_in_threadpool(load_and_embed_documents, files, subject, user_id)
+        await load_and_embed_documents(files, subject, user_id)
         logger.info("PDF files processed and embedded successfully.")
         return JSONResponse(content={"message": "Files uploaded and processed successfully."})
     except ValueError as ve:
