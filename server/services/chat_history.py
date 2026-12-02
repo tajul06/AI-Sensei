@@ -1,7 +1,17 @@
 try:
     from supabase import acreate_client, AsyncClient
 except ImportError:
-    from supabase._async.client import AsyncClient, create_client as acreate_client
+    try:
+        from supabase import create_async_client as acreate_client, AsyncClient
+    except ImportError:
+        try:
+            from supabase._async.client import AsyncClient, create_client as acreate_client
+        except ImportError:
+            from supabase._async.client import AsyncClient
+
+            async def acreate_client(supabase_url: str, supabase_key: str) -> AsyncClient:
+                """Fallback async client factory when acreate_client is not exported."""
+                return await AsyncClient.create(supabase_url, supabase_key)
 from config.settings import SUPABASE_URL, SUPABASE_SECRET_KEY
 
 _async_supabase: AsyncClient | None = None
