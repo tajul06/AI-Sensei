@@ -199,3 +199,41 @@ async def test_chat_history_imports_with_async_client_create_fallback(monkeypatc
     finally:
         monkeypatch.undo()
         importlib.reload(chat_history)
+
+
+def test_chat_sessions_routes_await_async_handlers(monkeypatch):
+    """Route handlers must await async chat_history functions instead of returning coroutines."""
+    from fastapi.testclient import TestClient
+    import api.chat_sessions as chat_sessions_api
+    from main import app
+    from services.auth import get_current_user
+
+    monkeypatch.setattr(chat_sessions_api, "create_session", AsyncMock(return_value="sess-42"))
+    monkeypatch.setattr(
+        chat_sessions_api,
+        "list_user_sessions",
+        AsyncMock(return_value=[{"id": "sess-42", "subject": "Physics"}]),
+    )
+    monkeypatch.setattr(
+        chat_sessions_api,
+        "get_full_history",
+        AsyncMock(return_value=[{"role": "user", "content": "hi"}]),
+    )
+
+    app.dependency_overrides[get_current_user] = lambda: "user-123"
+    try:
+        client = TestClient(app)
+
+        post_resp = client.post("/chat_sessions/", data={"subject": "Physics"})
+        assert post_resp.status_code == 200
+        assert post_resp.json() == {"session_id": "sess-42"}
+
+        list_resp = client.get("/chat_sessions/")
+        assert list_resp.status_code == 200
+        assert list_resp.json() == {"sessions": [{"id": "sess-42", "subject": "Physics"}]}
+
+        hist_resp = client.get("/chat_sessions/sess-42/history")
+        assert hist_resp.status_code == 200
+        assert hist_resp.json() == {"messages": [{"role": "user", "content": "hi"}]}
+    finally:
+        app.dependency_overrides.pop(get_current_user, None)
