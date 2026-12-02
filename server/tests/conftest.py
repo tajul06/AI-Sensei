@@ -10,7 +10,6 @@ for _env_var, _default_val in (
     ("SUPABASE_URL", "https://example.supabase.co"),
     ("SUPABASE_SECRET_KEY", "test-supabase-secret"),
     ("JINA_API_KEY", "test-jina-key"),
-    ("VOYAGE_API_KEY", "test-voyage-key"),
 ):
     os.environ.setdefault(_env_var, _default_val)
 

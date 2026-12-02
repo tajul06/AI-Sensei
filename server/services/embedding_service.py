@@ -9,8 +9,8 @@ import re
 from typing import List
 from datetime import datetime
 
-from config.settings import HF_TOKEN, VOYAGE_API_KEY, GOOGLE_API_KEY
-from config.models import EMBEDDING_PROVIDER, HF_EMBEDDING_MODEL, VOYAGE_MODEL, GEMINI_EMBEDDING_MODEL, EMBEDDING_DIMENSION
+from config.settings import HF_TOKEN, GOOGLE_API_KEY
+from config.models import EMBEDDING_PROVIDER, HF_EMBEDDING_MODEL, GEMINI_EMBEDDING_MODEL, EMBEDDING_DIMENSION
 from logger import logger
 
 
@@ -41,14 +41,6 @@ def get_embedding_model():
             output_dimensionality=EMBEDDING_DIMENSION,
         )
         logger.info(f"[EMBEDDING] Model ready: {GEMINI_EMBEDDING_MODEL}")
-    elif provider == "voyage":
-        from langchain_voyageai import VoyageAIEmbeddings
-        logger.info("[EMBEDDING] Initializing Voyage AI embedding model...")
-        _embed_model = VoyageAIEmbeddings(
-            model=VOYAGE_MODEL,
-            voyage_api_key=VOYAGE_API_KEY,
-        )
-        logger.info(f"[EMBEDDING] Model ready: {VOYAGE_MODEL}")
     elif provider == "huggingface":
         from langchain_huggingface import HuggingFaceEndpointEmbeddings
         logger.info("[EMBEDDING] Initializing HuggingFace embedding model...")

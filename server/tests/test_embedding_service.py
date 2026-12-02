@@ -238,25 +238,6 @@ class TestGeminiBatchProcessing:
 class TestBackwardCompatibility:
     """Test backward compatibility with existing providers."""
     
-    def test_still_supports_voyage_provider(self):
-        """Should still support Voyage AI provider."""
-        import sys
-        import types
-
-        mock_instance = MagicMock()
-        mock_cls = MagicMock(return_value=mock_instance)
-        fake_voyage_mod = types.ModuleType('langchain_voyageai')
-        fake_voyage_mod.VoyageAIEmbeddings = mock_cls
-
-        with patch.dict(sys.modules, {'langchain_voyageai': fake_voyage_mod}), \
-             patch('services.embedding_service.EMBEDDING_PROVIDER', 'voyage'), \
-             patch('services.embedding_service.VOYAGE_API_KEY', 'test-key'), \
-             patch('services.embedding_service.VOYAGE_MODEL', 'voyage-context-4'):
-            model = get_embedding_model()
-
-            mock_cls.assert_called_once()
-            assert model == mock_instance
-    
     def test_still_supports_huggingface_provider(self):
         """Should still support HuggingFace provider."""
         with patch('services.embedding_service.EMBEDDING_PROVIDER', 'huggingface'), \
