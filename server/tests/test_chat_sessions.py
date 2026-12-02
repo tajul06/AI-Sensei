@@ -175,15 +175,16 @@ async def test_chat_history_imports_with_async_client_create_fallback(monkeypatc
     import services.chat_history as chat_history
 
     fake_client = Mock()
-    fake_async_client_cls = Mock()
-    fake_async_client_cls.create = AsyncMock(return_value=fake_client)
+
+    class FakeAsyncClient:
+        create = AsyncMock(return_value=fake_client)
 
     fake_supabase = types.ModuleType("supabase")
-    fake_supabase.AsyncClient = fake_async_client_cls
+    fake_supabase.AsyncClient = FakeAsyncClient
 
     fake_async_pkg = types.ModuleType("supabase._async")
     fake_async_client_mod = types.ModuleType("supabase._async.client")
-    fake_async_client_mod.AsyncClient = fake_async_client_cls
+    fake_async_client_mod.AsyncClient = FakeAsyncClient
 
     monkeypatch.setitem(sys.modules, "supabase", fake_supabase)
     monkeypatch.setitem(sys.modules, "supabase._async", fake_async_pkg)
@@ -194,7 +195,7 @@ async def test_chat_history_imports_with_async_client_create_fallback(monkeypatc
         reloaded._async_supabase = None
         client = await reloaded._get_supabase()
         assert client is fake_client
-        fake_async_client_cls.create.assert_awaited_once()
+        FakeAsyncClient.create.assert_awaited_once()
     finally:
         monkeypatch.undo()
         importlib.reload(chat_history)
