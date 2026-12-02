@@ -1,0 +1,161 @@
+"""RAG query pipeline service.
+
+Orchestrates subject validation, chat history loading, query condensation,
+embedding, vector retrieval, optional reranking, LLM streaming, and
+message persistence.
+"""
+
+import asyncio
+import time
+from typing import AsyncIterator, Callable, List
+
+from langchain_core.callbacks import CallbackManagerForRetrieverRun
+from langchain_core.documents import Document
+from langchain_core.retrievers import BaseRetriever
+from langchain_google_genai import ChatGoogleGenerativeAI
+from pydantic import Field
+
+from config.models import GEMINI_MODEL
+from config.retrieval import BROAD_TOP_K, RERANK_ENABLED, RERANK_TOP_N, get_top_k_for_group
+from config.settings import GOOGLE_API_KEY
+from config.subjects import group_for_subject
+from logger import logger
+from services.chat_history import get_recent_messages, save_message
+from services.embedding_service import create_query_embedding_async
+from services.llm import get_llm_chain
+from services.pinecone_client import query_pinecone_async
+from services.query_condense import condense_query
+from services.reranker import rerank_documents
+
+
+class StaticRetriever(BaseRetriever):
+    """Retriever backed by a pre-fetched list of documents."""
+
+    documents: List[Document] = Field(default_factory=list)
+
+    def _get_relevant_documents(
+        self, query: str, *, run_manager: CallbackManagerForRetrieverRun
+    ) -> List[Document]:
+        return self.documents
+
+
+def _default_condenser_llm() -> ChatGoogleGenerativeAI:
+    return ChatGoogleGenerativeAI(model=GEMINI_MODEL, api_key=GOOGLE_API_KEY)
+
+
+def _documents_from_matches(matches: list[dict]) -> list[Document]:
+    docs: list[Document] = []
+    for match in matches:
+        metadata = match.get("metadata", {}) or {}
+        page_content = metadata.get("text") or ""
+        if not page_content:
+            continue
+        docs.append(Document(page_content=page_content, metadata=metadata))
+    return docs
+
+
+class RagPipelineService:
+    """Coordinates the end-to-end RAG question-answering pipeline."""
+
+    def __init__(
+        self,
+        *,
+        validate_subject: Callable[[str], str] = group_for_subject,
+        get_history=get_recent_messages,
+        condense=condense_query,
+        condenser_llm_factory: Callable[[], object] = _default_condenser_llm,
+        embed_query=create_query_embedding_async,
+        query_vectors=query_pinecone_async,
+        rerank=rerank_documents,
+        get_chain=get_llm_chain,
+        save_message_fn=save_message,
+        rerank_enabled: bool = RERANK_ENABLED,
+        rerank_top_n: int = RERANK_TOP_N,
+        broad_top_k: int = BROAD_TOP_K,
+        top_k_for_group: Callable[[str], int] = get_top_k_for_group,
+        chunk_size: int = 3,
+        chunk_delay: float = 0.01,
+    ) -> None:
+        self._validate_subject = validate_subject
+        self._get_history = get_history
+        self._condense = condense
+        self._condenser_llm_factory = condenser_llm_factory
+        self._embed_query = embed_query
+        self._query_vectors = query_vectors
+        self._rerank = rerank
+        self._get_chain = get_chain
+        self._save_message = save_message_fn
+        self._rerank_enabled = rerank_enabled
+        self._rerank_top_n = rerank_top_n
+        self._broad_top_k = broad_top_k
+        self._top_k_for_group = top_k_for_group
+        self._chunk_size = chunk_size
+        self._chunk_delay = chunk_delay
+
+    async def prepare_stream(
+        self,
+        user_query: str,
+        subject: str,
+        session_id: str,
+        user_id: str,
+    ) -> AsyncIterator[str]:
+        """Validate, retrieve context, build the LLM chain, and return a response stream."""
+        start = time.perf_counter()
+        logger.info(
+            f"[{start:.2f}] Received request to process user query for subject: {subject} : {user_query}"
+        )
+        group = self._validate_subject(subject)
+        logger.info(f"Query for subject={subject}, user={user_id}, session={session_id}: {user_query}")
+
+        history = await self._get_history(session_id)
+        condenser_llm = self._condenser_llm_factory()
+        standalone_query = await self._condense(user_query, history, condenser_llm)
+        logger.info(f"[Diagnostic] Original query: '{user_query}' -> Standalone query: '{standalone_query}' ")
+
+        embedded_query = await self._embed_query(standalone_query)
+        results = await self._query_vectors(
+            vector=embedded_query,
+            top_k=self._broad_top_k,
+            filter={"subject": subject, "user_id": user_id},
+        )
+
+        raw_matches = results.get("matches", [])
+        logger.info(
+            f"[Diagnostic] Pinecone returned {len(raw_matches)} matches for filter subject={subject}, user_id={user_id}"
+        )
+        docs = _documents_from_matches(raw_matches)
+        logger.info(
+            f"[Diagnostic] Constructed {len(docs)} Document objects from Pinecone matches for subject={subject}, user_id={user_id}"
+        )
+
+        if self._rerank_enabled:
+            docs = await self._rerank(standalone_query, docs, top_n=self._rerank_top_n)
+            logger.info(f"[Diagnostic] Reranked documents, reduced to {len(docs)} docs remained")
+        else:
+            docs = docs[: self._top_k_for_group(group)]
+
+        retriever = StaticRetriever(documents=docs)
+        llm_chain = self._get_chain(subject, retriever)
+
+        async def generate() -> AsyncIterator[str]:
+            collected: list[str] = []
+            try:
+                async for chunk in llm_chain.astream(standalone_query):
+                    collected.append(chunk)
+                    for i in range(0, len(chunk), self._chunk_size):
+                        yield chunk[i : i + self._chunk_size]
+                        if self._chunk_delay > 0:
+                            await asyncio.sleep(self._chunk_delay)
+
+                full_response = "".join(collected)
+                await self._save_message(session_id, "user", user_query)
+                await self._save_message(session_id, "assistant", full_response)
+                elapsed = time.perf_counter() - start
+                logger.info(
+                    f"[{elapsed:.2f}s] Stream complete for subject={subject}, user={user_id}: {user_query!r}"
+                )
+            except Exception as e:
+                logger.error(f"Error during stream generation: {e}")
+                yield f"\n\nAn error occurred while generating the response: {e}"
+
+        return generate()
