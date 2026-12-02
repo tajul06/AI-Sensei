@@ -38,7 +38,7 @@ requests
 loguru
 
 #supabase
-supabase>=2.10.0
+supabase>=2.31.0
 
 slowapi
 

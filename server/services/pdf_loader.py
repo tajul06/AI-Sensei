@@ -77,8 +77,8 @@ def sanitize_filename(filename: str) -> str:
     if not filename:
         raise ValueError("Filename cannot be empty")
     
-    # Extract basename to prevent directory traversal
-    filename = os.path.basename(filename)
+    # Extract basename to prevent directory traversal (normalize Windows backslashes for POSIX)
+    filename = os.path.basename(filename.replace("\\", "/"))
     
     # Remove null bytes
     filename = filename.replace('\x00', '')
