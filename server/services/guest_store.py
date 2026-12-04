@@ -213,6 +213,11 @@ class GuestStore:
                 user_file_ids.remove(file_id)
             return dict(record)
 
+    def get_quota_used(self, user_id: str) -> int:
+        """Return current in-memory question count for a guest user without incrementing."""
+        with self._lock:
+            return self._quotas.get(user_id, 0)
+
     def check_and_increment_quota(self, user_id: str, limit: int = 15) -> bool:
         """Check and increment in-memory question quota for a guest user."""
         with self._lock:

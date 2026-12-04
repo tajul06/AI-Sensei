@@ -5,11 +5,17 @@ from langchain_google_genai.chat_models import ChatGoogleGenerativeAIError
 from logger import logger
 from services.auth import get_current_user
 from services.limiter import limiter
-from services.quota import check_and_increment_quota
+from services.quota import check_and_increment_quota, get_quota_status
 from services.rag_pipeline import RagPipelineService
 
 router = APIRouter()
 rag_pipeline = RagPipelineService()
+
+
+@router.get("/quota/")
+async def read_quota_status(user_id: str = Depends(get_current_user)):
+    """Return the current user's read-only quota status."""
+    return await get_quota_status(user_id)
 
 
 @router.post("/ask/")

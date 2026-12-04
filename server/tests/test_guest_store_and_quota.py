@@ -1,7 +1,7 @@
 import time
 import pytest
 from services.guest_store import GuestStore, is_guest_user, is_guest_session
-from services.quota import GUEST_QUESTION_LIMIT, check_and_increment_quota
+from services.quota import GUEST_QUESTION_LIMIT, check_and_increment_quota, get_quota_status
 
 
 def test_guest_helpers():
@@ -116,3 +116,37 @@ async def test_guest_quota_enforces_15_without_supabase(monkeypatch):
     for _ in range(15):
         assert await check_and_increment_quota(uid) is True
     assert await check_and_increment_quota(uid) is False
+
+
+@pytest.mark.asyncio
+async def test_guest_get_quota_status(monkeypatch):
+    async def fail_supabase():
+        raise AssertionError("Supabase must not be called for guest users")
+
+    monkeypatch.setattr("services.quota._get_supabase", fail_supabase)
+    uid = "guest_quota_status_test"
+
+    assert await get_quota_status(uid) == {
+        "used": 0,
+        "limit": GUEST_QUESTION_LIMIT,
+        "is_guest": True,
+    }
+    assert await check_and_increment_quota(uid) is True
+    assert await get_quota_status(uid) == {
+        "used": 1,
+        "limit": GUEST_QUESTION_LIMIT,
+        "is_guest": True,
+    }
+    # Second read does not increment usage
+    assert await get_quota_status(uid) == {
+        "used": 1,
+        "limit": GUEST_QUESTION_LIMIT,
+        "is_guest": True,
+    }
+
+
+def test_guest_store_get_quota_used():
+    store = GuestStore(ttl_seconds=3600)
+    assert store.get_quota_used("guest_u") == 0
+    assert store.check_and_increment_quota("guest_u", limit=15) is True
+    assert store.get_quota_used("guest_u") == 1
