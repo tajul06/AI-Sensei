@@ -6,6 +6,7 @@ message persistence.
 """
 
 import asyncio
+import json
 import time
 from typing import AsyncIterator, Callable, List
 
@@ -150,6 +151,12 @@ class RagPipelineService:
                 full_response = "".join(collected)
                 await self._save_message(session_id, "user", user_query)
                 await self._save_message(session_id, "assistant", full_response)
+                if docs:
+                    serialized_sources = [
+                        {"page_content": d.page_content, "metadata": d.metadata}
+                        for d in docs
+                    ]
+                    yield f"\n__SOURCES__:{json.dumps(serialized_sources)}"
                 elapsed = time.perf_counter() - start
                 logger.info(
                     f"[{elapsed:.2f}s] Stream complete for subject={subject}, user={user_id}: {user_query!r}"

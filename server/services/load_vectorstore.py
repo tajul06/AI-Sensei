@@ -139,6 +139,7 @@ async def _load_and_embed_documents_impl(
                         chunk_metadata["subject"] = subject
                         chunk_metadata["group"] = group
                         chunk_metadata["user_id"] = user_id
+                        chunk_metadata["filename"] = filename
                         batch_metadata.append(chunk_metadata)
                     batch_ids = [
                         f"{user_id}_{stem}_{chunk_offset + j}"

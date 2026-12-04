@@ -32,3 +32,14 @@ htmlcov/
 server/uploaded_docs/
 test pdf/
 eval/eval_results.csv
+
+# Logs, OS, and tool caches
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+client/coverage/
+*.tsbuildinfo
+.ruff_cache/
+.mypy_cache/
+pre readme.md

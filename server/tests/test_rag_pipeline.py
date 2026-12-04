@@ -109,8 +109,8 @@ async def test_prepare_stream_orchestrates_condense_retrieve_rerank_and_persists
 
     chunks = [chunk async for chunk in stream]
 
-    assert "".join(chunks) == "F = ma"
-    assert chunks == ["F =", " ma"]
+    assert "".join(chunks).split("\n__SOURCES__:", 1)[0] == "F = ma"
+    assert chunks[:2] == ["F =", " ma"]
     assert captured_retriever_docs == reranked_docs
     get_history.assert_awaited_once_with("sess-42")
     condense.assert_awaited_once_with("Explain his second law", history, condenser_llm)

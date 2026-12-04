@@ -2,26 +2,26 @@
 
 /* ─── CSS Variables ──────────────────────────────────────────────────────── */
 :root {
-  --bg-base: #0a0b0f;
-  --bg-surface: #111218;
-  --bg-elevated: #16181f;
-  --bg-hover: #1e2028;
-  --bg-active: #21242e;
+  --bg-base: #111110;
+  --bg-surface: #181816;
+  --bg-elevated: #20201d;
+  --bg-hover: #282824;
+  --bg-active: #2e2e29;
 
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-moderate: rgba(255, 255, 255, 0.10);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-subtle: rgba(244, 241, 234, 0.07);
+  --border-moderate: rgba(244, 241, 234, 0.12);
+  --border-strong: rgba(244, 241, 234, 0.18);
 
-  --accent-primary: #7c6af7;
-  --accent-secondary: #a78bfa;
-  --accent-glow: rgba(124, 106, 247, 0.25);
+  --accent-primary: #d99b43;
+  --accent-secondary: #c48732;
+  --accent-glow: rgba(217, 155, 67, 0.16);
 
-  --text-primary: #f0f0f5;
-  --text-secondary: #9899a8;
-  --text-muted: #5a5b6a;
+  --text-primary: #f4f1ea;
+  --text-secondary: #a8a49b;
+  --text-muted: #6e6b63;
 
-  --user-bubble-bg: linear-gradient(135deg, #7c6af7, #a78bfa);
-  --ai-bubble-bg: #16181f;
+  --user-bubble-bg: #262521;
+  --ai-bubble-bg: #181816;
 
   --sidebar-width: 280px;
 
@@ -30,10 +30,10 @@
   --radius-lg: 16px;
   --radius-xl: 24px;
 
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
-  --shadow-md: 0 4px 16px rgba(0,0,0,0.5);
-  --shadow-lg: 0 8px 32px rgba(0,0,0,0.6);
-  --shadow-accent: 0 0 24px rgba(124, 106, 247, 0.3);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.35);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.45);
+  --shadow-accent: none;
 
   --transition: 0.18s ease;
 }
@@ -93,7 +93,8 @@ html, body, #root {
 .auth-hero-logo-icon {
   width: 36px;
   height: 36px;
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  background: var(--accent-primary);
+  color: #111110;
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -203,7 +204,7 @@ html, body, #root {
   font-weight: 500;
   border-radius: 7px;
   cursor: pointer;
-  transition: all var(--transition);
+  transition: background var(--transition), color var(--transition);
   font-family: inherit;
 }
 
@@ -237,7 +238,7 @@ html, body, #root {
 
 .form-input:focus {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(124,106,247,0.15);
+  box-shadow: 0 0 0 3px var(--accent-glow);
   background: #fff;
 }
 
@@ -328,8 +329,7 @@ html, body, #root {
   color: #bbb;
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .auth-divider::before,
@@ -376,7 +376,8 @@ html, body, #root {
 .sidebar-brand-icon {
   width: 32px;
   height: 32px;
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  background: var(--accent-primary);
+  color: #111110;
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -387,11 +388,8 @@ html, body, #root {
 
 .sidebar-brand-name {
   font-size: 15px;
-  font-weight: 700;
-  background: linear-gradient(135deg, #fff, var(--accent-secondary));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .icon-btn {
@@ -422,10 +420,10 @@ html, body, #root {
 .new-chat-btn {
   width: 100%;
   padding: 10px 14px;
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  background: var(--accent-primary);
   border: none;
   border-radius: var(--radius-sm);
-  color: white;
+  color: #111110;
   font-size: 13px;
   font-weight: 600;
   font-family: inherit;
@@ -434,13 +432,11 @@ html, body, #root {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: opacity var(--transition), box-shadow var(--transition);
-  box-shadow: var(--shadow-accent);
+  transition: background var(--transition);
 }
 
 .new-chat-btn:hover {
-  opacity: 0.9;
-  box-shadow: 0 0 24px rgba(124,106,247,0.5);
+  background: var(--accent-secondary);
 }
 
 .upload-pdf-btn {
@@ -484,10 +480,8 @@ html, body, #root {
 }
 
 .sessions-label {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text-muted);
   padding: 8px 8px 4px;
 }
@@ -546,14 +540,15 @@ html, body, #root {
 .user-avatar {
   width: 32px;
   height: 32px;
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-moderate);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 13px;
   font-weight: 600;
-  color: white;
+  color: var(--text-primary);
   flex-shrink: 0;
 }
 
@@ -572,9 +567,7 @@ html, body, #root {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 50% 50% at 80% 0%, rgba(124,106,247,0.06) 0%, transparent 60%),
-    var(--bg-base);
+  background: var(--bg-base);
 }
 
 .chat-header {
@@ -667,8 +660,9 @@ html, body, #root {
 }
 
 .message-avatar.user-avatar-msg {
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-  color: white;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-moderate);
+  color: var(--text-primary);
 }
 
 .message-avatar.ai-avatar {
@@ -689,9 +683,9 @@ html, body, #root {
 
 .message-row.user .message-bubble {
   background: var(--user-bubble-bg);
-  color: white;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
   border-bottom-right-radius: 4px;
-  box-shadow: var(--shadow-accent);
 }
 
 .message-row.ai .message-bubble {
@@ -881,19 +875,19 @@ html, body, #root {
 .send-btn {
   width: 36px;
   height: 36px;
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  background: var(--accent-primary);
   border: none;
   border-radius: var(--radius-sm);
-  color: white;
+  color: #111110;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity var(--transition), transform var(--transition);
-  box-shadow: var(--shadow-accent);
+  transition: background var(--transition), transform var(--transition);
 }
 
-.send-btn:hover:not(:disabled) { opacity: 0.9; transform: scale(1.05); }
+.send-btn:hover:not(:disabled) { background: var(--accent-secondary); }
+.send-btn:active:not(:disabled) { transform: scale(0.96); }
 .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* ─── Modal ──────────────────────────────────────────────────────────────── */
@@ -1025,7 +1019,7 @@ html, body, #root {
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+  background: var(--accent-primary);
   border-radius: 99px;
   transition: width 0.3s ease;
 }
@@ -1150,4 +1144,56 @@ html, body, #root {
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+@media (max-width: 768px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    max-height: 40vh;
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .chat-area {
+    min-height: 0;
+    flex: 1;
+  }
+}
+
+/* ─── Thinking Indicator (NotebookLM-style) ───────────────────────────────── */
+.thinking-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.thinking-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  flex-shrink: 0;
+  animation: thinkingPulse 1.4s ease-in-out infinite;
+}
+
+.thinking-text {
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes thinkingPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking-dot { animation: none; opacity: 0.85; }
+  .thinking-text { animation: none; }
 }

@@ -14,6 +14,16 @@ async function authHeaders(): Promise<HeadersInit> {
   return { Authorization: `Bearer ${token}` }
 }
 
+async function parseErrorMessage(res: Response, fallback: string): Promise<string> {
+  const err = await res.json().catch(() => ({}))
+  if (err && typeof err === 'object') {
+    const record = err as Record<string, unknown>
+    const msg = record.detail ?? record.message ?? record.error
+    if (typeof msg === 'string' && msg.trim()) return msg
+  }
+  return fallback
+}
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface SourceDocument {
@@ -46,12 +56,16 @@ export interface UploadedFile {
 
 // ─── Endpoints ────────────────────────────────────────────────────────────────
 
+const SOURCES_MARKER = '\n__SOURCES__:'
+
 /** POST /ask/ — ask a question in a session */
 export async function askQuestion(
   userQuery: string,
   subject: string,
   sessionId: string,
-  onChunk: (text: string) => void
+  onChunk: (text: string) => void,
+  signal?: AbortSignal,
+  onSources?: (sources: SourceDocument[]) => void
 ): Promise<void> {
   const headers = await authHeaders()
   const body = new FormData()
@@ -59,19 +73,59 @@ export async function askQuestion(
   body.append('subject', subject)
   body.append('session_id', sessionId)
 
-  const res = await fetch(`${BASE_URL}/ask/`, { method: 'POST', headers, body })
+  const res = await fetch(`${BASE_URL}/ask/`, { method: 'POST', headers, body, signal })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}))
-    const errorMsg = err.message || err.detail || err.error || `Request failed: ${res.status}`
-    throw new Error(errorMsg)
+    throw new Error(await parseErrorMessage(res, `Request failed: ${res.status}`))
   }
-  if (!res.body) throw new Error("No response body")
+  if (!res.body) throw new Error('No response body')
   const reader = res.body.getReader()
   const decoder = new TextDecoder()
+  let pending = ''
+  let collectingSources = false
+  let sourcesBuffer = ''
+
+  const processText = (text: string) => {
+    if (!text) return
+    if (collectingSources) {
+      sourcesBuffer += text
+      return
+    }
+    pending += text
+    const markerIdx = pending.indexOf(SOURCES_MARKER)
+    if (markerIdx !== -1) {
+      const answerPart = pending.slice(0, markerIdx)
+      if (answerPart) onChunk(answerPart)
+      sourcesBuffer = pending.slice(markerIdx + SOURCES_MARKER.length)
+      pending = ''
+      collectingSources = true
+      return
+    }
+    // Keep at most SOURCES_MARKER.length - 1 chars in case marker spans chunks
+    const safeLen = pending.length - (SOURCES_MARKER.length - 1)
+    if (safeLen > 0) {
+      onChunk(pending.slice(0, safeLen))
+      pending = pending.slice(safeLen)
+    }
+  }
+
   while (true) {
-    const {done, value} = await reader.read()
+    const { done, value } = await reader.read()
     if (done) break
-    onChunk(decoder.decode(value, {stream:true}))
+    processText(decoder.decode(value, { stream: true }))
+  }
+  processText(decoder.decode())
+
+  if (collectingSources) {
+    if (sourcesBuffer && onSources) {
+      try {
+        const parsed = JSON.parse(sourcesBuffer)
+        if (Array.isArray(parsed)) onSources(parsed)
+      } catch {
+        // Ignore malformed sources payload
+      }
+    }
+  } else if (pending) {
+    onChunk(pending)
   }
 }
 
@@ -84,11 +138,11 @@ export async function uploadPdfs(files: File[], subject: string): Promise<{ mess
 
   const res = await fetch(`${BASE_URL}/upload_pdf/`, { method: 'POST', headers, body })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}))
-    throw new Error(err.message ?? `Upload failed: ${res.status}`)
+    throw new Error(await parseErrorMessage(res, `Upload failed: ${res.status}`))
   }
   return res.json()
 }
+
 /** GET /uploaded_files/ — list all uploaded files for a subject */
 export async function listUploadedFiles(subject: string): Promise<{ files: UploadedFile[] }> {
   const headers = await authHeaders()
@@ -96,7 +150,22 @@ export async function listUploadedFiles(subject: string): Promise<{ files: Uploa
     method: 'GET',
     headers,
   })
-  if (!res.ok) throw new Error(`Failed to list files: ${res.status}`)
+  if (!res.ok) {
+    throw new Error(await parseErrorMessage(res, `Failed to list files: ${res.status}`))
+  }
+  return res.json()
+}
+
+/** DELETE /uploaded_files/{file_id} — delete an uploaded PDF and its vectors */
+export async function deleteUploadedFile(fileId: string): Promise<{ message: string }> {
+  const headers = await authHeaders()
+  const res = await fetch(`${BASE_URL}/uploaded_files/${encodeURIComponent(fileId)}`, {
+    method: 'DELETE',
+    headers,
+  })
+  if (!res.ok) {
+    throw new Error(await parseErrorMessage(res, `Failed to delete file: ${res.status}`))
+  }
   return res.json()
 }
 
@@ -108,8 +177,7 @@ export async function createSession(subject: string): Promise<{ session_id: stri
 
   const res = await fetch(`${BASE_URL}/chat_sessions/`, { method: 'POST', headers, body })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}))
-    throw new Error(err.message ?? `Session creation failed: ${res.status}`)
+    throw new Error(await parseErrorMessage(res, `Session creation failed: ${res.status}`))
   }
   return res.json()
 }
@@ -118,17 +186,25 @@ export async function createSession(subject: string): Promise<{ session_id: stri
 export async function listSessions(): Promise<{ sessions: ChatSession[] }> {
   const headers = await authHeaders()
   const res = await fetch(`${BASE_URL}/chat_sessions/`, { method: 'GET', headers })
-  if (!res.ok) throw new Error(`Failed to list sessions: ${res.status}`)
+  if (!res.ok) {
+    throw new Error(await parseErrorMessage(res, `Failed to list sessions: ${res.status}`))
+  }
   return res.json()
 }
 
 /** GET /chat_sessions/{session_id}/history — full message history */
-export async function fetchHistory(sessionId: string): Promise<{ messages: ChatMessage[] }> {
+export async function fetchHistory(
+  sessionId: string,
+  signal?: AbortSignal
+): Promise<{ messages: ChatMessage[] }> {
   const headers = await authHeaders()
-  const res = await fetch(`${BASE_URL}/chat_sessions/${sessionId}/history`, {
+  const res = await fetch(`${BASE_URL}/chat_sessions/${encodeURIComponent(sessionId)}/history`, {
     method: 'GET',
     headers,
+    signal,
   })
-  if (!res.ok) throw new Error(`Failed to fetch history: ${res.status}`)
+  if (!res.ok) {
+    throw new Error(await parseErrorMessage(res, `Failed to fetch history: ${res.status}`))
+  }
   return res.json()
 }

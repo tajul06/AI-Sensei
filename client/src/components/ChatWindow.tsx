@@ -1,5 +1,4 @@
-import { useRef, useEffect } from 'react'
-import { useState } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
@@ -29,7 +28,7 @@ const SUGGESTIONS: Record<string, string[]> = {
   Chemistry: ['What is a covalent bond?', 'Explain the periodic table', 'What is pH?'],
   Biology: ['What is DNA?', 'Explain photosynthesis', 'What is cellular respiration?'],
   Math: ['Solve for x: 2x+5=13', 'What is the Pythagorean theorem?', 'Explain derivatives'],
-  default: ['Ask me anything about this subject!', 'Summarize my uploaded notes', 'Give me practice questions'],
+  default: ['Ask a question about this subject', 'Summarize my uploaded notes', 'Give me practice questions'],
 }
 
 function SourcesAccordion({ sources }: { sources: SourceDocument[] }) {
@@ -67,17 +66,39 @@ function SourcesAccordion({ sources }: { sources: SourceDocument[] }) {
   )
 }
 
+const THINKING_STEPS = [
+  'Searching your notes…',
+  'Reading relevant passages…',
+  'Formulating answer…',
+]
+
+function ThinkingIndicator() {
+  const [stepIndex, setStepIndex] = useState(0)
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setStepIndex(i => (i + 1) % THINKING_STEPS.length)
+    }, 1800)
+    return () => clearInterval(id)
+  }, [])
+
+  return (
+    <div className="thinking-indicator" role="status" aria-live="polite">
+      <span className="thinking-dot" aria-hidden="true" />
+      <span key={stepIndex} className="thinking-text">
+        {THINKING_STEPS[stepIndex]}
+      </span>
+    </div>
+  )
+}
+
 function TypingIndicator() {
   return (
     <div className="message-row ai">
       <div className="message-avatar ai-avatar">🎓</div>
       <div className="message-body">
         <div className="message-bubble">
-          <div className="typing-indicator">
-            <div className="typing-dot" />
-            <div className="typing-dot" />
-            <div className="typing-dot" />
-          </div>
+          <ThinkingIndicator />
         </div>
       </div>
     </div>
@@ -87,8 +108,14 @@ function TypingIndicator() {
 export default function ChatWindow({ messages, loading, subject, onSuggestion }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null)
 
+  const hasEmptyStreamingAi =
+    loading &&
+    messages.length > 0 &&
+    messages[messages.length - 1].role === 'assistant' &&
+    messages[messages.length - 1].content === ''
+
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    bottomRef.current?.scrollIntoView({ behavior: 'auto' })
   }, [messages, loading])
 
   if (messages.length === 0 && !loading) {
@@ -133,9 +160,21 @@ export default function ChatWindow({ messages, loading, subject, onSuggestion }:
           <div className="message-body">
             <div className="message-bubble">
               {msg.role === 'assistant' ? (
-                <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
-                  {msg.content}
-                </ReactMarkdown>
+                msg.content === '' && loading ? (
+                  <ThinkingIndicator />
+                ) : (
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm, remarkMath]}
+                    rehypePlugins={[rehypeKatex]}
+                    components={{
+                      a: ({ node: _node, ...props }) => (
+                        <a {...props} target="_blank" rel="noopener noreferrer" />
+                      ),
+                    }}
+                  >
+                    {msg.content}
+                  </ReactMarkdown>
+                )
               ) : (
                 msg.content
               )}
@@ -146,7 +185,7 @@ export default function ChatWindow({ messages, loading, subject, onSuggestion }:
           </div>
         </div>
       ))}
-      {loading && <TypingIndicator />}
+      {loading && !hasEmptyStreamingAi && <TypingIndicator />}
       <div ref={bottomRef} />
     </div>
   )

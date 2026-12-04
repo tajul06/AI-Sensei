@@ -45,7 +45,7 @@ export default function AuthPage() {
         await signIn(email, password)
       } else {
         await signUp(email, password)
-        setSuccess('Account created! Check your email to confirm, then sign in.')
+        setSuccess('Account created. Check your email to confirm, then sign in.')
         setMode('login')
       }
     } catch (err: unknown) {

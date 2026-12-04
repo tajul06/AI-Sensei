@@ -1,9 +1,11 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { X, Upload, FileText, Trash2 } from 'lucide-react'
 import { uploadPdfs } from '../lib/api'
 import { SUBJECTS } from '../lib/constants'
 import type { Subject } from '../lib/constants'
 import UploadedFilesList from './UploadedFilesList'
+
+const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024
 
 interface Props {
   onClose: () => void
@@ -19,11 +21,44 @@ export default function UploadModal({ onClose, onSuccess, onError, defaultSubjec
   const [uploading, setUploading] = useState(false)
   const [progress, setProgress] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current)
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    }
+  }, [])
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !uploading) onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [uploading, onClose])
 
   function addFiles(newFiles: FileList | null) {
     if (!newFiles) return
-    const pdfs = Array.from(newFiles).filter(f => f.type === 'application/pdf')
-    setFiles(prev => [...prev, ...pdfs])
+    const valid: File[] = []
+    const rejected: string[] = []
+    for (const f of Array.from(newFiles)) {
+      const isPdf = f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+      if (!isPdf) {
+        rejected.push(`${f.name} (not a PDF)`)
+      } else if (f.size > MAX_FILE_SIZE_BYTES) {
+        rejected.push(`${f.name} (exceeds 25 MB)`)
+      } else {
+        valid.push(f)
+      }
+    }
+    if (rejected.length > 0) {
+      onError(`Skipped: ${rejected.join(', ')}`)
+    }
+    if (valid.length > 0) {
+      setFiles(prev => [...prev, ...valid])
+    }
   }
 
   function removeFile(index: number) {
@@ -42,20 +77,26 @@ export default function UploadModal({ onClose, onSuccess, onError, defaultSubjec
     setProgress(10)
 
     // Simulate progress while waiting
-    const interval = setInterval(() => {
+    intervalRef.current = setInterval(() => {
       setProgress(p => Math.min(p + 8, 85))
     }, 500)
 
     try {
       const result = await uploadPdfs(files, subject)
-      clearInterval(interval)
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current)
+        intervalRef.current = null
+      }
       setProgress(100)
-      setTimeout(() => {
+      timeoutRef.current = setTimeout(() => {
         onSuccess(result.message)
         onClose()
       }, 400)
     } catch (err: unknown) {
-      clearInterval(interval)
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current)
+        intervalRef.current = null
+      }
       setUploading(false)
       setProgress(0)
       onError(err instanceof Error ? err.message : 'Upload failed')
@@ -63,11 +104,17 @@ export default function UploadModal({ onClose, onSuccess, onError, defaultSubjec
   }
 
   return (
-    <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+    <div className="modal-overlay" onClick={e => e.target === e.currentTarget && !uploading && onClose()}>
       <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title">
         <div className="modal-header">
           <h2 className="modal-title" id="upload-modal-title">Upload Study Material</h2>
-          <button id="upload-modal-close" className="icon-btn" onClick={onClose} aria-label="Close">
+          <button
+            id="upload-modal-close"
+            className="icon-btn"
+            onClick={onClose}
+            disabled={uploading}
+            aria-label="Close"
+          >
             <X size={18} />
           </button>
         </div>
@@ -88,7 +135,7 @@ export default function UploadModal({ onClose, onSuccess, onError, defaultSubjec
               ))}
             </select>
           </div>
-          <UploadedFilesList subject={subject} />
+          <UploadedFilesList subject={subject} onError={onError} disabled={uploading} />
           <div
             className={`drop-zone ${dragOver ? 'drag-over' : ''}`}
             onClick={() => inputRef.current?.click()}
@@ -99,7 +146,7 @@ export default function UploadModal({ onClose, onSuccess, onError, defaultSubjec
             tabIndex={0}
             id="pdf-drop-zone"
             aria-label="Drop PDFs here or click to browse"
-            onKeyDown={e => e.key === 'Enter' && inputRef.current?.click()}
+            onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && inputRef.current?.click()}
           >
             <div className="drop-zone-icon">📄</div>
             <p>Drop PDF files here or <strong>click to browse</strong></p>
@@ -110,14 +157,17 @@ export default function UploadModal({ onClose, onSuccess, onError, defaultSubjec
               accept=".pdf"
               multiple
               style={{ display: 'none' }}
-              onChange={e => addFiles(e.target.files)}
+              onChange={e => {
+                addFiles(e.target.files)
+                e.target.value = ''
+              }}
             />
           </div>
 
           {files.length > 0 && (
             <div className="file-list">
               {files.map((f, i) => (
-                <div key={i} className="file-item">
+                <div key={`${f.name}-${f.size}-${i}`} className="file-item">
                   <FileText size={14} color="var(--accent-primary)" />
                   <span className="file-item-name">{f.name}</span>
                   <span className="file-item-size">{formatSize(f.size)}</span>
@@ -142,7 +192,7 @@ export default function UploadModal({ onClose, onSuccess, onError, defaultSubjec
                 <div className="progress-fill" style={{ width: `${progress}%` }} />
               </div>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: 6 }}>
-                Processing files… {progress < 90 ? 'Embedding…' : 'Almost done!'}
+                Processing files… {progress < 90 ? 'Embedding…' : 'Finishing up…'}
               </p>
             </div>
           )}

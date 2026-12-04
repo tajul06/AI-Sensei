@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import Sidebar from '../components/Sidebar'
 import ChatWindow from '../components/ChatWindow'
 import MessageInput from '../components/MessageInput'
@@ -22,13 +22,19 @@ export default function ChatPage() {
   const [showNewSession, setShowNewSession] = useState(false)
   const [showUpload, setShowUpload] = useState(false)
   const [toasts, setToasts] = useState<Toast[]>([])
+  const historyAbortRef = useRef<AbortController | null>(null)
+  const askAbortRef = useRef<AbortController | null>(null)
 
-  // Load sessions on mount
-  useEffect(() => {
-    loadSessions()
+  const addToast = useCallback((type: Toast['type'], message: string) => {
+    const id = `toast-${crypto.randomUUID()}`
+    setToasts(prev => [...prev, { id, type, message }])
   }, [])
 
-  async function loadSessions() {
+  const removeToast = useCallback((id: string) => {
+    setToasts(prev => prev.filter(t => t.id !== id))
+  }, [])
+
+  const loadSessions = useCallback(async () => {
     setLoadingSessions(true)
     try {
       const res = await listSessions()
@@ -38,38 +44,63 @@ export default function ChatPage() {
     } finally {
       setLoadingSessions(false)
     }
-  }
+  }, [addToast])
+
+  // Load sessions on mount and abort in-flight requests on unmount
+  useEffect(() => {
+    loadSessions()
+    return () => {
+      historyAbortRef.current?.abort()
+      askAbortRef.current?.abort()
+    }
+  }, [loadSessions])
 
   async function selectSession(session: ChatSession) {
+    historyAbortRef.current?.abort()
+    askAbortRef.current?.abort()
+
+    const controller = new AbortController()
+    historyAbortRef.current = controller
+
     setActiveSession(session)
     setMessages([])
+    setAsking(false)
     setLoadingHistory(true)
     try {
-      const res = await fetchHistory(session.id)
-      const mapped: Message[] = res.messages.map(m => ({
-        id: `${m.created_at ?? Math.random()}-${m.role}`,
+      const res = await fetchHistory(session.id, controller.signal)
+      if (controller.signal.aborted) return
+      const mapped: Message[] = res.messages.map((m, i) => ({
+        id: `${m.created_at ?? i}-${m.role}`,
         role: m.role as 'user' | 'assistant',
         content: m.content,
       }))
       setMessages(mapped)
-    } catch {
+    } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === 'AbortError') return
+      if (controller.signal.aborted) return
       addToast('error', 'Failed to load chat history')
     } finally {
-      setLoadingHistory(false)
+      if (historyAbortRef.current === controller) {
+        setLoadingHistory(false)
+      }
     }
   }
 
   async function handleSend(text: string) {
     if (!activeSession) return
 
+    askAbortRef.current?.abort()
+    const controller = new AbortController()
+    askAbortRef.current = controller
+
     const userMsg: Message = {
-      id: `user-${Date.now()}`,
+      id: `user-${crypto.randomUUID()}`,
       role: 'user',
       content: text,
     }
 
     // Setup placeholder for AI message
-    const aiMsgId = `ai-${Date.now()}`
+    const aiMsgId = `ai-${crypto.randomUUID()}`
     const initialAiMsg: Message = {
       id: aiMsgId,
       role: 'assistant',
@@ -81,21 +112,38 @@ export default function ChatPage() {
     setAsking(true)
 
     try {
-      await askQuestion(text, activeSession.subject, activeSession.id, (chunk) => {
-        setMessages(prev =>
-          prev.map(m =>
-            m.id === aiMsgId
-              ? { ...m, content: m.content + chunk }
-              : m
+      await askQuestion(
+        text,
+        activeSession.subject,
+        activeSession.id,
+        (chunk) => {
+          if (controller.signal.aborted) return
+          setMessages(prev =>
+            prev.map(m =>
+              m.id === aiMsgId
+                ? { ...m, content: m.content + chunk }
+                : m
+            )
           )
-        )
-      })
+        },
+        controller.signal,
+        (sources) => {
+          if (controller.signal.aborted) return
+          setMessages(prev =>
+            prev.map(m => (m.id === aiMsgId ? { ...m, sources } : m))
+          )
+        }
+      )
     } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === 'AbortError') return
+      if (controller.signal.aborted) return
       addToast('error', err instanceof Error ? err.message : 'Failed to get response')
       // Remove the optimistic messages on failure
       setMessages(prev => prev.filter(m => m.id !== userMsg.id && m.id !== aiMsgId))
     } finally {
-      setAsking(false)
+      if (askAbortRef.current === controller) {
+        setAsking(false)
+      }
     }
   }
 
@@ -103,15 +151,6 @@ export default function ChatPage() {
     setSessions(prev => [session, ...prev])
     selectSession(session)
   }
-
-  const addToast = useCallback((type: Toast['type'], message: string) => {
-    const id = `toast-${Date.now()}-${Math.random()}`
-    setToasts(prev => [...prev, { id, type, message }])
-  }, [])
-
-  const removeToast = useCallback((id: string) => {
-    setToasts(prev => prev.filter(t => t.id !== id))
-  }, [])
 
   const subj = activeSession?.subject as Subject | undefined
 
@@ -149,12 +188,12 @@ export default function ChatPage() {
                 <div
                   className="chat-subject-badge"
                   style={{
-                    color: subj ? SUBJECT_COLORS[subj] : 'var(--accent-primary)',
-                    borderColor: subj ? `${SUBJECT_COLORS[subj]}44` : 'var(--border-moderate)',
-                    background: subj ? `${SUBJECT_COLORS[subj]}11` : 'transparent',
+                    color: (subj && SUBJECT_COLORS[subj]) ?? 'var(--accent-primary)',
+                    borderColor: (subj && SUBJECT_COLORS[subj]) ? `${SUBJECT_COLORS[subj]}44` : 'var(--border-moderate)',
+                    background: (subj && SUBJECT_COLORS[subj]) ? `${SUBJECT_COLORS[subj]}11` : 'transparent',
                   }}
                 >
-                  <span>{subj ? SUBJECT_ICONS[subj] : '📚'}</span>
+                  <span>{(subj && SUBJECT_ICONS[subj]) ?? '📚'}</span>
                   <span>{activeSession.subject}</span>
                 </div>
                 {loadingHistory && (
