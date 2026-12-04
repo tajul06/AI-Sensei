@@ -6,6 +6,7 @@ from slowapi.util import get_remote_address
 from middlewares.exception_handlers import catch_exceptions_middleware
 from api.upload_pdf import router as upload_pdf_router
 from api.user_qs import router as user_qs_router
+from api import auth
 from api import chat_sessions
 from api import eval_query
 from api import health 
@@ -46,3 +47,5 @@ app.include_router(chat_sessions.router)
 app.include_router(health.router)
 #5,Eval query route
 app.include_router(eval_query.router)
+#6,Guest auth route
+app.include_router(auth.router)
