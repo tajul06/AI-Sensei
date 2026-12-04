@@ -13,6 +13,7 @@ except ImportError:
                 """Fallback async client factory when acreate_client is not exported."""
                 return await AsyncClient.create(supabase_url, supabase_key)
 from config.settings import SUPABASE_URL, SUPABASE_SECRET_KEY
+from services.guest_store import guest_store, is_guest_session, is_guest_user
 
 _async_supabase: AsyncClient | None = None
 
@@ -27,6 +28,8 @@ async def _get_supabase() -> AsyncClient:
 
 async def create_session(user_id: str, subject: str) -> str:
     """Create a new chat session."""
+    if is_guest_user(user_id):
+        return guest_store.create_session(user_id, subject)
     supabase = await _get_supabase()
     result = await supabase.table("chat_sessions").insert({
         "user_id": user_id,
@@ -37,6 +40,9 @@ async def create_session(user_id: str, subject: str) -> str:
 
 async def save_message(session_id: str, role: str, content: str):
     """Save a message to chat history."""
+    if is_guest_session(session_id):
+        guest_store.save_message(session_id, role, content)
+        return
     supabase = await _get_supabase()
     await supabase.table("chat_messages").insert({
         "session_id": session_id,
@@ -47,6 +53,8 @@ async def save_message(session_id: str, role: str, content: str):
 
 async def get_recent_messages(session_id: str, limit: int = 6) -> list[dict]:
     """Get recent messages from a chat session, oldest first."""
+    if is_guest_session(session_id):
+        return guest_store.get_recent_messages(session_id, limit)
     supabase = await _get_supabase()
     result = await (
         supabase.table("chat_messages")
@@ -61,6 +69,12 @@ async def get_recent_messages(session_id: str, limit: int = 6) -> list[dict]:
 
 async def get_full_history(session_id: str, user_id: str) -> list[dict]:
     """Get full chat history for a session, with permission check."""
+    if is_guest_user(user_id) or is_guest_session(session_id):
+        history = guest_store.get_full_history(session_id, user_id)
+        if history is None:
+            raise PermissionError("Not your session")
+        return history
+
     supabase = await _get_supabase()
     
     session = await (
@@ -86,6 +100,8 @@ async def get_full_history(session_id: str, user_id: str) -> list[dict]:
 
 async def list_user_sessions(user_id: str) -> list[dict]:
     """List all chat sessions for a user."""
+    if is_guest_user(user_id):
+        return guest_store.list_sessions(user_id)
     supabase = await _get_supabase()
     result = await (
         supabase.table("chat_sessions")
