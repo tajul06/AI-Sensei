@@ -16,3 +16,19 @@ references
 assets
 .github/copilot-instructions
 .github/copilot-instructions.md
+
+# IDE / Agent / OS
+.vscode/
+.agents/
+~/
+
+# Test & coverage artifacts
+.pytest_cache/
+**/.coverage
+**/coverage.xml
+htmlcov/
+
+# Local uploads, test PDFs, and generated eval outputs
+server/uploaded_docs/
+test pdf/
+eval/eval_results.csv

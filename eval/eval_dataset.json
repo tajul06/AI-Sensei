@@ -1,0 +1,898 @@
+[
+  {
+    "id": "chem_01",
+    "subject": "chemistry",
+    "pdf_name": "chemistry-2e_-_WEB-001.pdf",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What early philosophical concept of matter was proposed by Leucippus and Democritus in the fifth century BC, and how did it contrast with Aristotle's view?",
+    "ground_truth_answer": "In the fifth century BC, the Greek philosophers Leucippus and Democritus proposed that all matter is composed of small, finite particles called atomos (derived from the Greek word for 'indivisible'), which were envisioned as moving particles that differed in shape and size and could join together. Later, Aristotle and other philosophers countered this idea by concluding that matter consisted of various combinations of the four 'elements'—fire, earth, air, and water—and could be infinitely divided. These ancient philosophers considered atoms and elements purely as philosophical concepts and never performed empirical experiments to test their ideas. Aristotle's view held sway over scientific thought for more than two thousand years until John Dalton published his atomic theory in 1807.",
+    "key_facts": [
+      "Leucippus and Democritus argued all matter was composed of small, finite, moving particles called atomos.",
+      "Aristotle concluded matter consisted of combinations of four elements (fire, earth, air, water) and could be divided infinitely.",
+      "Ancient Greek philosophers treated atoms and elements as philosophical ideas without performing experimental tests."
+    ],
+    "reasoning_steps": [],
+    "source_location": "Section 2.1 Early Ideas in Atomic Theory, page 60",
+    "source_quote": "In the fifth century BC, Leucippus and Democritus argued that all matter was composed of small, finite particles that they called atomos, a term derived from the Greek word for “indivisible.”",
+    "book_page": 60,
+    "expected_pdf_pages": [
+      1
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "chem_02",
+    "subject": "chemistry",
+    "pdf_name": "chemistry-2e_-_WEB-001.pdf",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "How does Dalton's atomic theory define the behavior of atoms during a chemical change, and how does this postulate account for the law of conservation of matter?",
+    "ground_truth_answer": "Dalton's fifth postulate states that atoms are neither created nor destroyed during a chemical change, but are instead rearranged to yield substances that are different from those present before the change. This microscopic principle provides the underlying physical basis for the macroscopic law of conservation of matter, which dictates that the total mass of matter remains constant when matter changes from one type to another. Because the total number and identity of the constituent atoms remain conserved throughout any reaction, no change in overall mass can take place. John Dalton published this hypothesis in 1807 to provide a microscopic explanation for the macroscopic laws of chemical behavior that had been established by experimentalists.",
+    "key_facts": [
+      "Dalton postulated that atoms are neither created nor destroyed during a chemical change, only rearranged.",
+      "The law of conservation of matter states that the total mass remains constant when matter changes from one type to another.",
+      "Dalton's atomic theory established a microscopic explanation for macroscopic conservation of mass."
+    ],
+    "reasoning_steps": [],
+    "source_location": "Section 2.1 Early Ideas in Atomic Theory, pages 61-62",
+    "source_quote": "Atoms are neither created nor destroyed during a chemical change, but are instead rearranged to yield substances that are different from those present before the change (Figure 2.4).",
+    "book_page": 61,
+    "expected_pdf_pages": [
+      2,
+      3
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "chem_03",
+    "subject": "chemistry",
+    "pdf_name": "chemistry-2e_-_WEB-001.pdf",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What does Dalton's atomic theory state regarding the composition, mass, and properties of an element's atoms?",
+    "ground_truth_answer": "Dalton's second postulate asserts that an element consists of only one type of atom, which has a mass that is characteristic of the element and is identical for all atoms of that element. Furthermore, a macroscopic sample of an element contains an extraordinarily large number of atoms, all of which share identical chemical properties. Published in 1807, this concept explains why an element like copper cannot be broken down into simpler substances composed of fewer types of atoms. Dalton's framework established that the unique macroscopic identity and reactivity of each element directly originate from the identical microscopic features of its atoms.",
+    "key_facts": [
+      "An element consists of only one type of atom with a characteristic mass identical for all atoms of that element.",
+      "All atoms in a macroscopic sample of an element have identical chemical properties.",
+      "Because an element consists of one type of atom, it cannot be decomposed into simpler substances."
+    ],
+    "reasoning_steps": [],
+    "source_location": "Section 2.1 Early Ideas in Atomic Theory, page 61",
+    "source_quote": "An element consists of only one type of atom, which has a mass that is characteristic of the element and is the same for all atoms of that element (Figure 2.2).",
+    "book_page": 61,
+    "expected_pdf_pages": [
+      2
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "chem_04",
+    "subject": "chemistry",
+    "pdf_name": "chemistry-2e_-_WEB-001.pdf",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What is the law of definite proportions, and how did Dalton's postulates explain Joseph Proust's experimental findings?",
+    "ground_truth_answer": "The law of definite proportions, also known as the law of constant composition, states that all samples of a pure compound contain the same elements in the same proportion by mass. This law was experimentally demonstrated by French chemist Joseph Proust, who showed that compounds such as isooctane always exhibit an invariant elemental mass ratio (such as 5.33 g carbon to 1.00 g hydrogen). John Dalton explained Proust's observations through his fourth postulate, which asserts that a compound consists of atoms of two or more elements combined in a fixed, small whole-number ratio. Because atoms of each element possess a characteristic mass, fixing the atomic ratio in a compound necessarily produces a fixed and unchanging macroscopic mass ratio across all samples.",
+    "key_facts": [
+      "The law of definite proportions states that all samples of a pure compound contain the same elements in the same proportion by mass.",
+      "French chemist Joseph Proust demonstrated this law experimentally.",
+      "Dalton's fourth postulate explains this law by stating that compounds consist of atoms combined in fixed, small whole-number ratios."
+    ],
+    "reasoning_steps": [],
+    "source_location": "Section 2.1 Early Ideas in Atomic Theory, page 62",
+    "source_quote": "Dalton knew of the experiments of French chemist Joseph Proust, who demonstrated that all samples of a pure compound contain the same elements in the same proportion by mass.",
+    "book_page": 62,
+    "expected_pdf_pages": [
+      3
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "chem_05",
+    "subject": "chemistry",
+    "pdf_name": "chemistry-2e_-_WEB-001.pdf",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What is the law of multiple proportions, and what experimental evidence supported Dalton's formulation of this principle?",
+    "ground_truth_answer": "The law of multiple proportions states that when two elements react to form more than one compound, a fixed mass of one element will react with masses of the other element in a ratio of small, whole numbers. Dalton formulated this law by combining Proust's experimental data with his own laboratory investigations of elemental combinations. For example, when copper and chlorine react, they form a green solid (0.558 g Cl per 1 g Cu) and a brown solid (1.116 g Cl per 1 g Cu), which compare to produce a small, whole-number ratio of 2:1. Dalton's atomic theory accounts for this because the brown compound has two chlorine atoms bonded per copper atom, whereas the green compound contains only one chlorine atom per copper atom.",
+    "key_facts": [
+      "The law of multiple proportions states that when two elements form multiple compounds, a fixed mass of one reacts with masses of the other in ratios of small, whole numbers.",
+      "Dalton used data from Proust and his own laboratory experiments to formulate this law.",
+      "Copper and chlorine compounds form mass ratios of 0.558 g Cl/g Cu and 1.116 g Cl/g Cu, yielding an atomic and mass ratio of 2:1."
+    ],
+    "reasoning_steps": [],
+    "source_location": "Section 2.1 Early Ideas in Atomic Theory, page 62",
+    "source_quote": "The law of multiple proportions states that when two elements react to form more than one compound, a fixed mass of one element will react with masses of the other element in a ratio of small, whole numbers.",
+    "book_page": 62,
+    "expected_pdf_pages": [
+      3
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "chem_06",
+    "subject": "chemistry",
+    "pdf_name": "chemistry-2e_-_WEB-001.pdf",
+    "category": "conceptual",
+    "is_answerable": true,
+    "question": "How do variations in the neutron count among atoms of the same element at the microscopic level lead to the non-integer atomic masses observed macroscopically on the periodic table and in mass spectrometry?",
+    "ground_truth_answer": "At the subatomic level, an element's identity is defined exclusively by its atomic number, which represents the fixed number of protons in the nucleus, whereas the number of neutrons can vary among atoms of that element to form distinct isotopes. Because each proton and neutron contributes approximately one atomic mass unit while electrons contribute negligible mass, each individual isotope possesses a discrete, near-integer isotopic mass characteristic of its specific nuclear composition. Naturally occurring samples of elements do not exist as collections of a single isotopic species, but rather as mixtures of multiple isotopes present in stable, fixed fractional abundances determined by nature. When experimentally analyzed via mass spectrometry, these microscopic isotopes are ionized into cations and deflected by magnetic fields according to their mass-to-charge ratios, generating distinct spectral peaks whose relative heights reflect their fractional abundances. Macroscopically, the atomic mass reported on the periodic table is not the mass of any single physical atom, but the weighted average calculated by summing each individual isotope's mass multiplied by its fractional abundance. Consequently, even though every individual atom has a discrete mass nearly equal to its mass number, bulk macroscopic samples inevitably exhibit a non-integer average atomic mass.",
+    "key_facts": [
+      "An element's identity is determined by its atomic number (protons), while isotopes differ in neutron count.",
+      "Individual isotopes have discrete, near-integer masses roughly equal to their mass numbers.",
+      "Most elements exist naturally as mixtures of two or more isotopes with characteristic percent abundances.",
+      "The macroscopic atomic mass on the periodic table represents a weighted average of all naturally occurring isotopes, resulting in a non-integer value."
+    ],
+    "reasoning_steps": [],
+    "source_location": "Section 2.3 Atomic Structure and Symbolism, page 72",
+    "source_quote": "The mass of an element shown in a periodic table or listed in a table of atomic masses is a weighted, average mass of all the isotopes present in a naturally occurring sample of that element. This is equal to the sum of each individual isotope’s mass multiplied by its fractional abundance.",
+    "book_page": 72,
+    "expected_pdf_pages": [
+      13
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "chem_07",
+    "subject": "chemistry",
+    "pdf_name": "chemistry-2e_-_WEB-001.pdf",
+    "category": "conceptual",
+    "is_answerable": true,
+    "question": "How does the internal subatomic structure and spatial distribution of mass and charge within gold atoms explain the macroscopic scattering pattern observed when firing alpha particles at a thin metal foil?",
+    "ground_truth_answer": "At the subatomic level, an atom consists of a minute, extremely dense nucleus with a diameter on the order of 10⁻¹⁵ meters, surrounded by a vastly larger volume of space of roughly 10⁻¹⁰ meters containing negatively charged electrons. The central nucleus contains virtually all of the atom's mass in the form of positively charged protons and neutral neutrons, whereas the surrounding electrons possess more than one thousand times less mass. When positively charged, high-speed alpha particles are directed at a thin macroscopic gold foil, the overwhelming majority travel exclusively through the expansive empty space occupied only by low-mass electrons. Because these electrons are far too light to deflect the rapidly moving projectiles, most of the alpha particles pass straight through the metal foil completely undeflected. However, a very small fraction of alpha particles directly encounter or closely approach the concentrated positive charge of a heavy gold nucleus. Due to the strong electrostatic repulsion between like positive charges and the massive inertia concentrated in the tiny nucleus, these few alpha particles experience abrupt, large-angle deflections.",
+    "key_facts": [
+      "An atom consists of a tiny, dense, positively charged nucleus surrounded by a large volume of empty space containing light electrons.",
+      "The nucleus is approximately 100,000 times smaller in diameter than the entire atom but contains virtually all of its mass.",
+      "Alpha particles carry a positive charge and pass undeflected through the large empty regions occupied by low-mass electrons.",
+      "Electrostatic repulsion between the positive alpha particle and the heavy, positively charged nucleus causes rare, large-angle deflections."
+    ],
+    "reasoning_steps": [],
+    "source_location": "Section 2.2 Evolution of Atomic Theory, page 67",
+    "source_quote": "The α particles are deflected only when they collide with or pass close to the much heavier, positively charged gold nucleus. Because the nucleus is very small compared to the size of an atom, very few α particles are deflected. Most pass through the relatively large region occupied by electrons, which are too light to deflect the rapidly moving particles.",
+    "book_page": 67,
+    "expected_pdf_pages": [
+      8
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "chem_08",
+    "subject": "chemistry",
+    "pdf_name": "chemistry-2e_-_WEB-001.pdf",
+    "category": "conceptual",
+    "is_answerable": true,
+    "question": "How does the microscopic arrangement and connectivity of bonded atoms within molecules cause substances sharing the exact same molecular formula to exhibit completely different macroscopic physical and chemical properties?",
+    "ground_truth_answer": "At the microscopic molecular level, chemical substances are defined not only by the quantities and elemental identities of their constituent atoms, but also by the precise connectivity and spatial arrangement of their chemical bonds. When two compounds possess identical numbers and types of atoms, they share the same molecular formula, yet they can be assembled into distinctly different bonding architectures known as structural isomers. For instance, two carbon atoms, four hydrogen atoms, and two oxygen atoms can bond to form acetic acid, where an oxygen atom is bonded to a hydrogen atom, or methyl formate, where an oxygen atom is positioned between the two carbon atoms. This difference in atomic connectivity alters the overall molecular geometry, electron distribution, and intermolecular forces acting between neighboring molecules in a bulk sample. As a direct result, these microscopic variations dictate bulk macroscopic behavior, causing acetic acid to behave as a sharp-tasting acid in vinegar, whereas methyl formate exhibits different reactivity and functions as an insecticide or manufacturing solvent. Furthermore, even subtle differences in the three-dimensional spatial orientation of atoms in mirror-image isomers can trigger distinctly different macroscopic biological interactions, such as differing sensory odor profiles.",
+    "key_facts": [
+      "Structural isomers share the identical molecular formula but differ in how their constituent atoms are connected by chemical bonds.",
+      "Differences in atomic connectivity alter the overall molecular shape and intermolecular interactions of the compound.",
+      "Acetic acid and methyl formate share the formula C2H4O2 but exhibit completely different chemical properties due to differing oxygen atom arrangements.",
+      "Spatial isomers differ in the relative 3D orientation of atoms in space, producing distinct macroscopic biological responses such as smell."
+    ],
+    "reasoning_steps": [],
+    "source_location": "Section 2.4 Chemical Formulas, page 81",
+    "source_quote": "Acetic acid and methyl formate are examples of isomers—compounds with the same chemical formula but different molecular structures (Figure 2.23). Note that this small difference in the arrangement of the atoms has a major effect on their respective chemical properties.",
+    "book_page": 81,
+    "expected_pdf_pages": [
+      22
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "chem_09",
+    "subject": "chemistry",
+    "pdf_name": "chemistry-2e_-_WEB-001.pdf",
+    "category": "table_equation",
+    "is_answerable": true,
+    "question": "Using the isotope data from Table 2.4 for lithium, compare the two naturally occurring isotopes lithium-6 and lithium-7 in terms of their proton count, neutron count, isotopic mass, and natural abundance. What is the difference in their neutron count, the isotopic mass difference between lithium-7 and lithium-6, and the ratio of the percent abundance of lithium-7 to lithium-6?",
+    "ground_truth_answer": "According to Table 2.4, naturally occurring lithium consists of two stable isotopes: lithium-6 and lithium-7. Both isotopes share an atomic number of 3 (containing 3 protons), but lithium-6 possesses 3 neutrons, an isotopic mass of 6.0151 amu, and a natural abundance of 7.59%, whereas lithium-7 possesses 4 neutrons, an isotopic mass of 7.0160 amu, and a natural abundance of 92.41%. The difference in their neutron count is 1 neutron (4 - 3 = 1), and the isotopic mass difference is 1.0009 amu (7.0160 amu - 6.0151 amu). Furthermore, dividing the natural abundance of lithium-7 by that of lithium-6 gives a ratio of 92.41% / 7.59% = 12.18, demonstrating that lithium-7 is approximately 12.18 times more abundant in nature than lithium-6.",
+    "key_facts": [
+      "Lithium-6 contains 3 protons, 3 neutrons, has an isotopic mass of 6.0151 amu, and a natural abundance of 7.59%.",
+      "Lithium-7 contains 3 protons, 4 neutrons, has an isotopic mass of 7.0160 amu, and a natural abundance of 92.41%.",
+      "Lithium-7 possesses 1 more neutron than lithium-6, resulting in an isotopic mass difference of 1.0009 amu.",
+      "Lithium-7 is approximately 12.18 times more abundant than lithium-6 in nature."
+    ],
+    "reasoning_steps": [
+      "Identify isotopic data for lithium-6 from Table 2.4: 3 protons, 3 neutrons, isotopic mass = 6.0151 amu, natural abundance = 7.59%.",
+      "Identify isotopic data for lithium-7 from Table 2.4: 3 protons, 4 neutrons, isotopic mass = 7.0160 amu, natural abundance = 92.41%.",
+      "Calculate the difference in neutron count: 4 neutrons - 3 neutrons = 1 neutron.",
+      "Calculate the isotopic mass difference: 7.0160 amu - 6.0151 amu = 1.0009 amu.",
+      "Calculate the ratio of natural abundance of lithium-7 to lithium-6: 92.41% / 7.59% = 12.18."
+    ],
+    "source_location": "Section 2.3 Atomic Structure and Symbolism, Table 2.4 (page 74)",
+    "source_quote": "lithium | 6Li | 3 | 3 | 3 | 6.0151 | 7.59; 7Li | 3 | 3 | 4 | 7.0160 | 92.41",
+    "book_page": 74,
+    "expected_pdf_pages": [
+      15
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "chem_10",
+    "subject": "chemistry",
+    "pdf_name": "chemistry-2e_-_WEB-001.pdf",
+    "category": "table_equation",
+    "is_answerable": true,
+    "question": "Using the isotopic masses and percent natural abundances for terrestrial neon from Table 2.4—consisting of 90.48% 20Ne (mass 19.9924 amu), 0.27% 21Ne (mass 20.9938 amu), and 9.25% 22Ne (mass 21.9914 amu)—calculate the average atomic mass of terrestrial neon.",
+    "ground_truth_answer": "The average atomic mass of an element is determined by summing the products of each isotope's mass and its fractional abundance. First, convert the percent abundances to decimal fractions: 90.48% becomes 0.9048 for 20Ne, 0.27% becomes 0.0027 for 21Ne, and 9.25% becomes 0.0925 for 22Ne. Next, multiply each decimal fraction by its respective isotopic mass: (0.9048 * 19.9924 amu) = 18.0891 amu for 20Ne, (0.0027 * 20.9938 amu) = 0.0567 amu for 21Ne, and (0.0925 * 21.9914 amu) = 2.0342 amu for 22Ne. Finally, sum these individual contributions: 18.0891 amu + 0.0567 amu + 2.0342 amu = 20.1800 amu, which rounds to 20.18 amu. This calculation reproduces the weighted average atomic mass of terrestrial neon.",
+    "key_facts": [
+      "The average atomic mass is calculated as the sum of each isotope's mass multiplied by its fractional abundance.",
+      "Terrestrial neon consists of three stable isotopes: neon-20 (90.48%), neon-21 (0.27%), and neon-22 (9.25%).",
+      "Neon-20 provides the primary mass contribution (~18.09 amu) to neon's average atomic mass of 20.18 amu."
+    ],
+    "reasoning_steps": [
+      "Convert each percent natural abundance to a decimal fraction: 20Ne = 90.48% / 100 = 0.9048; 21Ne = 0.27% / 100 = 0.0027; 22Ne = 9.25% / 100 = 0.0925.",
+      "Multiply each decimal fractional abundance by the respective isotopic mass: 20Ne contribution = 0.9048 * 19.9924 amu = 18.08912352 amu; 21Ne contribution = 0.0027 * 20.9938 amu = 0.05668326 amu; 22Ne contribution = 0.0925 * 21.9914 amu = 2.03420450 amu.",
+      "Sum the mass contributions of all three isotopes: total mass = 18.08912352 amu + 0.05668326 amu + 2.03420450 amu = 20.18001128 amu.",
+      "Round the calculated sum to two decimal places: 20.18 amu."
+    ],
+    "source_location": "Section 2.3 Atomic Structure and Symbolism, Table 2.4 and Example 2.4 (pages 73-74)",
+    "source_quote": "The mass of an element shown in a periodic table or listed in a table of atomic masses is a weighted, average mass of all the isotopes present in a naturally occurring sample of that element. This is equal to the sum of each individual isotope’s mass multiplied by its fractional abundance.",
+    "book_page": 73,
+    "expected_pdf_pages": [
+      14,
+      15
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "chem_11",
+    "subject": "chemistry",
+    "pdf_name": "chemistry-2e_-_WEB-001.pdf",
+    "category": "table_equation",
+    "is_answerable": true,
+    "question": "A naturally occurring sample of magnesium contains three stable isotopes: 78.70% of 24Mg (mass 23.98 amu), 10.13% of 25Mg (mass 24.99 amu), and 11.17% of 26Mg (mass 25.98 amu). Calculate the average atomic mass of a magnesium atom.",
+    "ground_truth_answer": "To calculate the average atomic mass of magnesium, each isotope's mass is weighted by its natural fractional abundance and summed. First, convert the percent natural abundances into decimal fractions: 78.70% becomes 0.7870 for 24Mg, 10.13% becomes 0.1013 for 25Mg, and 11.17% becomes 0.1117 for 26Mg. Second, multiply each fraction by its corresponding isotopic mass: (0.7870 * 23.98 amu) = 18.8723 amu for 24Mg, (0.1013 * 24.99 amu) = 2.5315 amu for 25Mg, and (0.1117 * 25.98 amu) = 2.9020 amu for 26Mg. Third, add the three mass contributions together: 18.8723 amu + 2.5315 amu + 2.9020 amu = 24.3058 amu. Rounding to two decimal places (hundredths place) yields an average atomic mass of 24.31 amu.",
+    "key_facts": [
+      "Naturally occurring magnesium consists of three isotopes: magnesium-24, magnesium-25, and magnesium-26.",
+      "Magnesium-24 is the predominant isotope, representing 78.70% of natural magnesium atoms.",
+      "Summing the fractional mass contributions gives an average atomic mass of 24.31 amu for magnesium."
+    ],
+    "reasoning_steps": [
+      "Convert each percent natural abundance into a decimal fraction: 24Mg = 78.70% / 100 = 0.7870; 25Mg = 10.13% / 100 = 0.1013; 26Mg = 11.17% / 100 = 0.1117.",
+      "Multiply each decimal fractional abundance by the corresponding isotopic mass: 24Mg contribution = 0.7870 * 23.98 amu = 18.87226 amu; 25Mg contribution = 0.1013 * 24.99 amu = 2.531487 amu; 26Mg contribution = 0.1117 * 25.98 amu = 2.901966 amu.",
+      "Sum the mass contributions from all three isotopes: total average mass = 18.87226 amu + 2.531487 amu + 2.901966 amu = 24.305713 amu.",
+      "Round the resulting value to two decimal places to match the input precision: 24.31 amu."
+    ],
+    "source_location": "Section 2.3 Atomic Structure and Symbolism, Example 2.4 Check Your Learning (page 74)",
+    "source_quote": "A sample of magnesium is found to contain 78.70% of 24Mg atoms (mass 23.98 amu), 10.13% of 25Mg atoms (mass 24.99 amu), and 11.17% of 26Mg atoms (mass 25.98 amu). Calculate the average mass of a Mg atom.",
+    "book_page": 74,
+    "expected_pdf_pages": [
+      15
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "chem_12",
+    "subject": "chemistry",
+    "pdf_name": "chemistry-2e_-_WEB-001.pdf",
+    "category": "unanswerable",
+    "is_answerable": false,
+    "question": "What specific rules dictate the number of significant figures that should be retained when multiplying or dividing experimental measurements in chemical data analysis?",
+    "ground_truth_answer": "The provided source does not contain information on significant figures, measurement uncertainty, or the mathematical rules used for reporting significant digits in experimental measurements.",
+    "key_facts": [],
+    "reasoning_steps": [],
+    "source_location": "N/A - Out of scope",
+    "source_quote": "N/A - Out of scope",
+    "book_page": null,
+    "expected_pdf_pages": [],
+    "unanswerable_reason": "The provided text focuses exclusively on early atomic theories, atomic structure, isotopes, and chemical formulas. It omits general chemistry topics on measurement precision, error analysis, and significant figures."
+  },
+  {
+    "id": "chem_13",
+    "subject": "chemistry",
+    "pdf_name": "chemistry-2e_-_WEB-001.pdf",
+    "category": "unanswerable",
+    "is_answerable": false,
+    "question": "How is the ideal gas law used to calculate the volume occupied by 2.50 moles of a gas at a temperature of 298 K and a pressure of 1.20 atm?",
+    "ground_truth_answer": "The provided source does not contain information on the ideal gas law, gas constants, or equations relating the pressure, volume, temperature, and molar quantity of gases.",
+    "key_facts": [],
+    "reasoning_steps": [],
+    "source_location": "N/A - Out of scope",
+    "source_quote": "N/A - Out of scope",
+    "book_page": null,
+    "expected_pdf_pages": [],
+    "unanswerable_reason": "The provided chapter text covers foundational atomic theory, subatomic particles, isotopes, and nomenclature, and lacks any discussion or mathematical formulation of the ideal gas law (PV = nRT) or gaseous state behavior."
+  },
+  {
+    "id": "hist_01",
+    "subject": "history",
+    "pdf_name": "World_History_Volume_1-WEB-001.pdf",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "How did kings of the Shang dynasty conduct bone divination, and what functions did the resulting logographic characters serve?",
+    "ground_truth_answer": "Shang kings practiced divination by first carving written characters onto turtle shells and animal bones and then applying heat to crack and shatter them. By interpreting these fractures, rulers divined predictions from spirits concerning pending harvests, military campaigns, or the birth of an heir. This ritual process led to the creation of a logographic script where symbols visually represented words and ideas or combined to produce new concepts and sounds. Beyond divination, these characters fulfilled practical functions such as record keeping, establishing calendars, organizing time, and transmitting knowledge across generations.",
+    "key_facts": [
+      "Inscribed characters onto animal bones and shells, then applied heat to crack them to divine spirit predictions on harvests, military campaigns, or heirs.",
+      "Developed a logographic script where characters visually represented words and ideas by combining symbols for new concepts and sounds.",
+      "Utilized the script for administrative and intellectual purposes including record keeping, organizing time, making calendars, and preserving knowledge."
+    ],
+    "reasoning_steps": [],
+    "source_location": null,
+    "source_quote": "First carving written characters onto shells and animal bones and then applying heat to crack and shatter them, they posed questions to spirits and divined from the bones the spirits’ predictions regarding impending harvests, military campaigns, or the arrival of an heir.",
+    "book_page": 170,
+    "expected_pdf_pages": [
+      4,
+      5
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "hist_02",
+    "subject": "history",
+    "pdf_name": "World_History_Volume_1-WEB-001.pdf",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What was the Mandate of Heaven in ancient China, and what conditions dictated whether a ruling dynasty retained or lost it?",
+    "ground_truth_answer": "The Mandate of Heaven was a political and religious ideology introduced during the Zhou dynasty that justified imperial authority as a sanction granted by heaven. It asserted that a ruling house had to demonstrate moral leadership and order to retain heaven's favor, justifying the overthrow of despotic or corrupt governments. To maintain the mandate, rulers were obligated to actively promote the welfare of commoners and support agriculture and the arts. Conversely, social turmoil, widespread poverty, rebellions, and natural disasters like floods or famines were interpreted as cosmic indicators that the ruling house had lost its legitimacy and was in danger of being rescinded.",
+    "key_facts": [
+      "Asserted that imperial rule required cosmic sanction contingent upon demonstrating morality and maintaining order.",
+      "Justified the overthrow of inept, corrupt, or despotic rulers who failed to uphold moral governance.",
+      "Pressured rulers to earn legitimacy by promoting commoner welfare, the arts, and agriculture.",
+      "Viewed natural disasters (floods, famines) and social upheaval (poverty, rebellions) as signs that heaven was rescinding its mandate."
+    ],
+    "reasoning_steps": [],
+    "source_location": null,
+    "source_quote": "It justified the overthrow of bad governments and corrupt or inept rulers and reinforced a common conviction that in order to govern, a ruling house must demonstrate morality and order to retain heaven’s favor.",
+    "book_page": 173,
+    "expected_pdf_pages": [
+      7,
+      8
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "hist_03",
+    "subject": "history",
+    "pdf_name": "World_History_Volume_1-WEB-001.pdf",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What specific administrative and legal reforms did Lord Shang introduce to reorganize the state of Qin?",
+    "ground_truth_answer": "Serving as prime minister after arriving from a rival territory, Lord Shang instituted Legalist reforms that fundamentally altered Qin governance by scorning older traditions. Under his advisement, the Qin moved away from relying on hereditary nobles by appointing officials and delegates to centralize rule. In addition, Shang introduced new legal codes, unified weights and measures, and applied a system of incentives for able administrators that helped create an army and bureaucracy based more on talent and merit than on birth. Over time, these changes produced an obedient populace, full coffers, and higher agricultural productivity.",
+    "key_facts": [
+      "Scorned tradition and centralized rule by appointing officials and delegates rather than relying on hereditary nobles.",
+      "Introduced new legal codes and unified weights and measures.",
+      "Applied a system of incentives for able administrators to build an army and bureaucracy based on merit and talent rather than birth.",
+      "Produced an obedient populace, full coffers, and higher agricultural productivity."
+    ],
+    "reasoning_steps": [],
+    "source_location": null,
+    "source_quote": "Under Shang’s advisement, the Qin scorned tradition and introduced new legal codes, unified weights and measures, and applied a system of incentives for able administrators that helped create an army and bureaucracy based more on merit than on birth.",
+    "book_page": 178,
+    "expected_pdf_pages": [
+      12
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "hist_04",
+    "subject": "history",
+    "pdf_name": "World_History_Volume_1-WEB-001.pdf",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "Under what conditions and obligations did the Southern Xiongnu enter into a tributary vassal relationship with the Han dynasty?",
+    "ground_truth_answer": "Weakened by mid-first-century BCE civil wars over succession, resource scarcity, and natural catastrophes, the Southern Xiongnu migrated toward China's frontier to secure imperial backing against the Northern Xiongnu. As a core requirement of their tributary vassal status, the Southern Xiongnu had to send an aristocratic prince as a hostage to reside in the Han capital and receive a classical Chinese education. In return, the Han empire settled hundreds of thousands of Xiongnu within imperial frontiers and utilized them as auxiliary military forces to defend border outposts. This structural arrangement expanded cultural assimilation while providing the Han court with a defensive buffer against hostile steppe confederations.",
+    "key_facts": [
+      "Driven by civil war over succession, natural disasters, and resource scarcity, the Southern Xiongnu sought Han alliance against the Northern Xiongnu.",
+      "Tributary vassalage strictly required sending an aristocratic prince as a hostage to live and study in the Han capital.",
+      "Hundreds of thousands of Xiongnu settled inside China's borders and served as auxiliary troops in frontier military defense colonies."
+    ],
+    "reasoning_steps": [],
+    "source_location": null,
+    "source_quote": "Acceptance of tributary status required sending an aristocratic prince as hostage to live in the Han capital and be given a classical Chinese education, part of the continued cultural exchange between the Inner Asian Steppe and China.",
+    "book_page": 184,
+    "expected_pdf_pages": [
+      18
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "hist_05",
+    "subject": "history",
+    "pdf_name": "World_History_Volume_1-WEB-001.pdf",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "How did Queen Seondeok and her successors in Silla utilize diplomacy and military alliances to achieve the unification of the Korean peninsula?",
+    "ground_truth_answer": "During the 640s, Queen Seondeok of Silla leveraged regional hostilities between Goguryeo and the Chinese to establish a strategic military alliance with the Tang dynasty. Silla supplied crucial naval vessels that transported Chinese troops onto the Korean peninsula, enabling the combined forces to conquer Baekje and subsequently defeat Goguryeo. When the Tang attempted to install imperial bureaucracies to govern Korean territory directly, Seondeok's successors conspired with the defeated military remnants of Baekje and Goguryeo. Uniting under Silla's leadership, these allied forces expelled Chinese armies by 676 CE, inaugurating a unified Korean kingdom that lasted until 892 CE.",
+    "key_facts": [
+      "Queen Seondeok capitalized on Sino-Goguryeo conflict to form an alliance with the Tang dynasty and used Silla ships to transport Tang armies.",
+      "The allied Silla-Tang forces subjugated Baekje first before dismantling Goguryeo in the north.",
+      "Seondeok's successors allied with defeated soldiers from Baekje and Goguryeo to expel Tang occupational authorities by 676 CE, establishing unified rule over the peninsula."
+    ],
+    "reasoning_steps": [],
+    "source_location": null,
+    "source_quote": "Together, Silla and the Tang first subjugated Baekje and then eliminated Goguryeo in the north. Then, while the Tang set up bureaucracies to administer Korea, Seondeok’s successors in Silla conspired with the defeated forces of their rivals to evict the invaders.",
+    "book_page": 190,
+    "expected_pdf_pages": [
+      24
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "hist_06",
+    "subject": "history",
+    "pdf_name": "World_History_Volume_1-WEB-001.pdf",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "How did the seasonal monsoon wind cycle enable maritime trade and cultural transmission between the Indian subcontinent and Southeast Asia?",
+    "ground_truth_answer": "Maritime travel between the Indian subcontinent and Southeast Asia was determined by predictable alternating seasonal wind patterns. From June to November, monsoon winds reliably propelled sailing vessels from the Indian coast all the way to the Malaysian peninsula. Mariners then relied on a second wind system blowing in the opposite direction from December to May to complete their return voyages. The prolonged layover between these alternating monsoon seasons afforded Indian merchants and missionaries sufficient time to transmit Sanskrit, religious beliefs such as Buddhism and Hinduism, and artistic customs into local Southeast Asian societies.",
+    "key_facts": [
+      "Monsoon winds from June to November pushed sailing vessels from the Indian subcontinent eastward to the Malaysian peninsula.",
+      "A reverse monsoon wind cycle from December to May facilitated return journeys across the sea lanes.",
+      "The mandatory waiting period between wind systems provided the time necessary for merchants and missionaries to introduce Indian religions, art, and Sanskrit into Southeast Asia."
+    ],
+    "reasoning_steps": [],
+    "source_location": null,
+    "source_quote": "The holdover period between the two monsoon seasons proved ample time for merchants and missionaries to transplant customs, religion, and art from India to new environs in Southeast Asia.",
+    "book_page": 196,
+    "expected_pdf_pages": [
+      30,
+      32
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "hist_07",
+    "subject": "history",
+    "pdf_name": "World_History_Volume_1-WEB-001.pdf",
+    "category": "conceptual",
+    "is_answerable": true,
+    "question": "How did the breakdown of the Zhou feudal order during the Spring and Autumn and Warring States periods catalyze the Hundred Schools of Thought, and how did rival philosophies propose to resolve the crisis of social order?",
+    "ground_truth_answer": "During the Eastern Zhou period, the breakdown of the feudal order and the advent of the Warring States era replaced chivalrous aristocratic combat with mass conscript armies wielding iron weapons and crossbows. This environment of existential military competition forced rival sovereigns to seek practical administrative, diplomatic, and tactical advantages to survive. In response to this widespread political crisis, a swelling class of scholars and administrators offered competing philosophies regarding how to restore stability, forming the Hundred Schools of Thought. Confucian thinkers argued that peace could only be achieved by cultivating moral virtue, performing ancient rituals, and enforcing reciprocal ethical duties within social and familial hierarchies. In sharp contrast, Legalists rejected moral idealism, asserting that order required an authoritarian state backed by codifying strict laws and enforcing uniform rewards and punishments to build a rich nation and a strong army. Meanwhile, Daoist philosophers proposed a minimalist approach centered on nonaction (wuwei), urging rulers to avoid intrusive governance and align with the natural cosmological flow.",
+    "key_facts": [
+      "The breakdown of the Zhou feudal system and the onset of total conscript warfare prompted rulers to seek administrative, military, and diplomatic strategies to survive.",
+      "Scholars and strategists formed the Hundred Schools of Thought to compete for royal patronage and offer remedies for social chaos.",
+      "Confucians sought harmony through moral self-cultivation, filial piety, ritual propriety, and benevolent governance.",
+      "Legalists advocated centralizing power through explicit penal codes, strict punishments, and incentives to enrich the state and strengthen the military, whereas Daoists urged nonaction (wuwei)."
+    ],
+    "reasoning_steps": [],
+    "source_location": null,
+    "source_quote": "In a political climate of competition and reform, new schools of thought informed a swelling class of capable administrators and military strategists contesting for the patronage of rulers.",
+    "book_page": 175,
+    "expected_pdf_pages": [
+      9,
+      10,
+      11
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "hist_08",
+    "subject": "history",
+    "pdf_name": "World_History_Volume_1-WEB-001.pdf",
+    "category": "conceptual",
+    "is_answerable": true,
+    "question": "How did environmental shifts and the introduction of continental agriculture drive the transition from the hunter-gatherer Jōmon culture to the stratified, state-building Yayoi society in prehistoric Japan?",
+    "ground_truth_answer": "Prehistoric Jōmon communities relied on hunting, gathering, and seafood, but a climatic drop in temperatures reduced populations of game such as deer and boar, forcing many to move to coastal areas to fish or experiment with early farming. Beginning around 300 BCE, a new wave of migrants from northern Asia—the Yayoi—arrived on Kyushu, bringing knowledge of cultivating barley, buckwheat, and later rice, and gradually overwhelmed and replaced the Jōmon. As Yayoi culture spread, they engineered the landscape with irrigation canals, wells, and pits, and engaged in trade via Korea for bronze mirrors and iron weapons, leading to food surpluses and a population of over half a million. Although initially communal, competition over desirable agricultural sites sparked increasing warfare and the emergence of states for defense. By the end of the Yayoi era, Japanese society had become increasingly stratified—including aristocratic families, merchants, skilled divers and fishers, farmers, and other commoners—and developed a distinctive style of dual governance sharing power between male and female rulers.",
+    "key_facts": [
+      "A climatic drop in temperatures depleted wild game, pushing Jōmon communities toward coastal fishing and early agricultural experiments.",
+      "Starting around 300 BCE, Yayoi migrants introduced barley, buckwheat, and rice cultivation alongside irrigation engineering, gradually replacing the Jōmon and driving rapid population growth.",
+      "Competition over prime agricultural land sparked increasing warfare and led to the emergence of defensive states.",
+      "Early communal sharing gave way to a stratified society and dual governance pairing male and female rulers."
+    ],
+    "reasoning_steps": [],
+    "source_location": null,
+    "source_quote": "Despite increasing food surpluses and material abundance, the Yayoi people at first remained largely communal, sharing wooden tools and public spaces. Over time, the appeal of certain areas and sites for agriculture led to competition and increasing warfare and, by extension, the emergence of states to provide for defense.",
+    "book_page": 194,
+    "expected_pdf_pages": [
+      28
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "hist_09",
+    "subject": "history",
+    "pdf_name": "World_History_Volume_1-WEB-001.pdf",
+    "category": "conceptual",
+    "is_answerable": true,
+    "question": "How did the Trung sisters' rebellion respond to Han control in northern Vietnam, and how did Sino-Vietnamese cultural interaction evolve following the rebellion's defeat?",
+    "ground_truth_answer": "After retaking the region from Nam Viet, the Han dynasty attempted to establish permanent control by dividing its territory across southern China and northern Vietnam into nine administrative units. In 40 CE, Han control of the Red River delta ran afoul of Trung Trac and Trung Nhi, the two rebellious daughters of a Vietnamese general, who launched an uprising that rallied native resistance from southern China to central Vietnam. Although briefly victorious, the rebellion was eventually squashed; nevertheless, stories of the sisters riding elephants into battle left an indelible legacy as a symbol of Vietnamese nationalist pride and resistance to foreign encroachment. The end of the uprising ushered in a period of more direct Chinese governance aimed at assimilating the region and its inhabitants. Over time, however, the families of Han generals and officials stationed there as administrators adopted many local habits and customs, blurring the boundaries between Chinese and Vietnamese culture.",
+    "key_facts": [
+      "The Han dynasty sought permanent control over southern China and northern Vietnam by dividing the territory into nine administrative units.",
+      "In 40 CE, Trung Trac and Trung Nhi—daughters of a Vietnamese general—rallied native resistance from southern China to central Vietnam, becoming lasting symbols of Vietnamese pride and resistance to outsiders.",
+      "After squashing the rebellion, the Han instituted more direct governance aimed at assimilating the region and its people.",
+      "Over time, the families of Han generals and officials adopted local habits and customs, blurring the boundaries between Chinese and Vietnamese culture."
+    ],
+    "reasoning_steps": [],
+    "source_location": null,
+    "source_quote": "The end of the Trung sisters’ uprising began a period of more direct Chinese governance, with the aim of assimilating the region and its inhabitants. Over time, however, the families of the Han generals and officials who were sent as administrators took on many local habits and customs, blurring the boundaries between Chinese and Vietnamese culture in the ancient world.",
+    "book_page": 200,
+    "expected_pdf_pages": [
+      34
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "hist_10",
+    "subject": "history",
+    "pdf_name": "World_History_Volume_1-WEB-001.pdf",
+    "category": "conceptual",
+    "is_answerable": true,
+    "question": "How did the Shang dynasty utilize theocratic rituals, ancestral divination, and script monopoly to centralize political power, and why did this reliance on institutionalized ritual violence ultimately contribute to their downfall?",
+    "ground_truth_answer": "The Shang dynasty built one of ancient China's first large territorial states with a strong theocratic dimension, in which kings acted as high priests claiming the exclusive right to mediate between their subjects, royal ancestors, and the supreme deity Di. Using heated oracle bones for divination, they developed a logographic script whose complexity kept literacy as the preserve of elites, helping them command vast resources and preserve continuity. To stage their royal role and appease Di and their ancestors—such as to ward off famine—the Shang organized labor on a vast scale to tunnel enormous subterranean tombs and conduct elaborate burial rituals. Over time, these human sacrifices grew more extreme, involving hundreds of servants, war captives, and animals, and in one record over nine thousand victims under King Wu Ding. This reliance on constant warfare and a religion centered on human sacrifice bred discontent and likely fueled the perception of Shang kings as corrupt and sadistic, precipitating revolt and the dynasty's eventual demise.",
+    "key_facts": [
+      "Shang kings acted as high priests and exclusive intermediaries between their subjects, royal ancestors, and the supreme deity Di.",
+      "The Shang logographic script restricted literacy to elites while enabling the dynasty to command vast resources and preserve knowledge.",
+      "Royal authority was displayed through massive subterranean tombs and escalating human sacrifices intended to appease Di and ancestors and ward off disasters like famine.",
+      "Reliance on constant warfare and extreme human sacrifice bred discontent and perceptions of royal cruelty, contributing to revolt and the dynasty's downfall."
+    ],
+    "reasoning_steps": [],
+    "source_location": null,
+    "source_quote": "Yet over the course of their reign, the Shang’s reliance on constant warfare and a religion centered on human sacrifices bred discontent and may have fueled the perception of their kings as corrupt and sadistic. It might even have precipitated revolt against the Shang rulers and the culture’s eventual demise.",
+    "book_page": 171,
+    "expected_pdf_pages": [
+      5,
+      6
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "hist_11",
+    "subject": "history",
+    "pdf_name": "World_History_Volume_1-WEB-001.pdf",
+    "category": "conceptual",
+    "is_answerable": true,
+    "question": "How did Yamato rulers consolidate power across ancient Japan by combining monumental tomb architecture, indigenous solar mythology, and imported Chinese legal and philosophical systems?",
+    "ground_truth_answer": "Yamato rulers consolidated power from western Honshu to northern Kyushu by constructing large keyhole-style tombs and controlling burial rituals, employing laborers and skilled artisans to demonstrate their wealth and organizational capacity. They legitimized their rule by associating themselves with new deities—most notably the sun goddess Amaterasu, who became the ancestral figurehead of the imperial household—while brokering alliances, managing trade, and distributing symbolic gifts such as imported mirrors. To centralize power further, Yamato kings borrowed from the Chinese imperial model by issuing law codes like Prince Shotoku's Seventeen Article Constitution in 604 CE, which emphasized law as the basis for rule, established a bureaucracy, and embedded Confucian values. Later legal codes, such as the Kiyomihara Codes in 689 CE, organized monasteries, created a judiciary, and managed relations between the king's advisors and vassals, helping elevate Yamato kings to godlike status and eventually transform them into emperors.",
+    "key_facts": [
+      "Yamato rulers demonstrated wealth and organizational capacity by building large keyhole-style tombs and controlling burial rituals.",
+      "They strengthened their legitimacy through mythology centered on the sun goddess Amaterasu, alongside symbolic gifts, bejeweled regalia, and imported mirrors.",
+      "Prince Shotoku's Seventeen Article Constitution (604 CE) drew on Chinese statecraft by emphasizing law, bureaucracy, and Confucian values.",
+      "The Kiyomihara Codes (689 CE) organized monasteries, created a judiciary, and regulated relations between advisors and vassals, transforming kings into emperors."
+    ],
+    "reasoning_steps": [],
+    "source_location": null,
+    "source_quote": "Borrowing from the Chinese model for imperial statecraft, the Yamato strengthened their rule with mythology and bejeweled regalia, elevating kings to godlike status and eventually transforming them into emperors.",
+    "book_page": 195,
+    "expected_pdf_pages": [
+      29
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "hist_12",
+    "subject": "history",
+    "pdf_name": "World_History_Volume_1-WEB-001.pdf",
+    "category": "unanswerable",
+    "is_answerable": false,
+    "question": "What were the specific military tactics Liu Bang used to defeat Xiang Yu at the Battle of Gaixia?",
+    "ground_truth_answer": "This question cannot be answered from the provided material. While the source text mentions that Liu Bang defeated the armies of the Qin's second emperor and became Emperor Gaozu of the Han dynasty, it contains no information about Xiang Yu, the Battle of Gaixia, or the specific military tactics Liu Bang used.",
+    "key_facts": [],
+    "reasoning_steps": [],
+    "source_location": null,
+    "source_quote": null,
+    "book_page": null,
+    "expected_pdf_pages": [],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "hist_13",
+    "subject": "history",
+    "pdf_name": "World_History_Volume_1-WEB-001.pdf",
+    "category": "unanswerable",
+    "is_answerable": false,
+    "question": "How did the Kojiki describe the creation of the Japanese islands?",
+    "ground_truth_answer": "This question cannot be answered from the provided material. While the source text discusses the geography of Japan's main islands and mentions Yamato mythology centered on the sun goddess Amaterasu, it does not reference the Kojiki or any mythological account of how the Japanese islands were created.",
+    "key_facts": [],
+    "reasoning_steps": [],
+    "source_location": null,
+    "source_quote": null,
+    "book_page": null,
+    "expected_pdf_pages": [],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "calc_01",
+    "subject": "math",
+    "pdf_name": "calculus-volume-1_-_WEB chap 3.1& 3.2-001.pdf",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What is a difference quotient, and under what conditions is it defined? Explain both the standard form and the form involving an increment h, including the restrictions on the variables and function domain.",
+    "ground_truth_answer": "A difference quotient is an expression used to calculate the slope of a secant line between two points on the graph of a function. Let f be a function defined on an interval I containing a, and let x be an element of I with x ≠ a. The standard difference quotient is Q = (f(x) - f(a))/(x - a). Alternatively, if h ≠ 0 and a + h belongs to I, the difference quotient with increment h is Q = (f(a + h) - f(a))/h.",
+    "key_facts": [
+      "A difference quotient represents the slope of a secant line.",
+      "The standard form is Q = (f(x) - f(a))/(x - a).",
+      "The increment form is Q = (f(a + h) - f(a))/h.",
+      "The denominators must be nonzero, and the relevant function arguments must belong to the function's domain."
+    ],
+    "reasoning_steps": [
+      "Identify the two points on the graph: (a, f(a)) and (x, f(x)).",
+      "Calculate the change in the function values: f(x) - f(a).",
+      "Calculate the change in the independent variable: x - a.",
+      "Divide the change in function values by the change in the independent variable to obtain the difference quotient.",
+      "For the increment form, substitute x = a + h to obtain (f(a + h) - f(a))/h."
+    ],
+    "source_location": "Section 3.1, page 189, Definition, Equations 3.1 and 3.2.",
+    "source_quote": "Let f be a function defined on an interval I containing a. If x ≠ a is in I, then Q = (f(x) − f(a))/(x − a) is a difference quotient. Also, if h ≠ 0 is chosen so that a + h is in I, then Q = (f(a + h) − f(a))/h is a difference quotient with increment h.",
+    "book_page": 189,
+    "expected_pdf_pages": [
+      2
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "calc_02",
+    "subject": "math",
+    "pdf_name": "calculus-volume-1_-_WEB chap 3.1& 3.2-001.pdf",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What is the mathematical definition of the tangent line to the graph of a function at a point? State the required conditions on the function's domain, identify the point through which the tangent line passes, and give both equivalent limit expressions for its slope.",
+    "ground_truth_answer": "Let f(x) be a function defined in an open interval containing a. The tangent line to the graph of f(x) at x = a is the line passing through the point (a, f(a)) whose slope is the limit of the slopes of secant lines as their second point approaches (a, f(a)). The slope can be expressed as m_tan = lim_{x→a} (f(x) - f(a))/(x - a), or equivalently as m_tan = lim_{h→0} (f(a + h) - f(a))/h. The tangent line is defined by this construction provided the corresponding limit exists and is finite.",
+    "key_facts": [
+      "The tangent line passes through (a, f(a)).",
+      "Its slope is the limit of the corresponding secant-line slopes.",
+      "The x-based definition uses lim_{x→a} (f(x) - f(a))/(x - a).",
+      "The increment-based definition uses lim_{h→0} (f(a + h) - f(a))/h."
+    ],
+    "reasoning_steps": [
+      "Choose a point (a, f(a)) on the graph.",
+      "Construct a secant line through (a, f(a)) and another point (x, f(x)).",
+      "Calculate its slope using the difference quotient.",
+      "Allow the second point to approach the first point by taking x → a.",
+      "Alternatively, express the second point as (a + h, f(a + h)) and take h → 0.",
+      "If the resulting limit exists as a finite real number, use it as the slope of the tangent line through (a, f(a))."
+    ],
+    "source_location": "Section 3.1, page 191, Definition, Equations 3.3 and 3.4.",
+    "source_quote": "Let f(x) be a function defined in an open interval containing a. The tangent line to f(x) at a is the line passing through the point (a, f(a)) having slope m_tan = lim_{x→a} (f(x) − f(a))/(x − a), provided this limit exists. Equivalently, we may define the tangent line to f(x) at a to be the line passing through the point (a, f(a)) having slope m_tan = lim_{h→0} (f(a + h) − f(a))/h, provided this limit exists.",
+    "book_page": 191,
+    "expected_pdf_pages": [
+      4
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "calc_03",
+    "subject": "math",
+    "pdf_name": "calculus-volume-1_-_WEB chap 3.1& 3.2-001.pdf",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What is the derivative of a function at a point, and how is it formally defined using a limit? State the required domain conditions, explain the existence requirement, and provide both equivalent mathematical definitions of the derivative.",
+    "ground_truth_answer": "Let f(x) be a function defined in an open interval containing a. The derivative of f(x) at a, denoted by f'(a), is defined as the limit f'(a) = lim_{x→a} (f(x) - f(a))/(x - a), provided this limit exists. Equivalently, the derivative is defined by f'(a) = lim_{h→0} (f(a + h) - f(a))/h. The derivative represents the slope of the tangent line and the instantaneous rate of change of the function at a. If the required limit does not exist as a finite real number, the derivative at that point is not defined.",
+    "key_facts": [
+      "The derivative at a is denoted by f'(a).",
+      "The derivative is defined through the limit of a difference quotient.",
+      "The two equivalent definitions use x → a and h → 0, respectively.",
+      "The derivative exists only when the defining limit exists as a finite real number."
+    ],
+    "reasoning_steps": [
+      "Start with the difference quotient (f(x) - f(a))/(x - a).",
+      "Take the limit as x approaches a.",
+      "Alternatively, replace x with a + h in the difference quotient.",
+      "Take the limit as h approaches zero through nonzero values.",
+      "If the limit exists as a finite real number, identify its value as f'(a).",
+      "Interpret this value as both the tangent-line slope and the instantaneous rate of change at a."
+    ],
+    "source_location": "Section 3.1, page 193, The Derivative of a Function at a Point, Definition, Equations 3.5 and 3.6.",
+    "source_quote": "Let f(x) be a function defined in an open interval containing a. The derivative of the function f(x) at a, denoted by f'(a), is defined by f'(a) = lim_{x→a} (f(x) − f(a))/(x − a), provided this limit exists. Alternatively, we may also define the derivative of f(x) at a as f'(a) = lim_{h→0} (f(a + h) − f(a))/h.",
+    "book_page": 193,
+    "expected_pdf_pages": [
+      6
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "calc_04",
+    "subject": "math",
+    "pdf_name": "calculus-volume-1_-_WEB chap 3.1& 3.2-001.pdf",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "State the theorem that establishes the relationship between differentiability and continuity at a point. Specify its hypotheses, conclusion, and the mathematical implication it establishes. Does the theorem also establish that continuity guarantees differentiability?",
+    "ground_truth_answer": "The Differentiability Implies Continuity Theorem states that if f(x) is a function, a belongs to its domain, and f is differentiable at a, then f is continuous at a. Differentiability at a means that the derivative f'(a), defined by the limit of the difference quotient, exists. Consequently, the function must satisfy lim_{x→a} f(x) = f(a). The theorem establishes that differentiability implies continuity, but it does not establish the converse: a function can be continuous at a point without being differentiable there.",
+    "key_facts": [
+      "Differentiability at a implies continuity at a.",
+      "The point a must belong to the domain of the function.",
+      "The existence of f'(a) is the essential hypothesis.",
+      "Continuity does not necessarily imply differentiability."
+    ],
+    "reasoning_steps": [
+      "Assume that f is differentiable at a.",
+      "By the definition of differentiability, the derivative f'(a) exists.",
+      "Express the difference f(x) - f(a) using the product of the difference quotient and x - a for x ≠ a.",
+      "Take the limit as x approaches a.",
+      "The difference quotient approaches the finite value f'(a), while x - a approaches zero.",
+      "Therefore, lim_{x→a} f(x) = f(a), establishing continuity at a."
+    ],
+    "source_location": "Section 3.2, page 207, Theorem 3.1, Differentiability Implies Continuity.",
+    "source_quote": "Let f(x) be a function and a be in its domain. If f(x) is differentiable at a, then f is continuous at a.",
+    "book_page": 207,
+    "expected_pdf_pages": [
+      16
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "calc_05",
+    "subject": "math",
+    "pdf_name": "calculus-volume-1_-_WEB chap 3.1& 3.2-001.pdf",
+    "category": "conceptual",
+    "is_answerable": true,
+    "question": "How does the sign of a derivative determine whether a function is increasing or decreasing, and how does a horizontal tangent relate to the derivative's value? Explain the logical relationship between the geometric behavior of a function and the algebraic properties of its derivative, including what happens when the derivative changes sign.",
+    "ground_truth_answer": "The derivative of a function represents its instantaneous rate of change and the slope of its tangent line at each point where the derivative exists. When the derivative is positive throughout an interval, the tangent slopes are positive, indicating that the function is increasing on that interval. Conversely, when the derivative is negative throughout an interval, the tangent slopes are negative, indicating that the function is decreasing. A horizontal tangent has slope zero, so the derivative equals zero at the corresponding point. If the derivative changes from positive to negative, the function transitions from increasing to decreasing, indicating a local maximum under the relevant differentiability conditions. If the derivative changes from negative to positive, the function transitions from decreasing to increasing, indicating a local minimum.",
+    "key_facts": [
+      "A positive derivative corresponds to an increasing function on the interval.",
+      "A negative derivative corresponds to a decreasing function on the interval.",
+      "A horizontal tangent corresponds to a zero derivative.",
+      "A change in derivative sign identifies a transition between increasing and decreasing behavior."
+    ],
+    "reasoning_steps": [
+      "Begin with the interpretation of the derivative as the instantaneous rate of change and tangent-line slope of a function.",
+      "If the derivative is positive, the tangent lines have positive slopes, so the function increases as the independent variable increases.",
+      "If the derivative is negative, the tangent lines have negative slopes, so the function decreases as the independent variable increases.",
+      "At a point where the tangent line is horizontal, its slope is zero, which means the derivative is zero.",
+      "Examine the derivative on both sides of a critical point to determine whether its sign changes.",
+      "A positive-to-negative sign change indicates that the function changes from increasing to decreasing, while a negative-to-positive sign change indicates that it changes from decreasing to increasing.",
+      "Thus, the derivative provides an algebraic method for interpreting the geometric behavior of the original function."
+    ],
+    "source_location": "Section 3.2, pages 205–206, Graphing a Derivative, Figures 3.12 and 3.13.",
+    "source_quote": "The derivative is positive everywhere because the function is increasing. [...] The derivative is zero where the function has a horizontal tangent.",
+    "book_page": 205,
+    "expected_pdf_pages": [
+      14,
+      15
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "calc_06",
+    "subject": "math",
+    "pdf_name": "calculus-volume-1_-_WEB chap 3.1& 3.2-001.pdf",
+    "category": "conceptual",
+    "is_answerable": true,
+    "question": "Why can a function be continuous at a point but fail to be differentiable there? Explain how the theorem relating differentiability and continuity establishes a necessary condition for differentiability, and connect this result to the geometric behavior of sharp corners and vertical tangent lines. How do the corresponding limit behaviors explain the failure of differentiability?",
+    "ground_truth_answer": "The relationship between continuity and differentiability is established by the theorem that differentiability at a point implies continuity at that point, making continuity a necessary condition for differentiability. However, the converse is not guaranteed because continuity alone does not ensure that the limit defining the derivative exists as a finite real number. At a sharp corner, the slopes of the secant lines approaching the point from the left and right approach different values, so the two-sided derivative limit does not exist. At a vertical tangent, the slopes become unbounded, preventing the derivative from existing as a finite real number. Therefore, both situations can produce functions that remain continuous at the point but are not differentiable there. More complicated graphical behavior can also prevent the derivative limit from existing, demonstrating that continuity alone is insufficient to guarantee differentiability.",
+    "key_facts": [
+      "Differentiability implies continuity, but continuity does not imply differentiability.",
+      "A sharp corner prevents differentiability when the left-hand and right-hand limiting slopes disagree.",
+      "A vertical tangent prevents the derivative from existing as a finite real number.",
+      "A function may be continuous at a point while its derivative limit fails to exist."
+    ],
+    "reasoning_steps": [
+      "Start with the theorem stating that if a function is differentiable at a point, then it must also be continuous at that point.",
+      "Recognize that this establishes continuity as a necessary condition for differentiability, rather than a sufficient condition.",
+      "Consider a continuous function with a sharp corner at a point.",
+      "Examine the slopes of secant lines approaching that point from the left and right; if their limiting slopes differ, the two-sided derivative limit does not exist.",
+      "Next, consider a continuous function with a vertical tangent; the slopes become unbounded as the point is approached, so no finite derivative exists.",
+      "Both examples satisfy continuity while violating the derivative's existence requirement.",
+      "Consequently, continuity is insufficient to establish differentiability, and differentiability requires additional smoothness conditions at the point."
+    ],
+    "source_location": "Section 3.2, pages 207–209, Theorem 3.1, Differentiability Implies Continuity, Figures 3.14–3.16, and Summary.",
+    "source_quote": "We observe that if a function is not continuous, it cannot be differentiable, since every differentiable function must be continuous. However, if a function is continuous, it may still fail to be differentiable. [...] Visually, this resulted in a sharp corner on the graph of the function at From this we conclude that in order to be differentiable at a point, a function must be “smooth” at that point. [...] a function fails to be differentiable at a point where there is a vertical tangent line.",
+    "book_page": 207,
+    "expected_pdf_pages": [
+      16,
+      17,
+      18
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "calc_07",
+    "subject": "math",
+    "pdf_name": "calculus-volume-1_-_WEB chap 3.1& 3.2-001.pdf",
+    "category": "table_equation",
+    "is_answerable": true,
+    "question": "A function s(t) gives the position of an object moving along a coordinate axis. Which formula should be used to calculate its average velocity over an interval with endpoints a and t? State the restriction on the relationship between t and a given in the definition, and explain what quantity the formula represents.",
+    "ground_truth_answer": "The average velocity is given by Equation 3.7: \\(v_{\\mathrm{ave}}=\\frac{s(t)-s(a)}{t-a}\\). The formula applies when \\(t>a\\) or \\(t<a\\), so the two time values must be distinct. It calculates the change in position divided by the change in time over the interval between a and t. The result is the average rate of change of position over that interval.",
+    "key_facts": [],
+    "reasoning_steps": [
+      "Step 1: State the exact formula from Equation 3.7: \\(v_{\\mathrm{ave}}=\\frac{s(t)-s(a)}{t-a}\\).",
+      "Step 2: Identify the interval restriction stated in the source: \\(t>a\\) or \\(t<a\\). Therefore, \\(t-a\\neq 0\\), and the quotient is defined.",
+      "Step 3: Interpret the numerator as the change in position, \\(s(t)-s(a)\\), and the denominator as the elapsed time, \\(t-a\\).",
+      "Final Step: The average velocity over the interval is \\(\\boxed{v_{\\mathrm{ave}}=\\frac{s(t)-s(a)}{t-a}}\\), provided \\(t\\neq a\\)."
+    ],
+    "source_location": null,
+    "source_quote": null,
+    "book_page": 195,
+    "expected_pdf_pages": [
+      8
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "calc_08",
+    "subject": "math",
+    "pdf_name": "calculus-volume-1_-_WEB chap 3.1& 3.2-001.pdf",
+    "category": "table_equation",
+    "is_answerable": true,
+    "question": "A position function s(t) describes the motion of an object. Which formula from the chapter gives its instantaneous velocity at time a? Explain how this formula is related to average velocity and identify the limit condition required for the formula to give a value.",
+    "ground_truth_answer": "The instantaneous velocity at time a is given by Equation 3.8: \\(v(a)=s'(a)=\\lim_{t\\to a}\\frac{s(t)-s(a)}{t-a}\\). This formula is obtained by taking the limit of the average velocity as t approaches a. The limit must exist for the instantaneous velocity to be defined by this expression. Thus, instantaneous velocity is the derivative of the position function at the specified time.",
+    "key_facts": [],
+    "reasoning_steps": [
+      "Step 1: State the exact formula from Equation 3.8: \\(v(a)=s'(a)=\\lim_{t\\to a}\\frac{s(t)-s(a)}{t-a}\\).",
+      "Step 2: Recognize the quotient \\(\\frac{s(t)-s(a)}{t-a}\\) as the average velocity expression from Equation 3.7.",
+      "Step 3: Take the limit as \\(t\\to a\\), which describes the average velocity approaching the instantaneous velocity at time a. The limit must exist.",
+      "Final Step: The instantaneous velocity is \\(\\boxed{v(a)=s'(a)=\\lim_{t\\to a}\\frac{s(t)-s(a)}{t-a}}\\), provided the limit exists."
+    ],
+    "source_location": null,
+    "source_quote": null,
+    "book_page": 195,
+    "expected_pdf_pages": [
+      8
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "calc_09",
+    "subject": "math",
+    "pdf_name": "calculus-volume-1_-_WEB chap 3.1& 3.2-001.pdf",
+    "category": "table_equation",
+    "is_answerable": true,
+    "question": "Find the equation of the tangent line to \\(f(x)=\\frac{1}{x}\\) at \\(x=2\\). Use the derivative definition to calculate the slope, simplify the difference quotient while respecting its domain restriction, and then use the point-slope equation to obtain the tangent line.",
+    "ground_truth_answer": "Using Equation 3.3, the tangent slope is \\(m_{\\mathrm{tan}}=\\lim_{x\\to 2}\\frac{f(x)-f(2)}{x-2}\\). Substituting \\(f(x)=\\frac{1}{x}\\) and \\(f(2)=\\frac{1}{2}\\), then simplifying the quotient for \\(x\\neq 2\\), gives a slope of \\(-\\frac{1}{4}\\). The tangent line passes through \\((2,\\frac{1}{2})\\), so the point-slope equation is \\(y-\\frac{1}{2}=-\\frac{1}{4}(x-2)\\). After simplification, the tangent line is \\(\\boxed{y=-\\frac{1}{4}x+1}\\).",
+    "key_facts": [],
+    "reasoning_steps": [
+      "Step 1: State the exact un-substituted formula from Equation 3.3: \\(m_{\\mathrm{tan}}=\\lim_{x\\to a}\\frac{f(x)-f(a)}{x-a}\\), provided the limit exists.",
+      "Step 2: Substitute \\(a=2\\), \\(f(x)=\\frac{1}{x}\\), and \\(f(2)=\\frac{1}{2}\\): \\(m_{\\mathrm{tan}}=\\lim_{x\\to 2}\\frac{\\frac{1}{x}-\\frac{1}{2}}{x-2}\\).",
+      "Step 3: Multiply the numerator and denominator of the complex fraction by \\(2x\\): \\(m_{\\mathrm{tan}}=\\lim_{x\\to 2}\\frac{2-x}{2x(x-2)}\\). Since \\(2-x=-(x-2)\\), for \\(x\\neq 2\\) this becomes \\(m_{\\mathrm{tan}}=\\lim_{x\\to 2}-\\frac{1}{2x}\\).",
+      "Step 4: Evaluate the limit: \\(m_{\\mathrm{tan}}=-\\frac{1}{2(2)}=-\\frac{1}{4}\\). The point of tangency is \\((2,f(2))=(2,\\frac{1}{2})\\).",
+      "Step 5: Apply the point-slope equation: \\(y-\\frac{1}{2}=-\\frac{1}{4}(x-2)\\). Expand: \\(y-\\frac{1}{2}=-\\frac{1}{4}x+\\frac{1}{2}\\).",
+      "Final Step: Add \\(\\frac{1}{2}\\) to both sides to obtain the tangent line \\(\\boxed{y=-\\frac{1}{4}x+1}\\)."
+    ],
+    "source_location": null,
+    "source_quote": null,
+    "book_page": 192,
+    "expected_pdf_pages": [
+      5
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "calc_10",
+    "subject": "math",
+    "pdf_name": "calculus-volume-1_-_WEB chap 3.1& 3.2-001.pdf",
+    "category": "table_equation",
+    "is_answerable": true,
+    "question": "A toy company sells x electronic gaming systems at a price of \\(p=-0.01x+400\\) dollars per system. Its manufacturing cost is \\(C(x)=100x+10{,}000\\) dollars. Using the profit definition and the derivative definition, determine the rate of change of profit when 10,000 systems are produced. Show how revenue and cost are combined, simplify the difference quotient, and state the production implication given in the example.",
+    "ground_truth_answer": "Revenue is \\(R(x)=xp=x(-0.01x+400)=-0.01x^2+400x\\), and profit is revenue minus cost, giving \\(P(x)=-0.01x^2+300x-10{,}000\\). Using the derivative definition, \\(P'(10{,}000)=\\lim_{x\\to 10{,}000}\\frac{P(x)-P(10{,}000)}{x-10{,}000}\\). Since \\(P(10{,}000)=1{,}990{,}000\\), simplifying and factoring the numerator gives a limit of 100. Therefore, the rate of change of profit is \\(\\boxed{P'(10{,}000)=100}\\), and the example concludes that the company should increase production because both the rate of change of profit and the profit are positive.",
+    "key_facts": [],
+    "reasoning_steps": [
+      "Step 1: State the exact un-substituted derivative formula from Equation 3.5: \\(P'(a)=\\lim_{x\\to a}\\frac{P(x)-P(a)}{x-a}\\), provided the limit exists. Also use the profit relationship stated in Example 3.10: \\(P(x)=R(x)-C(x)\\).",
+      "Step 2: Calculate revenue using the selling price: \\(R(x)=xp=x(-0.01x+400)=-0.01x^2+400x\\).",
+      "Step 3: Subtract the manufacturing cost to obtain profit: \\(P(x)=R(x)-C(x)=(-0.01x^2+400x)-(100x+10{,}000)=-0.01x^2+300x-10{,}000\\).",
+      "Step 4: Substitute \\(a=10{,}000\\) into the derivative definition: \\(P'(10{,}000)=\\lim_{x\\to 10{,}000}\\frac{P(x)-P(10{,}000)}{x-10{,}000}\\). Evaluate the profit at that production level: \\(P(10{,}000)=-0.01(10{,}000)^2+300(10{,}000)-10{,}000=1{,}990{,}000\\).",
+      "Step 5: Substitute the profit expression and value: \\(P'(10{,}000)=\\lim_{x\\to 10{,}000}\\frac{-0.01x^2+300x-10{,}000-1{,}990{,}000}{x-10{,}000}=\\lim_{x\\to 10{,}000}\\frac{-0.01x^2+300x-2{,}000{,}000}{x-10{,}000}\\).",
+      "Step 6: Factor the numerator: \\(-0.01x^2+300x-2{,}000{,}000=-0.01(x-10{,}000)(x-20{,}000)\\). For \\(x\\neq 10{,}000\\), cancel the common factor to obtain \\(P'(10{,}000)=\\lim_{x\\to 10{,}000}-0.01(x-20{,}000)\\).",
+      "Final Step: Evaluate the limit: \\(P'(10{,}000)=-0.01(10{,}000-20{,}000)=100\\). Since \\(P'(10{,}000)>0\\) and \\(P(10{,}000)>0\\), the example concludes that the company should increase production."
+    ],
+    "source_location": null,
+    "source_quote": null,
+    "book_page": 198,
+    "expected_pdf_pages": [
+      11
+    ],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "calc_11",
+    "subject": "math",
+    "pdf_name": "calculus-volume-1_-_WEB chap 3.1& 3.2-001.pdf",
+    "category": "unanswerable",
+    "is_answerable": false,
+    "question": "What is the fundamental theorem of arithmetic, and how does it establish the uniqueness of prime factorization for every integer greater than 1?",
+    "ground_truth_answer": "This question cannot be answered using the provided chapter source. The chapter focuses on derivatives, tangent lines, limits, and rates of change. It does not discuss the fundamental theorem of arithmetic or prime factorization. Therefore, the requested theorem and its uniqueness condition are not established in the source.",
+    "key_facts": [],
+    "reasoning_steps": [],
+    "source_location": null,
+    "source_quote": null,
+    "book_page": null,
+    "expected_pdf_pages": [],
+    "unanswerable_reason": null
+  },
+  {
+    "id": "calc_12",
+    "subject": "math",
+    "pdf_name": "calculus-volume-1_-_WEB chap 3.1& 3.2-001.pdf",
+    "category": "unanswerable",
+    "is_answerable": false,
+    "question": "A fair six-sided die is rolled 8 times. What is the probability of obtaining exactly three sixes, and how can this probability be derived using the binomial distribution?",
+    "ground_truth_answer": "This question cannot be answered using the provided chapter source. The chapter discusses derivatives and their applications rather than probability distributions or random experiments. It does not define the binomial distribution or provide the probability formula needed to calculate this result. Consequently, the requested probability cannot be derived from the supplied material.",
+    "key_facts": [],
+    "reasoning_steps": [],
+    "source_location": null,
+    "source_quote": null,
+    "book_page": null,
+    "expected_pdf_pages": [],
+    "unanswerable_reason": null
+  }
+]

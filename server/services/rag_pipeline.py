@@ -22,7 +22,7 @@ from config.subjects import group_for_subject
 from logger import logger
 from services.chat_history import get_recent_messages, save_message
 from services.embedding_service import create_query_embedding_async
-from services.llm import get_llm_chain
+from services.llm import get_eval_chain, get_llm_chain
 from services.pinecone_client import query_pinecone_async
 from services.query_condense import condense_query
 from services.reranker import rerank_documents
@@ -159,3 +159,40 @@ class RagPipelineService:
                 yield f"\n\nAn error occurred while generating the response: {e}"
 
         return generate()
+
+    async def evaluate(
+        self,
+        user_query: str,
+        subject: str,
+        user_id: str,
+        rerank_enabled: bool | None = None,
+    ) -> dict:
+        """Run non-streaming RAG evaluation and return answer, contexts, and reranked flag."""
+        group = self._validate_subject(subject)
+        use_rerank = self._rerank_enabled if rerank_enabled is None else rerank_enabled
+
+        embedded_query = await self._embed_query(user_query)
+        results = await self._query_vectors(
+            vector=embedded_query,
+            top_k=self._broad_top_k,
+            filter={"subject": subject, "user_id": user_id},
+        )
+        docs = _documents_from_matches(results.get("matches", []))
+
+        if use_rerank:
+            docs = await self._rerank(user_query, docs, top_n=self._rerank_top_n)
+        else:
+            docs = docs[: self._top_k_for_group(group)]
+
+        retriever = StaticRetriever(documents=docs)
+        eval_chain = get_eval_chain(subject, retriever)
+        result = await eval_chain.ainvoke({"question": user_query})
+
+        return {
+            "answer": result["answer"],
+            "contexts": [
+                {"page_content": doc.page_content, "metadata": doc.metadata}
+                for doc in result["docs"]
+            ],
+            "reranked": use_rerank,
+        }

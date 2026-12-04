@@ -119,7 +119,7 @@ async def test_load_and_embed_documents_batches_embed_and_upsert(tmp_path, monke
     async def _fake_save(files):
         return [(str(pdf_path), "source.pdf")]
 
-    async def _fake_load(path, subject):
+    async def _fake_load(path, subject, pages=None):
         return [Document(page_content="doc", metadata={"source": path})]
 
     async def _fake_chunk(docs, subject):
@@ -131,15 +131,20 @@ async def test_load_and_embed_documents_batches_embed_and_upsert(tmp_path, monke
     async def _fake_cleanup(path):
         return None
 
+    async def _fake_page_count(path):
+        return 1
+
     monkeypatch.setattr(load_vectorstore, "get_pinecone_index", lambda: _FakeIndex())
     monkeypatch.setattr(load_vectorstore, "create_embeddings_async", _fake_embed)
     monkeypatch.setattr(load_vectorstore, "save_uploaded_files_async", _fake_save)
+    monkeypatch.setattr(load_vectorstore, "get_pdf_page_count_async", _fake_page_count)
     monkeypatch.setattr(load_vectorstore, "load_pdf_documents_async", _fake_load)
     monkeypatch.setattr(load_vectorstore, "chunk_documents_async", _fake_chunk)
     monkeypatch.setattr(load_vectorstore, "record_uploaded_file", _fake_record)
     monkeypatch.setattr(load_vectorstore, "cleanup_file_async", _fake_cleanup)
 
     upload = SimpleNamespace(filename="source.pdf", content_type="application/pdf", file=io.BytesIO(b"pdf"))
+    monkeypatch.setattr(load_vectorstore, "check_pdf_health", lambda docs: {"total_pages": len(docs), "flagged_pages": []})
     await load_vectorstore.load_and_embed_documents([upload], "Bangla", "user-1", batch_size=2)
 
     assert embed_batch_sizes == [2, 2, 1]
@@ -171,7 +176,7 @@ async def test_load_and_embed_documents_serializes_concurrent_ingestions(tmp_pat
     async def _fake_save(files):
         return [(str(tmp_path / f.filename), f.filename) for f in files]
 
-    async def _fake_load(path, subject):
+    async def _fake_load(path, subject, pages=None):
         return [Document(page_content="doc", metadata={"source": path})]
 
     async def _fake_chunk(docs, subject):
@@ -183,9 +188,13 @@ async def test_load_and_embed_documents_serializes_concurrent_ingestions(tmp_pat
     async def _fake_cleanup(path):
         return None
 
+    async def _fake_page_count(path):
+        return 1
+
     monkeypatch.setattr(load_vectorstore, "get_pinecone_index", lambda: _FakeIndex())
     monkeypatch.setattr(load_vectorstore, "create_embeddings_async", _fake_embed)
     monkeypatch.setattr(load_vectorstore, "save_uploaded_files_async", _fake_save)
+    monkeypatch.setattr(load_vectorstore, "get_pdf_page_count_async", _fake_page_count)
     monkeypatch.setattr(load_vectorstore, "load_pdf_documents_async", _fake_load)
     monkeypatch.setattr(load_vectorstore, "chunk_documents_async", _fake_chunk)
     monkeypatch.setattr(load_vectorstore, "record_uploaded_file", _fake_record)
@@ -194,9 +203,177 @@ async def test_load_and_embed_documents_serializes_concurrent_ingestions(tmp_pat
     u1 = SimpleNamespace(filename="a.pdf", content_type="application/pdf", file=io.BytesIO(b"a"))
     u2 = SimpleNamespace(filename="b.pdf", content_type="application/pdf", file=io.BytesIO(b"b"))
 
+    monkeypatch.setattr(load_vectorstore, "check_pdf_health", lambda docs: {"total_pages": len(docs), "flagged_pages": []})
     await asyncio.gather(
         load_vectorstore.load_and_embed_documents([u1], "Bangla", "user-1"),
         load_vectorstore.load_and_embed_documents([u2], "Bangla", "user-2"),
     )
 
     assert max_active == 1
+
+
+@pytest.mark.asyncio
+async def test_load_and_embed_documents_processes_pages_in_bounded_batches(tmp_path, monkeypatch):
+    """Multi-page PDFs must be loaded, chunked, and embedded in bounded page windows."""
+    from services import load_vectorstore
+
+    monkeypatch.setattr(pdf_loader, "UPLOAD_DIR", str(tmp_path))
+    pdf_path = _create_sample_pdf(
+        tmp_path / "multipage.pdf",
+        [f"Page {i} content for testing bounded memory" for i in range(5)],
+    )
+
+    upserted_ids: list[str] = []
+    loaded_page_batches: list[list[int] | None] = []
+
+    class _FakeIndex:
+        def upsert(self, vectors):
+            upserted_ids.extend(v[0] for v in vectors)
+
+    async def _fake_embed(texts):
+        return [[0.1, 0.2] for _ in texts]
+
+    async def _fake_save(files):
+        return [(str(pdf_path), "multipage.pdf")]
+
+    async def _fake_record(user_id, subject, filename):
+        return None
+
+    async def _fake_cleanup(path):
+        return None
+
+    orig_load = pdf_loader.load_pdf_documents_async
+
+    async def _spy_load(path, subject, pages=None):
+        loaded_page_batches.append(pages)
+        return await orig_load(path, subject, pages=pages)
+
+    monkeypatch.setattr(load_vectorstore, "get_pinecone_index", lambda: _FakeIndex())
+    monkeypatch.setattr(load_vectorstore, "create_embeddings_async", _fake_embed)
+    monkeypatch.setattr(load_vectorstore, "save_uploaded_files_async", _fake_save)
+    monkeypatch.setattr(load_vectorstore, "load_pdf_documents_async", _spy_load)
+    monkeypatch.setattr(load_vectorstore, "record_uploaded_file", _fake_record)
+    monkeypatch.setattr(load_vectorstore, "cleanup_file_async", _fake_cleanup)
+
+    upload = SimpleNamespace(filename="multipage.pdf", content_type="application/pdf", file=io.BytesIO(b"pdf"))
+    monkeypatch.setattr(load_vectorstore, "check_pdf_health", lambda docs: {"total_pages": len(docs), "flagged_pages": []})
+    await load_vectorstore.load_and_embed_documents(
+        [upload], "Bangla", "user-1", batch_size=10, page_batch_size=2
+    )
+
+    assert loaded_page_batches == [[0, 1], [2, 3], [4]]
+    assert len(upserted_ids) == 5
+    assert len(set(upserted_ids)) == 5  # IDs must be unique across page batches
+
+
+class _FakePage:
+    """Minimal pymupdf.Page stub for testing is_math_heavy_page."""
+
+    def __init__(self, images=None, drawings=None):
+        self._images = images or []
+        self._drawings = drawings or []
+
+    def get_images(self):
+        return self._images
+
+    def get_drawings(self):
+        return self._drawings
+
+
+def test_is_math_heavy_page_heuristics():
+    from config.perser import is_math_heavy_page
+
+    plain_page = _FakePage()
+    assert is_math_heavy_page("This is a standard biology paragraph about cell division and mitosis.", plain_page) is False
+
+    # Garbled replacement character
+    assert is_math_heavy_page("Solve for x: \ufffd + 2 = 5", plain_page) is True
+
+    # High math/Greek symbol density
+    assert is_math_heavy_page("Let ∫_0^∞ e^{-αx^2} dx = √π / (2√α) where ∑_{i=1}^n x_i ≤ β", plain_page) is True
+
+    # Sparse text with drawings
+    drawing_page = _FakePage(drawings=[{} for _ in range(6)])
+    assert is_math_heavy_page("Fig 1.", drawing_page) is True
+
+    # Sparse text with images
+    image_page = _FakePage(images=[(1,)])
+    assert is_math_heavy_page("Eq (1)", image_page) is True
+
+    # pymupdf4llm picture-text placeholder (stripped equations) even on long text
+    long_prose = "Find an equation of the line tangent to the graph of at " * 5
+    assert is_math_heavy_page(f"{long_prose}\n<!-- Start of picture text -->\n(3.8)<br><!-- End of picture text -->", plain_page) is True
+
+    # Heavy vector drawings (e.g. vector-rendered math/diagrams) even on long text
+    heavy_drawing_page = _FakePage(drawings=[{} for _ in range(25)])
+    assert is_math_heavy_page(long_prose, heavy_drawing_page) is True
+
+
+def test_load_with_pymupdf4llm_routes_math_heavy_page_to_vision_at_150_dpi(tmp_path, monkeypatch):
+    from config import perser
+
+    pdf_path = _create_sample_pdf(tmp_path / "math.pdf", ["Plain intro page", "x = y + 1"])
+    vision_calls = []
+
+    def _fake_transcribe(page):
+        pix = page.get_pixmap(dpi=150)
+        vision_calls.append((page.number, pix.width > 0))
+        return "Transcribed: $x = y + 1$"
+
+    monkeypatch.setattr(perser, "is_math_heavy_page", lambda text, page: page.number == 1)
+    monkeypatch.setattr(perser, "_transcribe_page_with_vision", _fake_transcribe)
+
+    docs = perser.load_with_pymupdf4llm(str(pdf_path))
+
+    assert len(docs) == 2
+    assert "Plain intro page" in docs[0].page_content
+    assert docs[1].page_content == "Transcribed: $x = y + 1$"
+    assert vision_calls == [(1, True)]
+
+
+def test_load_with_pymupdf4llm_falls_back_on_vision_failure_or_empty(tmp_path, monkeypatch):
+    from config import perser
+
+    pdf_path = _create_sample_pdf(tmp_path / "fallback.pdf", ["Fallback page one", "Fallback page two"])
+
+    def _failing_or_empty_transcribe(page):
+        if page.number == 0:
+            raise RuntimeError("Gemini API timeout")
+        return "   "
+
+    monkeypatch.setattr(perser, "is_math_heavy_page", lambda text, page: True)
+    monkeypatch.setattr(perser, "_transcribe_page_with_vision", _failing_or_empty_transcribe)
+
+    docs = perser.load_with_pymupdf4llm(str(pdf_path))
+
+    assert len(docs) == 2
+    assert "Fallback page one" in docs[0].page_content
+    assert "Fallback page two" in docs[1].page_content
+
+
+def test_load_with_pymupdf4llm_skips_vision_for_plain_text_pages(tmp_path, monkeypatch):
+    from config import perser
+
+    pdf_path = _create_sample_pdf(tmp_path / "plain.pdf", ["Just plain text without math."])
+    called = False
+
+    def _unexpected_transcribe(page):
+        nonlocal called
+        called = True
+        return "Should not be called"
+
+    monkeypatch.setattr(perser, "_transcribe_page_with_vision", _unexpected_transcribe)
+
+    docs = perser.load_with_pymupdf4llm(str(pdf_path))
+
+    assert len(docs) == 1
+    assert "Just plain text without math." in docs[0].page_content
+    assert called is False
+
+
+def test_extract_response_text_handles_list_content():
+    from config.perser import _extract_response_text
+
+    assert _extract_response_text("  hello  ") == "hello"
+    assert _extract_response_text([{"type": "text", "text": "$$f(x)=\\frac{1}{x}$$"}]) == "$$f(x)=\\frac{1}{x}$$"
+    assert _extract_response_text(None) == ""

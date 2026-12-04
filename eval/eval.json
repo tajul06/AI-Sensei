@@ -1,0 +1,211 @@
+[
+  {
+    "id": "Q1",
+    "type": "factual",
+    "answerable": true,
+    "question": "How did kings of the Shang dynasty conduct bone divination, and what functions did the resulting logographic characters serve?",
+    "ground_truth_answer": "Shang kings practiced divination by first carving written characters onto turtle shells and animal bones and then applying heat to crack and shatter them. By interpreting these fractures, rulers divined predictions from spirits concerning pending harvests, military campaigns, or the birth of an heir. This ritual process led to the creation of a logographic script where symbols visually represented words and ideas or combined to produce new concepts and sounds. Beyond divination, these characters fulfilled practical functions such as record keeping, establishing calendars, organizing time, and transmitting knowledge across generations.",
+    "key_facts": [
+      "Inscribed characters onto animal bones and shells, then applied heat to crack them to divine spirit predictions on harvests, military campaigns, or heirs.",
+      "Developed a logographic script where characters visually represented words and ideas by combining symbols for new concepts and sounds.",
+      "Utilized the script for administrative and intellectual purposes including record keeping, organizing time, making calendars, and preserving knowledge."
+    ],
+    "source_quote": "First carving written characters onto shells and animal bones and then applying heat to crack and shatter them, they posed questions to spirits and divined from the bones the spirits’ predictions regarding impending harvests, military campaigns, or the arrival of an heir.",
+    "expected_pdf_pages": [
+      4,
+      5
+    ]
+  },
+  {
+    "id": "Q2",
+    "type": "factual",
+    "answerable": true,
+    "question": "What was the Mandate of Heaven in ancient China, and what conditions dictated whether a ruling dynasty retained or lost it?",
+    "ground_truth_answer": "The Mandate of Heaven was a political and religious ideology introduced during the Zhou dynasty that justified imperial authority as a sanction granted by heaven. It asserted that a ruling house had to demonstrate moral leadership and order to retain heaven's favor, justifying the overthrow of despotic or corrupt governments. To maintain the mandate, rulers were obligated to actively promote the welfare of commoners and support agriculture and the arts. Conversely, social turmoil, widespread poverty, rebellions, and natural disasters like floods or famines were interpreted as cosmic indicators that the ruling house had lost its legitimacy and was in danger of being rescinded.",
+    "key_facts": [
+      "Asserted that imperial rule required cosmic sanction contingent upon demonstrating morality and maintaining order.",
+      "Justified the overthrow of inept, corrupt, or despotic rulers who failed to uphold moral governance.",
+      "Pressured rulers to earn legitimacy by promoting commoner welfare, the arts, and agriculture.",
+      "Viewed natural disasters (floods, famines) and social upheaval (poverty, rebellions) as signs that heaven was rescinding its mandate."
+    ],
+    "source_quote": "It justified the overthrow of bad governments and corrupt or inept rulers and reinforced a common conviction that in order to govern, a ruling house must demonstrate morality and order to retain heaven’s favor.",
+    "expected_pdf_pages": [
+      7,
+      8
+    ]
+  },
+  {
+    "id": "Q3",
+    "type": "factual",
+    "answerable": true,
+    "question": "What specific administrative and legal reforms did Lord Shang introduce to reorganize the state of Qin?",
+    "ground_truth_answer": "Serving as prime minister after arriving from a rival territory, Lord Shang instituted Legalist reforms that fundamentally altered Qin governance by scorning older traditions. Under his advisement, the Qin moved away from relying on hereditary nobles by appointing officials and delegates to centralize rule. In addition, Shang introduced new legal codes, unified weights and measures, and applied a system of incentives for able administrators that helped create an army and bureaucracy based more on talent and merit than on birth. Over time, these changes produced an obedient populace, full coffers, and higher agricultural productivity.",
+    "key_facts": [
+      "Scorned tradition and centralized rule by appointing officials and delegates rather than relying on hereditary nobles.",
+      "Introduced new legal codes and unified weights and measures.",
+      "Applied a system of incentives for able administrators to build an army and bureaucracy based on merit and talent rather than birth.",
+      "Produced an obedient populace, full coffers, and higher agricultural productivity."
+    ],
+    "source_quote": "Under Shang’s advisement, the Qin scorned tradition and introduced new legal codes, unified weights and measures, and applied a system of incentives for able administrators that helped create an army and bureaucracy based more on merit than on birth.",
+    "expected_pdf_pages": [
+      12
+    ]
+  },
+  {
+    "id": "Q4",
+    "type": "factual",
+    "answerable": true,
+    "question": "Under what conditions and obligations did the Southern Xiongnu enter into a tributary vassal relationship with the Han dynasty?",
+    "ground_truth_answer": "Weakened by mid-first-century BCE civil wars over succession, resource scarcity, and natural catastrophes, the Southern Xiongnu migrated toward China's frontier to secure imperial backing against the Northern Xiongnu. As a core requirement of their tributary vassal status, the Southern Xiongnu had to send an aristocratic prince as a hostage to reside in the Han capital and receive a classical Chinese education. In return, the Han empire settled hundreds of thousands of Xiongnu within imperial frontiers and utilized them as auxiliary military forces to defend border outposts. This structural arrangement expanded cultural assimilation while providing the Han court with a defensive buffer against hostile steppe confederations.",
+    "key_facts": [
+      "Driven by civil war over succession, natural disasters, and resource scarcity, the Southern Xiongnu sought Han alliance against the Northern Xiongnu.",
+      "Tributary vassalage strictly required sending an aristocratic prince as a hostage to live and study in the Han capital.",
+      "Hundreds of thousands of Xiongnu settled inside China's borders and served as auxiliary troops in frontier military defense colonies."
+    ],
+    "source_quote": "Acceptance of tributary status required sending an aristocratic prince as hostage to live in the Han capital and be given a classical Chinese education, part of the continued cultural exchange between the Inner Asian Steppe and China.",
+    "expected_pdf_pages": [
+      18
+    ]
+  },
+  {
+    "id": "Q5",
+    "type": "factual",
+    "answerable": true,
+    "question": "How did Queen Seondeok and her successors in Silla utilize diplomacy and military alliances to achieve the unification of the Korean peninsula?",
+    "ground_truth_answer": "During the 640s, Queen Seondeok of Silla leveraged regional hostilities between Goguryeo and the Chinese to establish a strategic military alliance with the Tang dynasty. Silla supplied crucial naval vessels that transported Chinese troops onto the Korean peninsula, enabling the combined forces to conquer Baekje and subsequently defeat Goguryeo. When the Tang attempted to install imperial bureaucracies to govern Korean territory directly, Seondeok's successors conspired with the defeated military remnants of Baekje and Goguryeo. Uniting under Silla's leadership, these allied forces expelled Chinese armies by 676 CE, inaugurating a unified Korean kingdom that lasted until 892 CE.",
+    "key_facts": [
+      "Queen Seondeok capitalized on Sino-Goguryeo conflict to form an alliance with the Tang dynasty and used Silla ships to transport Tang armies.",
+      "The allied Silla-Tang forces subjugated Baekje first before dismantling Goguryeo in the north.",
+      "Seondeok's successors allied with defeated soldiers from Baekje and Goguryeo to expel Tang occupational authorities by 676 CE, establishing unified rule over the peninsula."
+    ],
+    "source_quote": "Together, Silla and the Tang first subjugated Baekje and then eliminated Goguryeo in the north. Then, while the Tang set up bureaucracies to administer Korea, Seondeok’s successors in Silla conspired with the defeated forces of their rivals to evict the invaders.",
+    "expected_pdf_pages": [
+      24
+    ]
+  },
+  {
+    "id": "Q6",
+    "type": "factual",
+    "answerable": true,
+    "question": "How did the seasonal monsoon wind cycle enable maritime trade and cultural transmission between the Indian subcontinent and Southeast Asia?",
+    "ground_truth_answer": "Maritime travel between the Indian subcontinent and Southeast Asia was determined by predictable alternating seasonal wind patterns. From June to November, monsoon winds reliably propelled sailing vessels from the Indian coast all the way to the Malaysian peninsula. Mariners then relied on a second wind system blowing in the opposite direction from December to May to complete their return voyages. The prolonged layover between these alternating monsoon seasons afforded Indian merchants and missionaries sufficient time to transmit Sanskrit, religious beliefs such as Buddhism and Hinduism, and artistic customs into local Southeast Asian societies.",
+    "key_facts": [
+      "Monsoon winds from June to November pushed sailing vessels from the Indian subcontinent eastward to the Malaysian peninsula.",
+      "A reverse monsoon wind cycle from December to May facilitated return journeys across the sea lanes.",
+      "The mandatory waiting period between wind systems provided the time necessary for merchants and missionaries to introduce Indian religions, art, and Sanskrit into Southeast Asia."
+    ],
+    "source_quote": "The holdover period between the two monsoon seasons proved ample time for merchants and missionaries to transplant customs, religion, and art from India to new environs in Southeast Asia.",
+    "expected_pdf_pages": [
+      30,
+      32
+    ]
+  },
+  {
+    "id": "Q7",
+    "type": "conceptual",
+    "answerable": true,
+    "question": "How did the breakdown of the Zhou feudal order during the Spring and Autumn and Warring States periods catalyze the Hundred Schools of Thought, and how did rival philosophies propose to resolve the crisis of social order?",
+    "ground_truth_answer": "During the Eastern Zhou period, the breakdown of the feudal order and the advent of the Warring States era replaced chivalrous aristocratic combat with mass conscript armies wielding iron weapons and crossbows. This environment of existential military competition forced rival sovereigns to seek practical administrative, diplomatic, and tactical advantages to survive. In response to this widespread political crisis, a swelling class of scholars and administrators offered competing philosophies regarding how to restore stability, forming the Hundred Schools of Thought. Confucian thinkers argued that peace could only be achieved by cultivating moral virtue, performing ancient rituals, and enforcing reciprocal ethical duties within social and familial hierarchies. In sharp contrast, Legalists rejected moral idealism, asserting that order required an authoritarian state backed by codifying strict laws and enforcing uniform rewards and punishments to build a rich nation and a strong army. Meanwhile, Daoist philosophers proposed a minimalist approach centered on nonaction (wuwei), urging rulers to avoid intrusive governance and align with the natural cosmological flow.",
+    "key_facts": [
+      "The breakdown of the Zhou feudal system and the onset of total conscript warfare prompted rulers to seek administrative, military, and diplomatic strategies to survive.",
+      "Scholars and strategists formed the Hundred Schools of Thought to compete for royal patronage and offer remedies for social chaos.",
+      "Confucians sought harmony through moral self-cultivation, filial piety, ritual propriety, and benevolent governance.",
+      "Legalists advocated centralizing power through explicit penal codes, strict punishments, and incentives to enrich the state and strengthen the military, whereas Daoists urged nonaction (wuwei)."
+    ],
+    "source_quote": "In a political climate of competition and reform, new schools of thought informed a swelling class of capable administrators and military strategists contesting for the patronage of rulers.",
+    "expected_pdf_pages": [
+      9,
+      10,
+      11
+    ]
+  },
+  {
+    "id": "Q8",
+    "type": "conceptual",
+    "answerable": true,
+    "question": "How did environmental shifts and the introduction of continental agriculture drive the transition from the hunter-gatherer Jōmon culture to the stratified, state-building Yayoi society in prehistoric Japan?",
+    "ground_truth_answer": "Prehistoric Jōmon communities relied on hunting, gathering, and seafood, but a climatic drop in temperatures reduced populations of game such as deer and boar, forcing many to move to coastal areas to fish or experiment with early farming. Beginning around 300 BCE, a new wave of migrants from northern Asia—the Yayoi—arrived on Kyushu, bringing knowledge of cultivating barley, buckwheat, and later rice, and gradually overwhelmed and replaced the Jōmon. As Yayoi culture spread, they engineered the landscape with irrigation canals, wells, and pits, and engaged in trade via Korea for bronze mirrors and iron weapons, leading to food surpluses and a population of over half a million. Although initially communal, competition over desirable agricultural sites sparked increasing warfare and the emergence of states for defense. By the end of the Yayoi era, Japanese society had become increasingly stratified—including aristocratic families, merchants, skilled divers and fishers, farmers, and other commoners—and developed a distinctive style of dual governance sharing power between male and female rulers.",
+    "key_facts": [
+      "A climatic drop in temperatures depleted wild game, pushing Jōmon communities toward coastal fishing and early agricultural experiments.",
+      "Starting around 300 BCE, Yayoi migrants introduced barley, buckwheat, and rice cultivation alongside irrigation engineering, gradually replacing the Jōmon and driving rapid population growth.",
+      "Competition over prime agricultural land sparked increasing warfare and led to the emergence of defensive states.",
+      "Early communal sharing gave way to a stratified society and dual governance pairing male and female rulers."
+    ],
+    "source_quote": "Despite increasing food surpluses and material abundance, the Yayoi people at first remained largely communal, sharing wooden tools and public spaces. Over time, the appeal of certain areas and sites for agriculture led to competition and increasing warfare and, by extension, the emergence of states to provide for defense.",
+    "expected_pdf_pages": [
+      28
+    ]
+  },
+  {
+    "id": "Q9",
+    "type": "conceptual",
+    "answerable": true,
+    "question": "How did the Trung sisters' rebellion respond to Han control in northern Vietnam, and how did Sino-Vietnamese cultural interaction evolve following the rebellion's defeat?",
+    "ground_truth_answer": "After retaking the region from Nam Viet, the Han dynasty attempted to establish permanent control by dividing its territory across southern China and northern Vietnam into nine administrative units. In 40 CE, Han control of the Red River delta ran afoul of Trung Trac and Trung Nhi, the two rebellious daughters of a Vietnamese general, who launched an uprising that rallied native resistance from southern China to central Vietnam. Although briefly victorious, the rebellion was eventually squashed; nevertheless, stories of the sisters riding elephants into battle left an indelible legacy as a symbol of Vietnamese nationalist pride and resistance to foreign encroachment. The end of the uprising ushered in a period of more direct Chinese governance aimed at assimilating the region and its inhabitants. Over time, however, the families of Han generals and officials stationed there as administrators adopted many local habits and customs, blurring the boundaries between Chinese and Vietnamese culture.",
+    "key_facts": [
+      "The Han dynasty sought permanent control over southern China and northern Vietnam by dividing the territory into nine administrative units.",
+      "In 40 CE, Trung Trac and Trung Nhi—daughters of a Vietnamese general—rallied native resistance from southern China to central Vietnam, becoming lasting symbols of Vietnamese pride and resistance to outsiders.",
+      "After squashing the rebellion, the Han instituted more direct governance aimed at assimilating the region and its people.",
+      "Over time, the families of Han generals and officials adopted local habits and customs, blurring the boundaries between Chinese and Vietnamese culture."
+    ],
+    "source_quote": "The end of the Trung sisters’ uprising began a period of more direct Chinese governance, with the aim of assimilating the region and its inhabitants. Over time, however, the families of the Han generals and officials who were sent as administrators took on many local habits and customs, blurring the boundaries between Chinese and Vietnamese culture in the ancient world.",
+    "expected_pdf_pages": [
+      34
+    ]
+  },
+  {
+    "id": "Q10",
+    "type": "conceptual",
+    "answerable": true,
+    "question": "How did the Shang dynasty utilize theocratic rituals, ancestral divination, and script monopoly to centralize political power, and why did this reliance on institutionalized ritual violence ultimately contribute to their downfall?",
+    "ground_truth_answer": "The Shang dynasty built one of ancient China's first large territorial states with a strong theocratic dimension, in which kings acted as high priests claiming the exclusive right to mediate between their subjects, royal ancestors, and the supreme deity Di. Using heated oracle bones for divination, they developed a logographic script whose complexity kept literacy as the preserve of elites, helping them command vast resources and preserve continuity. To stage their royal role and appease Di and their ancestors—such as to ward off famine—the Shang organized labor on a vast scale to tunnel enormous subterranean tombs and conduct elaborate burial rituals. Over time, these human sacrifices grew more extreme, involving hundreds of servants, war captives, and animals, and in one record over nine thousand victims under King Wu Ding. This reliance on constant warfare and a religion centered on human sacrifice bred discontent and likely fueled the perception of Shang kings as corrupt and sadistic, precipitating revolt and the dynasty's eventual demise.",
+    "key_facts": [
+      "Shang kings acted as high priests and exclusive intermediaries between their subjects, royal ancestors, and the supreme deity Di.",
+      "The Shang logographic script restricted literacy to elites while enabling the dynasty to command vast resources and preserve knowledge.",
+      "Royal authority was displayed through massive subterranean tombs and escalating human sacrifices intended to appease Di and ancestors and ward off disasters like famine.",
+      "Reliance on constant warfare and extreme human sacrifice bred discontent and perceptions of royal cruelty, contributing to revolt and the dynasty's downfall."
+    ],
+    "source_quote": "Yet over the course of their reign, the Shang’s reliance on constant warfare and a religion centered on human sacrifices bred discontent and may have fueled the perception of their kings as corrupt and sadistic. It might even have precipitated revolt against the Shang rulers and the culture’s eventual demise.",
+    "expected_pdf_pages": [
+      5,
+      6
+    ]
+  },
+  {
+    "id": "Q11",
+    "type": "conceptual",
+    "answerable": true,
+    "question": "How did Yamato rulers consolidate power across ancient Japan by combining monumental tomb architecture, indigenous solar mythology, and imported Chinese legal and philosophical systems?",
+    "ground_truth_answer": "Yamato rulers consolidated power from western Honshu to northern Kyushu by constructing large keyhole-style tombs and controlling burial rituals, employing laborers and skilled artisans to demonstrate their wealth and organizational capacity. They legitimized their rule by associating themselves with new deities—most notably the sun goddess Amaterasu, who became the ancestral figurehead of the imperial household—while brokering alliances, managing trade, and distributing symbolic gifts such as imported mirrors. To centralize power further, Yamato kings borrowed from the Chinese imperial model by issuing law codes like Prince Shotoku's Seventeen Article Constitution in 604 CE, which emphasized law as the basis for rule, established a bureaucracy, and embedded Confucian values. Later legal codes, such as the Kiyomihara Codes in 689 CE, organized monasteries, created a judiciary, and managed relations between the king's advisors and vassals, helping elevate Yamato kings to godlike status and eventually transform them into emperors.",
+    "key_facts": [
+      "Yamato rulers demonstrated wealth and organizational capacity by building large keyhole-style tombs and controlling burial rituals.",
+      "They strengthened their legitimacy through mythology centered on the sun goddess Amaterasu, alongside symbolic gifts, bejeweled regalia, and imported mirrors.",
+      "Prince Shotoku's Seventeen Article Constitution (604 CE) drew on Chinese statecraft by emphasizing law, bureaucracy, and Confucian values.",
+      "The Kiyomihara Codes (689 CE) organized monasteries, created a judiciary, and regulated relations between advisors and vassals, transforming kings into emperors."
+    ],
+    "source_quote": "Borrowing from the Chinese model for imperial statecraft, the Yamato strengthened their rule with mythology and bejeweled regalia, elevating kings to godlike status and eventually transforming them into emperors.",
+    "expected_pdf_pages": [
+      29
+    ]
+  },
+  {
+    "id": "Q12",
+    "type": "unanswerable",
+    "answerable": false,
+    "question": "What were the specific military tactics Liu Bang used to defeat Xiang Yu at the Battle of Gaixia?",
+    "ground_truth_answer": "This question cannot be answered from the provided material. While the source text mentions that Liu Bang defeated the armies of the Qin's second emperor and became Emperor Gaozu of the Han dynasty, it contains no information about Xiang Yu, the Battle of Gaixia, or the specific military tactics Liu Bang used.",
+    "key_facts": [],
+    "source_quote": null,
+    "expected_pdf_pages": []
+  },
+  {
+    "id": "Q13",
+    "type": "unanswerable",
+    "answerable": false,
+    "question": "How did the Kojiki describe the creation of the Japanese islands?",
+    "ground_truth_answer": "This question cannot be answered from the provided material. While the source text discusses the geography of Japan's main islands and mentions Yamato mythology centered on the sun goddess Amaterasu, it does not reference the Kojiki or any mythological account of how the Japanese islands were created.",
+    "key_facts": [],
+    "source_quote": null,
+    "expected_pdf_pages": []
+  }
+]

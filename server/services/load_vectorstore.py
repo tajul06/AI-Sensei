@@ -13,9 +13,11 @@ from config.subjects import group_for_subject
 from services.uploaded_files import record_uploaded_file
 from services.pdf_loader import (
     save_uploaded_files_async,
+    get_pdf_page_count_async,
     load_pdf_documents_async,
     chunk_documents_async,
-    cleanup_file_async
+    cleanup_file_async,
+    check_pdf_health,
 )
 from services.embedding_service import create_embeddings_async
 from logger import logger
@@ -61,10 +63,15 @@ async def load_and_embed_documents(
     subject: str,
     user_id: str,
     batch_size: int = 100,
+    page_batch_size: int = 10,
 ):
     async with _ingestion_semaphore:
         return await _load_and_embed_documents_impl(
-            uploaded_files, subject, user_id, batch_size=batch_size
+            uploaded_files,
+            subject,
+            user_id,
+            batch_size=batch_size,
+            page_batch_size=page_batch_size,
         )
 
 
@@ -73,9 +80,12 @@ async def _load_and_embed_documents_impl(
     subject: str,
     user_id: str,
     batch_size: int = 100,
+    page_batch_size: int = 10,
 ):
     start_time = datetime.now()
     logger.info(f"[UPLOAD START] user={user_id}, subject={subject}, files={len(uploaded_files)}")
+    total_pages_all = 0
+    all_flagged_pages = []
     
     group = group_for_subject(subject)
     logger.info(f"[UPLOAD] Subject group: {group}")
@@ -95,45 +105,62 @@ async def _load_and_embed_documents_impl(
         try:
             file_start = datetime.now()
             logger.info(f"[UPLOAD] [{idx}/{len(file_entries)}] Processing: {filename}")
-            
-            # Load and chunk PDF asynchronously
-            documents = await load_pdf_documents_async(file_path, subject)
-            chunks = await chunk_documents_async(documents, subject)
-            del documents
-            documents = None
 
-            total_chunks = len(chunks)
-            total_batches = (total_chunks + batch_size - 1) // batch_size if total_chunks else 0
+            total_pages = await get_pdf_page_count_async(file_path)
             stem = Path(file_path).stem
-
-            logger.info(
-                f"[UPLOAD] Embedding & uploading {total_chunks} chunks to Pinecone in batches of {batch_size}..."
-            )
+            chunk_offset = 0
             upsert_start = datetime.now()
-            for i in range(0, total_chunks, batch_size):
-                batch_num = (i // batch_size) + 1
-                batch_chunks = chunks[i:i + batch_size]
-                batch_texts = [chunk.page_content for chunk in batch_chunks]
-                batch_metadata = []
-                for chunk in batch_chunks:
-                    chunk_metadata = dict(chunk.metadata)
-                    chunk_metadata["text"] = chunk.page_content
-                    chunk_metadata["subject"] = subject
-                    chunk_metadata["group"] = group
-                    chunk_metadata["user_id"] = user_id
-                    batch_metadata.append(chunk_metadata)
-                batch_ids = [f"{user_id}_{stem}_{j}" for j in range(i, i + len(batch_chunks))]
+
+            for page_start in range(0, total_pages, page_batch_size):
+                page_indices = list(range(page_start, min(page_start + page_batch_size, total_pages)))
+                documents = await load_pdf_documents_async(file_path, subject, pages=page_indices)
+                batch_health = check_pdf_health(documents)
+                total_pages_all += batch_health["total_pages"]
+                all_flagged_pages.extend(batch_health["flagged_pages"])
+                chunks = await chunk_documents_async(documents, subject)
+                del documents
+                documents = None
+
+                total_chunks = len(chunks)
+                total_batches = (total_chunks + batch_size - 1) // batch_size if total_chunks else 0
 
                 logger.info(
-                    f"[UPLOAD] Batch {batch_num}/{total_batches}: embedding & uploading vectors {i}-{i + len(batch_chunks)}..."
+                    f"[UPLOAD] Pages {page_indices[0]}-{page_indices[-1]}: "
+                    f"embedding & uploading {total_chunks} chunks in batches of {batch_size}..."
                 )
-                batch_embeddings = await create_embeddings_async(batch_texts)
-                index.upsert(vectors=list(zip(batch_ids, batch_embeddings, batch_metadata)))
+                for i in range(0, total_chunks, batch_size):
+                    batch_num = (i // batch_size) + 1
+                    batch_chunks = chunks[i:i + batch_size]
+                    batch_texts = [chunk.page_content for chunk in batch_chunks]
+                    batch_metadata = []
+                    for chunk in batch_chunks:
+                        chunk_metadata = dict(chunk.metadata)
+                        chunk_metadata["text"] = chunk.page_content
+                        chunk_metadata["subject"] = subject
+                        chunk_metadata["group"] = group
+                        chunk_metadata["user_id"] = user_id
+                        batch_metadata.append(chunk_metadata)
+                    batch_ids = [
+                        f"{user_id}_{stem}_{chunk_offset + j}"
+                        for j in range(i, i + len(batch_chunks))
+                    ]
 
-                del batch_chunks, batch_texts, batch_metadata, batch_ids, batch_embeddings
-            
+                    logger.info(
+                        f"[UPLOAD] Batch {batch_num}/{total_batches}: embedding & uploading vectors "
+                        f"{chunk_offset + i}-{chunk_offset + i + len(batch_chunks)}..."
+                    )
+                    batch_embeddings = await create_embeddings_async(batch_texts)
+                    index.upsert(vectors=list(zip(batch_ids, batch_embeddings, batch_metadata)))
+
+                    del batch_chunks, batch_texts, batch_metadata, batch_ids, batch_embeddings
+
+                chunk_offset += total_chunks
+                del chunks
+                chunks = None
+                gc.collect()
+
             upsert_time = (datetime.now() - upsert_start).total_seconds()
-            logger.info(f"[UPLOAD] ✅ Uploaded to Pinecone in {upsert_time:.2f}s")
+            logger.info(f"[UPLOAD] ✅ Uploaded {chunk_offset} chunks to Pinecone in {upsert_time:.2f}s")
 
             # Record file in database
             logger.info(f"[UPLOAD] Recording file in database...")
@@ -152,3 +179,4 @@ async def _load_and_embed_documents_impl(
     
     total_time = (datetime.now() - start_time).total_seconds()
     logger.info(f"[UPLOAD COMPLETE] ✅ All files processed in {total_time:.2f}s")
+    return {"total_pages": total_pages_all, "flagged_pages": all_flagged_pages}

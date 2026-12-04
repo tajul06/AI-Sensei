@@ -1,0 +1,251 @@
+[
+  {
+    "id": "01",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What early philosophical concept of matter was proposed by Leucippus and Democritus in the fifth century BC, and how did it contrast with Aristotle's view?",
+    "ground_truth_answer": "In the fifth century BC, the Greek philosophers Leucippus and Democritus proposed that all matter is composed of small, finite particles called atomos (derived from the Greek word for 'indivisible'), which were envisioned as moving particles that differed in shape and size and could join together. Later, Aristotle and other philosophers countered this idea by concluding that matter consisted of various combinations of the four 'elements'—fire, earth, air, and water—and could be infinitely divided. These ancient philosophers considered atoms and elements purely as philosophical concepts and never performed empirical experiments to test their ideas. Aristotle's view held sway over scientific thought for more than two thousand years until John Dalton published his atomic theory in 1807.",
+    "calculation_steps": [],
+    "key_facts": [
+      "Leucippus and Democritus argued all matter was composed of small, finite, moving particles called atomos.",
+      "Aristotle concluded matter consisted of combinations of four elements (fire, earth, air, water) and could be divided infinitely.",
+      "Ancient Greek philosophers treated atoms and elements as philosophical ideas without performing experimental tests."
+    ],
+    "source_reference": {
+      "location": "Section 2.1 Early Ideas in Atomic Theory, page 1",
+      "quote": "In the fifth century BC, Leucippus and Democritus argued that all matter was composed of small, finite particles that they called atomos, a term derived from the Greek word for “indivisible.”"
+    },
+    "unanswerable_reason": null
+  },
+  {
+    "id": "02",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "How does Dalton's atomic theory define the behavior of atoms during a chemical change, and how does this postulate account for the law of conservation of matter?",
+    "ground_truth_answer": "Dalton's fifth postulate states that atoms are neither created nor destroyed during a chemical change, but are instead rearranged to yield substances that are different from those present before the change. This microscopic principle provides the underlying physical basis for the macroscopic law of conservation of matter, which dictates that the total mass of matter remains constant when matter changes from one type to another. Because the total number and identity of the constituent atoms remain conserved throughout any reaction, no change in overall mass can take place. John Dalton published this hypothesis in 1807 to provide a microscopic explanation for the macroscopic laws of chemical behavior that had been established by experimentalists.",
+    "calculation_steps": [],
+    "key_facts": [
+      "Dalton postulated that atoms are neither created nor destroyed during a chemical change, only rearranged.",
+      "The law of conservation of matter states that the total mass remains constant when matter changes from one type to another.",
+      "Dalton's atomic theory established a microscopic explanation for macroscopic conservation of mass."
+    ],
+    "source_reference": {
+      "location": "Section 2.1 Early Ideas in Atomic Theory, pages 2-3",
+      "quote": "Atoms are neither created nor destroyed during a chemical change, but are instead rearranged to yield substances that are different from those present before the change (Figure 2.4)."
+    },
+    "unanswerable_reason": null
+  },
+  {
+    "id": "03",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What does Dalton's atomic theory state regarding the composition, mass, and properties of an element's atoms?",
+    "ground_truth_answer": "Dalton's second postulate asserts that an element consists of only one type of atom, which has a mass that is characteristic of the element and is identical for all atoms of that element. Furthermore, a macroscopic sample of an element contains an extraordinarily large number of atoms, all of which share identical chemical properties. Published in 1807, this concept explains why an element like copper cannot be broken down into simpler substances composed of fewer types of atoms. Dalton's framework established that the unique macroscopic identity and reactivity of each element directly originate from the identical microscopic features of its atoms.",
+    "calculation_steps": [],
+    "key_facts": [
+      "An element consists of only one type of atom with a characteristic mass identical for all atoms of that element.",
+      "All atoms in a macroscopic sample of an element have identical chemical properties.",
+      "Because an element consists of one type of atom, it cannot be decomposed into simpler substances."
+    ],
+    "source_reference": {
+      "location": "Section 2.1 Early Ideas in Atomic Theory, page 2",
+      "quote": "An element consists of only one type of atom, which has a mass that is characteristic of the element and is the same for all atoms of that element (Figure 2.2)."
+    },
+    "unanswerable_reason": null
+  },
+  {
+    "id": "04",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What is the law of definite proportions, and how did Dalton's postulates explain Joseph Proust's experimental findings?",
+    "ground_truth_answer": "The law of definite proportions, also known as the law of constant composition, states that all samples of a pure compound contain the same elements in the same proportion by mass. This law was experimentally demonstrated by French chemist Joseph Proust, who showed that compounds such as isooctane always exhibit an invariant elemental mass ratio (such as 5.33 g carbon to 1.00 g hydrogen). John Dalton explained Proust's observations through his fourth postulate, which asserts that a compound consists of atoms of two or more elements combined in a fixed, small whole-number ratio. Because atoms of each element possess a characteristic mass, fixing the atomic ratio in a compound necessarily produces a fixed and unchanging macroscopic mass ratio across all samples.",
+    "calculation_steps": [],
+    "key_facts": [
+      "The law of definite proportions states that all samples of a pure compound contain the same elements in the same proportion by mass.",
+      "French chemist Joseph Proust demonstrated this law experimentally.",
+      "Dalton's fourth postulate explains this law by stating that compounds consist of atoms combined in fixed, small whole-number ratios."
+    ],
+    "source_reference": {
+      "location": "Section 2.1 Early Ideas in Atomic Theory, page 3",
+      "quote": "Dalton knew of the experiments of French chemist Joseph Proust, who demonstrated that all samples of a pure compound contain the same elements in the same proportion by mass."
+    },
+    "unanswerable_reason": null
+  },
+  {
+    "id": "05",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What is the law of multiple proportions, and what experimental evidence supported Dalton's formulation of this principle?",
+    "ground_truth_answer": "The law of multiple proportions states that when two elements react to form more than one compound, a fixed mass of one element will react with masses of the other element in a ratio of small, whole numbers. Dalton formulated this law by combining Proust's experimental data with his own laboratory investigations of elemental combinations. For example, when copper and chlorine react, they form a green solid (0.558 g Cl per 1 g Cu) and a brown solid (1.116 g Cl per 1 g Cu), which compare to produce a small, whole-number ratio of 2:1. Dalton's atomic theory accounts for this because the brown compound has two chlorine atoms bonded per copper atom, whereas the green compound contains only one chlorine atom per copper atom.",
+    "calculation_steps": [],
+    "key_facts": [
+      "The law of multiple proportions states that when two elements form multiple compounds, a fixed mass of one reacts with masses of the other in ratios of small, whole numbers.",
+      "Dalton used data from Proust and his own laboratory experiments to formulate this law.",
+      "Copper and chlorine compounds form mass ratios of 0.558 g Cl/g Cu and 1.116 g Cl/g Cu, yielding an atomic and mass ratio of 2:1."
+    ],
+    "source_reference": {
+      "location": "Section 2.1 Early Ideas in Atomic Theory, page 3",
+      "quote": "The law of multiple proportions states that when two elements react to form more than one compound, a fixed mass of one element will react with masses of the other element in a ratio of small, whole numbers."
+    },
+    "unanswerable_reason": null
+  }
+, {
+    "id": "06",
+    "category": "conceptual_multihop",
+    "is_answerable": true,
+    "question": "How do variations in the neutron count among atoms of the same element at the microscopic level lead to the non-integer atomic masses observed macroscopically on the periodic table and in mass spectrometry?",
+    "ground_truth_answer": "At the subatomic level, an element's identity is defined exclusively by its atomic number, which represents the fixed number of protons in the nucleus, whereas the number of neutrons can vary among atoms of that element to form distinct isotopes. Because each proton and neutron contributes approximately one atomic mass unit while electrons contribute negligible mass, each individual isotope possesses a discrete, near-integer isotopic mass characteristic of its specific nuclear composition. Naturally occurring samples of elements do not exist as collections of a single isotopic species, but rather as mixtures of multiple isotopes present in stable, fixed fractional abundances determined by nature. When experimentally analyzed via mass spectrometry, these microscopic isotopes are ionized into cations and deflected by magnetic fields according to their mass-to-charge ratios, generating distinct spectral peaks whose relative heights reflect their fractional abundances. Macroscopically, the atomic mass reported on the periodic table is not the mass of any single physical atom, but the weighted average calculated by summing each individual isotope's mass multiplied by its fractional abundance. Consequently, even though every individual atom has a discrete mass nearly equal to its mass number, bulk macroscopic samples inevitably exhibit a non-integer average atomic mass.",
+    "calculation_steps": [],
+    "key_facts": [
+      "An element's identity is determined by its atomic number (protons), while isotopes differ in neutron count.",
+      "Individual isotopes have discrete, near-integer masses roughly equal to their mass numbers.",
+      "Most elements exist naturally as mixtures of two or more isotopes with characteristic percent abundances.",
+      "The macroscopic atomic mass on the periodic table represents a weighted average of all naturally occurring isotopes, resulting in a non-integer value."
+    ],
+    "source_reference": {
+      "location": "Section 2.3 Atomic Structure and Symbolism, page 13",
+      "quote": "The mass of an element shown in a periodic table or listed in a table of atomic masses is a weighted, average mass of all the isotopes present in a naturally occurring sample of that element. This is equal to the sum of each individual isotope’s mass multiplied by its fractional abundance."
+    },
+    "unanswerable_reason": null
+  },
+  {
+    "id": "07",
+    "category": "conceptual_multihop",
+    "is_answerable": true,
+    "question": "How does the internal subatomic structure and spatial distribution of mass and charge within gold atoms explain the macroscopic scattering pattern observed when firing alpha particles at a thin metal foil?",
+    "ground_truth_answer": "At the subatomic level, an atom consists of a minute, extremely dense nucleus with a diameter on the order of 10⁻¹⁵ meters, surrounded by a vastly larger volume of space of roughly 10⁻¹⁰ meters containing negatively charged electrons. The central nucleus contains virtually all of the atom's mass in the form of positively charged protons and neutral neutrons, whereas the surrounding electrons possess more than one thousand times less mass. When positively charged, high-speed alpha particles are directed at a thin macroscopic gold foil, the overwhelming majority travel exclusively through the expansive empty space occupied only by low-mass electrons. Because these electrons are far too light to deflect the rapidly moving projectiles, most of the alpha particles pass straight through the metal foil completely undeflected. However, a very small fraction of alpha particles directly encounter or closely approach the concentrated positive charge of a heavy gold nucleus. Due to the strong electrostatic repulsion between like positive charges and the massive inertia concentrated in the tiny nucleus, these few alpha particles experience abrupt, large-angle deflections.",
+    "calculation_steps": [],
+    "key_facts": [
+      "An atom consists of a tiny, dense, positively charged nucleus surrounded by a large volume of empty space containing light electrons.",
+      "The nucleus is approximately 100,000 times smaller in diameter than the entire atom but contains virtually all of its mass.",
+      "Alpha particles carry a positive charge and pass undeflected through the large empty regions occupied by low-mass electrons.",
+      "Electrostatic repulsion between the positive alpha particle and the heavy, positively charged nucleus causes rare, large-angle deflections."
+    ],
+    "source_reference": {
+      "location": "Section 2.2 Evolution of Atomic Theory, page 8",
+      "quote": "The α particles are deflected only when they collide with or pass close to the much heavier, positively charged gold nucleus. Because the nucleus is very small compared to the size of an atom, very few α particles are deflected. Most pass through the relatively large region occupied by electrons, which are too light to deflect the rapidly moving particles."
+    },
+    "unanswerable_reason": null
+  },
+  {
+    "id": "08",
+    "category": "conceptual_multihop",
+    "is_answerable": true,
+    "question": "How does the microscopic arrangement and connectivity of bonded atoms within molecules cause substances sharing the exact same molecular formula to exhibit completely different macroscopic physical and chemical properties?",
+    "ground_truth_answer": "At the microscopic molecular level, chemical substances are defined not only by the quantities and elemental identities of their constituent atoms, but also by the precise connectivity and spatial arrangement of their chemical bonds. When two compounds possess identical numbers and types of atoms, they share the same molecular formula, yet they can be assembled into distinctly different bonding architectures known as structural isomers. For instance, two carbon atoms, four hydrogen atoms, and two oxygen atoms can bond to form acetic acid, where an oxygen atom is bonded to a hydrogen atom, or methyl formate, where an oxygen atom is positioned between the two carbon atoms. This difference in atomic connectivity alters the overall molecular geometry, electron distribution, and intermolecular forces acting between neighboring molecules in a bulk sample. As a direct result, these microscopic variations dictate bulk macroscopic behavior, causing acetic acid to behave as a sharp-tasting acid in vinegar, whereas methyl formate exhibits different reactivity and functions as an insecticide or manufacturing solvent. Furthermore, even subtle differences in the three-dimensional spatial orientation of atoms in mirror-image isomers can trigger distinctly different macroscopic biological interactions, such as differing sensory odor profiles.",
+    "calculation_steps": [],
+    "key_facts": [
+      "Structural isomers share the identical molecular formula but differ in how their constituent atoms are connected by chemical bonds.",
+      "Differences in atomic connectivity alter the overall molecular shape and intermolecular interactions of the compound.",
+      "Acetic acid and methyl formate share the formula C2H4O2 but exhibit completely different chemical properties due to differing oxygen atom arrangements.",
+      "Spatial isomers differ in the relative 3D orientation of atoms in space, producing distinct macroscopic biological responses such as smell."
+    ],
+    "source_reference": {
+      "location": "Section 2.4 Chemical Formulas, page 22",
+      "quote": "Acetic acid and methyl formate are examples of isomers—compounds with the same chemical formula but different molecular structures (Figure 2.23). Note that this small difference in the arrangement of the atoms has a major effect on their respective chemical properties."
+    },
+    "unanswerable_reason": null
+  }
+,
+  {
+    "id": "09",
+    "category": "table_equation",
+    "is_answerable": true,
+    "question": "Using the isotope data from Table 2.4 for lithium, compare the two naturally occurring isotopes lithium-6 and lithium-7 in terms of their proton count, neutron count, isotopic mass, and natural abundance. What is the difference in their neutron count, the isotopic mass difference between lithium-7 and lithium-6, and the ratio of the percent abundance of lithium-7 to lithium-6?",
+    "ground_truth_answer": "According to Table 2.4, naturally occurring lithium consists of two stable isotopes: lithium-6 and lithium-7. Both isotopes share an atomic number of 3 (containing 3 protons), but lithium-6 possesses 3 neutrons, an isotopic mass of 6.0151 amu, and a natural abundance of 7.59%, whereas lithium-7 possesses 4 neutrons, an isotopic mass of 7.0160 amu, and a natural abundance of 92.41%. The difference in their neutron count is 1 neutron (4 - 3 = 1), and the isotopic mass difference is 1.0009 amu (7.0160 amu - 6.0151 amu). Furthermore, dividing the natural abundance of lithium-7 by that of lithium-6 gives a ratio of 92.41% / 7.59% = 12.18, demonstrating that lithium-7 is approximately 12.18 times more abundant in nature than lithium-6.",
+    "calculation_steps": [
+      "Identify isotopic data for lithium-6 from Table 2.4: 3 protons, 3 neutrons, isotopic mass = 6.0151 amu, natural abundance = 7.59%.",
+      "Identify isotopic data for lithium-7 from Table 2.4: 3 protons, 4 neutrons, isotopic mass = 7.0160 amu, natural abundance = 92.41%.",
+      "Calculate the difference in neutron count: 4 neutrons - 3 neutrons = 1 neutron.",
+      "Calculate the isotopic mass difference: 7.0160 amu - 6.0151 amu = 1.0009 amu.",
+      "Calculate the ratio of natural abundance of lithium-7 to lithium-6: 92.41% / 7.59% = 12.18."
+    ],
+    "key_facts": [
+      "Lithium-6 contains 3 protons, 3 neutrons, has an isotopic mass of 6.0151 amu, and a natural abundance of 7.59%.",
+      "Lithium-7 contains 3 protons, 4 neutrons, has an isotopic mass of 7.0160 amu, and a natural abundance of 92.41%.",
+      "Lithium-7 possesses 1 more neutron than lithium-6, resulting in an isotopic mass difference of 1.0009 amu.",
+      "Lithium-7 is approximately 12.18 times more abundant than lithium-6 in nature."
+    ],
+    "source_reference": {
+      "location": "Section 2.3 Atomic Structure and Symbolism, Table 2.4 (page 15)",
+      "quote": "lithium | 6Li | 3 | 3 | 3 | 6.0151 | 7.59; 7Li | 3 | 3 | 4 | 7.0160 | 92.41"
+    },
+    "unanswerable_reason": null
+  },
+  {
+    "id": "10",
+    "category": "table_equation",
+    "is_answerable": true,
+    "question": "Using the isotopic masses and percent natural abundances for terrestrial neon from Table 2.4—consisting of 90.48% 20Ne (mass 19.9924 amu), 0.27% 21Ne (mass 20.9938 amu), and 9.25% 22Ne (mass 21.9914 amu)—calculate the average atomic mass of terrestrial neon.",
+    "ground_truth_answer": "The average atomic mass of an element is determined by summing the products of each isotope's mass and its fractional abundance. First, convert the percent abundances to decimal fractions: 90.48% becomes 0.9048 for 20Ne, 0.27% becomes 0.0027 for 21Ne, and 9.25% becomes 0.0925 for 22Ne. Next, multiply each decimal fraction by its respective isotopic mass: (0.9048 * 19.9924 amu) = 18.0891 amu for 20Ne, (0.0027 * 20.9938 amu) = 0.0567 amu for 21Ne, and (0.0925 * 21.9914 amu) = 2.0342 amu for 22Ne. Finally, sum these individual contributions: 18.0891 amu + 0.0567 amu + 2.0342 amu = 20.1800 amu, which rounds to 20.18 amu. This calculation reproduces the weighted average atomic mass of terrestrial neon.",
+    "calculation_steps": [
+      "Convert each percent natural abundance to a decimal fraction: 20Ne = 90.48% / 100 = 0.9048; 21Ne = 0.27% / 100 = 0.0027; 22Ne = 9.25% / 100 = 0.0925.",
+      "Multiply each decimal fractional abundance by the respective isotopic mass: 20Ne contribution = 0.9048 * 19.9924 amu = 18.08912352 amu; 21Ne contribution = 0.0027 * 20.9938 amu = 0.05668326 amu; 22Ne contribution = 0.0925 * 21.9914 amu = 2.03420450 amu.",
+      "Sum the mass contributions of all three isotopes: total mass = 18.08912352 amu + 0.05668326 amu + 2.03420450 amu = 20.18001128 amu.",
+      "Round the calculated sum to two decimal places: 20.18 amu."
+    ],
+    "key_facts": [
+      "The average atomic mass is calculated as the sum of each isotope's mass multiplied by its fractional abundance.",
+      "Terrestrial neon consists of three stable isotopes: neon-20 (90.48%), neon-21 (0.27%), and neon-22 (9.25%).",
+      "Neon-20 provides the primary mass contribution (~18.09 amu) to neon's average atomic mass of 20.18 amu."
+    ],
+    "source_reference": {
+      "location": "Section 2.3 Atomic Structure and Symbolism, Table 2.4 and Example 2.4 (pages 14-15)",
+      "quote": "The mass of an element shown in a periodic table or listed in a table of atomic masses is a weighted, average mass of all the isotopes present in a naturally occurring sample of that element. This is equal to the sum of each individual isotope’s mass multiplied by its fractional abundance."
+    },
+    "unanswerable_reason": null
+  },
+  {
+    "id": "11",
+    "category": "table_equation",
+    "is_answerable": true,
+    "question": "A naturally occurring sample of magnesium contains three stable isotopes: 78.70% of 24Mg (mass 23.98 amu), 10.13% of 25Mg (mass 24.99 amu), and 11.17% of 26Mg (mass 25.98 amu). Calculate the average atomic mass of a magnesium atom.",
+    "ground_truth_answer": "To calculate the average atomic mass of magnesium, each isotope's mass is weighted by its natural fractional abundance and summed. First, convert the percent natural abundances into decimal fractions: 78.70% becomes 0.7870 for 24Mg, 10.13% becomes 0.1013 for 25Mg, and 11.17% becomes 0.1117 for 26Mg. Second, multiply each fraction by its corresponding isotopic mass: (0.7870 * 23.98 amu) = 18.8723 amu for 24Mg, (0.1013 * 24.99 amu) = 2.5315 amu for 25Mg, and (0.1117 * 25.98 amu) = 2.9020 amu for 26Mg. Third, add the three mass contributions together: 18.8723 amu + 2.5315 amu + 2.9020 amu = 24.3058 amu. Rounding to two decimal places (hundredths place) yields an average atomic mass of 24.31 amu.",
+    "calculation_steps": [
+      "Convert each percent natural abundance into a decimal fraction: 24Mg = 78.70% / 100 = 0.7870; 25Mg = 10.13% / 100 = 0.1013; 26Mg = 11.17% / 100 = 0.1117.",
+      "Multiply each decimal fractional abundance by the corresponding isotopic mass: 24Mg contribution = 0.7870 * 23.98 amu = 18.87226 amu; 25Mg contribution = 0.1013 * 24.99 amu = 2.531487 amu; 26Mg contribution = 0.1117 * 25.98 amu = 2.901966 amu.",
+      "Sum the mass contributions from all three isotopes: total average mass = 18.87226 amu + 2.531487 amu + 2.901966 amu = 24.305713 amu.",
+      "Round the resulting value to two decimal places to match the input precision: 24.31 amu."
+    ],
+    "key_facts": [
+      "Naturally occurring magnesium consists of three isotopes: magnesium-24, magnesium-25, and magnesium-26.",
+      "Magnesium-24 is the predominant isotope, representing 78.70% of natural magnesium atoms.",
+      "Summing the fractional mass contributions gives an average atomic mass of 24.31 amu for magnesium."
+    ],
+    "source_reference": {
+      "location": "Section 2.3 Atomic Structure and Symbolism, Example 2.4 Check Your Learning (page 15)",
+      "quote": "A sample of magnesium is found to contain 78.70% of 24Mg atoms (mass 23.98 amu), 10.13% of 25Mg atoms (mass 24.99 amu), and 11.17% of 26Mg atoms (mass 25.98 amu). Calculate the average mass of a Mg atom."
+    },
+    "unanswerable_reason": null
+  },
+
+  {
+    "id": "12",
+    "category": "unanswerable",
+    "is_answerable": false,
+    "question": "What specific rules dictate the number of significant figures that should be retained when multiplying or dividing experimental measurements in chemical data analysis?",
+    "ground_truth_answer": "The provided source does not contain information on significant figures, measurement uncertainty, or the mathematical rules used for reporting significant digits in experimental measurements.",
+    "calculation_steps": [],
+    "key_facts": [],
+    "source_reference": {
+      "location": "N/A - Out of scope",
+      "quote": "N/A - Out of scope"
+    },
+    "unanswerable_reason": "The provided text focuses exclusively on early atomic theories, atomic structure, isotopes, and chemical formulas. It omits general chemistry topics on measurement precision, error analysis, and significant figures."
+  },
+  {
+    "id": "13",
+    "category": "unanswerable",
+    "is_answerable": false,
+    "question": "How is the ideal gas law used to calculate the volume occupied by 2.50 moles of a gas at a temperature of 298 K and a pressure of 1.20 atm?",
+    "ground_truth_answer": "The provided source does not contain information on the ideal gas law, gas constants, or equations relating the pressure, volume, temperature, and molar quantity of gases.",
+    "calculation_steps": [],
+    "key_facts": [],
+    "source_reference": {
+      "location": "N/A - Out of scope",
+      "quote": "N/A - Out of scope"
+    },
+    "unanswerable_reason": "The provided chapter text covers foundational atomic theory, subatomic particles, isotopes, and nomenclature, and lacks any discussion or mathematical formulation of the ideal gas law (PV = nRT) or gaseous state behavior."
+  }
+
+]

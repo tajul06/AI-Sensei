@@ -7,6 +7,7 @@ from middlewares.exception_handlers import catch_exceptions_middleware
 from api.upload_pdf import router as upload_pdf_router
 from api.user_qs import router as user_qs_router
 from api import chat_sessions
+from api import eval_query
 from api import health 
 from api import uploaded_files
 from services.limiter import limiter
@@ -14,17 +15,17 @@ from services.limiter import limiter
 
 app = FastAPI(title="Ai Sensei", description="Ai Sensei API", version="1.0.0")
 
-#cors setup
+#middleware exceptions handlers (registered before CORSMiddleware so CORS wraps 500 responses)
+app.middleware("http")(catch_exceptions_middleware)
 
+#cors setup
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # Allows all origins
-    allow_credentials=["*"],
+    allow_credentials=False,
     allow_methods=["*"],  # Allows all methods
     allow_headers=["*"],  # Allows all headers
 )
-#middleware exceptions handlers
-app.middleware("http")(catch_exceptions_middleware)
 
 def get_user_key(request):
 
@@ -43,3 +44,5 @@ app.include_router(user_qs_router)
 app.include_router(chat_sessions.router)
 #4,Health check route
 app.include_router(health.router)
+#5,Eval query route
+app.include_router(eval_query.router)
