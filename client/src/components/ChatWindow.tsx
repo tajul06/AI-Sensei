@@ -25,9 +25,22 @@ interface Props {
 
 const SUGGESTIONS: Record<string, string[]> = {
   Physics: ['What is Newton\'s second law?', 'Explain quantum entanglement', 'What is relativity?'],
-  Chemistry: ['What is a covalent bond?', 'Explain the periodic table', 'What is pH?'],
+  Chemistry: [
+    'Summarize the key topics covered in Chapter 1 with a structured table.',
+    'Explain the difference between physical and chemical properties with examples.',
+    'How are significant figures applied in scientific measurements and calculations?',
+  ],
   Biology: ['What is DNA?', 'Explain photosynthesis', 'What is cellular respiration?'],
-  Math: ['Solve for x: 2x+5=13', 'What is the Pythagorean theorem?', 'Explain derivatives'],
+  Math: [
+    'Define the derivative using the limit definition and compute f\'(x) for f(x) = x^2.',
+    'Create a comparison table of the difference quotient vs. instantaneous rate of change.',
+    'When is a function not differentiable at a point? Give examples with equations.',
+  ],
+  History: [
+    'Create a comparison table of the major early civilizations covered in the text.',
+    'What factors drove the transition from hunter-gatherer societies to agriculture?',
+    'Summarize the key primary sources or historical evidence discussed in Chapter 1.',
+  ],
   default: ['Ask a question about this subject', 'Summarize my uploaded notes', 'Give me practice questions'],
 }
 

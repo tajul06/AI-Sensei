@@ -7,12 +7,14 @@ import UploadModal from '../components/UploadModal'
 import ToastContainer from '../components/ToastContainer'
 import type { Message } from '../components/ChatWindow'
 import type { Toast } from '../components/ToastContainer'
-import { listSessions, fetchHistory, askQuestion } from '../lib/api'
+import { listSessions, createSession, fetchHistory, askQuestion } from '../lib/api'
 import type { ChatSession } from '../lib/api'
+import { useAuth } from '../contexts/AuthContext'
 import { SUBJECT_ICONS, SUBJECT_COLORS } from '../lib/constants'
 import type { Subject } from '../lib/constants'
 
 export default function ChatPage() {
+  const { isGuest } = useAuth()
   const [sessions, setSessions] = useState<ChatSession[]>([])
   const [activeSession, setActiveSession] = useState<ChatSession | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
@@ -24,6 +26,7 @@ export default function ChatPage() {
   const [toasts, setToasts] = useState<Toast[]>([])
   const historyAbortRef = useRef<AbortController | null>(null)
   const askAbortRef = useRef<AbortController | null>(null)
+  const demoInitRef = useRef(false)
 
   const addToast = useCallback((type: Toast['type'], message: string) => {
     const id = `toast-${crypto.randomUUID()}`
@@ -34,28 +37,7 @@ export default function ChatPage() {
     setToasts(prev => prev.filter(t => t.id !== id))
   }, [])
 
-  const loadSessions = useCallback(async () => {
-    setLoadingSessions(true)
-    try {
-      const res = await listSessions()
-      setSessions(res.sessions)
-    } catch {
-      addToast('error', 'Failed to load sessions')
-    } finally {
-      setLoadingSessions(false)
-    }
-  }, [addToast])
-
-  // Load sessions on mount and abort in-flight requests on unmount
-  useEffect(() => {
-    loadSessions()
-    return () => {
-      historyAbortRef.current?.abort()
-      askAbortRef.current?.abort()
-    }
-  }, [loadSessions])
-
-  async function selectSession(session: ChatSession) {
+  const selectSession = useCallback(async (session: ChatSession) => {
     historyAbortRef.current?.abort()
     askAbortRef.current?.abort()
 
@@ -84,7 +66,43 @@ export default function ChatPage() {
         setLoadingHistory(false)
       }
     }
-  }
+  }, [addToast])
+
+  const loadSessions = useCallback(async () => {
+    setLoadingSessions(true)
+    try {
+      const res = await listSessions()
+      if (res.sessions.length === 0 && isGuest && !demoInitRef.current) {
+        demoInitRef.current = true
+        const created = await createSession('Math')
+        const refreshed = await listSessions()
+        const target =
+          refreshed.sessions.find(s => s.id === created.session_id) ??
+          refreshed.sessions[0] ?? {
+            id: created.session_id,
+            subject: 'Math',
+            created_at: new Date().toISOString(),
+          }
+        setSessions(refreshed.sessions.length > 0 ? refreshed.sessions : [target])
+        await selectSession(target)
+      } else {
+        setSessions(res.sessions)
+      }
+    } catch {
+      addToast('error', 'Failed to load sessions')
+    } finally {
+      setLoadingSessions(false)
+    }
+  }, [addToast, isGuest, selectSession])
+
+  // Load sessions on mount and abort in-flight requests on unmount
+  useEffect(() => {
+    loadSessions()
+    return () => {
+      historyAbortRef.current?.abort()
+      askAbortRef.current?.abort()
+    }
+  }, [loadSessions])
 
   async function handleSend(text: string) {
     if (!activeSession) return

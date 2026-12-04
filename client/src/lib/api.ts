@@ -2,9 +2,58 @@ import { supabase } from './supabase'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
 
+export const GUEST_SESSION_KEY = 'ai_sensei_guest_session'
+
+export interface GuestSessionData {
+  access_token: string
+  user_id: string
+  expires_at: string
+}
+
+export function getStoredGuestSession(): GuestSessionData | null {
+  const raw = localStorage.getItem(GUEST_SESSION_KEY)
+  if (!raw) return null
+  try {
+    const parsed = JSON.parse(raw) as Partial<GuestSessionData>
+    if (
+      !parsed ||
+      typeof parsed.access_token !== 'string' ||
+      !parsed.access_token ||
+      typeof parsed.user_id !== 'string' ||
+      !parsed.user_id ||
+      typeof parsed.expires_at !== 'string' ||
+      !parsed.expires_at
+    ) {
+      localStorage.removeItem(GUEST_SESSION_KEY)
+      return null
+    }
+    const expiresAtMs = Date.parse(parsed.expires_at)
+    if (Number.isNaN(expiresAtMs) || expiresAtMs <= Date.now()) {
+      localStorage.removeItem(GUEST_SESSION_KEY)
+      return null
+    }
+    return {
+      access_token: parsed.access_token,
+      user_id: parsed.user_id,
+      expires_at: parsed.expires_at,
+    }
+  } catch {
+    localStorage.removeItem(GUEST_SESSION_KEY)
+    return null
+  }
+}
+
+export async function requestGuestSession(): Promise<GuestSessionData> {
+  const res = await fetch(`${BASE_URL}/auth/guest`, { method: 'POST' })
+  if (!res.ok) {
+    throw new Error(await parseErrorMessage(res, `Failed to start demo session: ${res.status}`))
+  }
+  return res.json()
+}
+
 async function getToken(): Promise<string> {
   const { data } = await supabase.auth.getSession()
-  const token = data.session?.access_token
+  const token = data.session?.access_token ?? getStoredGuestSession()?.access_token
   if (!token) throw new Error('Not authenticated')
   return token
 }

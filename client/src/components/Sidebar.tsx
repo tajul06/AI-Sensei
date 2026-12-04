@@ -31,7 +31,7 @@ export default function Sidebar({
   onUpload,
   loading,
 }: Props) {
-  const { user, signOut } = useAuth()
+  const { user, isGuest, signOut } = useAuth()
 
   const emailInitial = user?.email?.[0]?.toUpperCase() ?? '?'
   const shortEmail = user?.email ?? ''
@@ -120,19 +120,36 @@ export default function Sidebar({
       </div>
 
       {/* Footer */}
-      <div className="sidebar-footer">
-        <div className="user-avatar">{emailInitial}</div>
-        <span className="user-email" title={shortEmail}>{shortEmail}</span>
-        <button
-          id="signout-btn"
-          className="icon-btn"
-          onClick={signOut}
-          title="Sign out"
-          aria-label="Sign out"
-        >
-          <LogOut size={15} />
-        </button>
-      </div>
+      {isGuest ? (
+        <div className="sidebar-footer sidebar-footer-demo">
+          <div className="demo-footer-top">
+            <span className="demo-mode-badge">Demo Mode</span>
+            <button
+              id="demo-signin-btn"
+              className="demo-signin-btn"
+              onClick={signOut}
+              type="button"
+            >
+              Sign In / Sign Up
+            </button>
+          </div>
+          <p className="demo-upload-note">Max 2 PDFs · 5 MB / 20 pages</p>
+        </div>
+      ) : (
+        <div className="sidebar-footer">
+          <div className="user-avatar">{emailInitial}</div>
+          <span className="user-email" title={shortEmail}>{shortEmail}</span>
+          <button
+            id="signout-btn"
+            className="icon-btn"
+            onClick={signOut}
+            title="Sign out"
+            aria-label="Sign out"
+          >
+            <LogOut size={15} />
+          </button>
+        </div>
+      )}
     </aside>
   )
 }

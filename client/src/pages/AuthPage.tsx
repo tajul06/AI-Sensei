@@ -31,9 +31,10 @@ export default function AuthPage() {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
+  const [demoLoading, setDemoLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-  const { signIn, signUp } = useAuth()
+  const { signIn, signUp, signInAsGuest } = useAuth()
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -73,6 +74,18 @@ export default function AuthPage() {
     }
   }
 
+  async function handleDemoSignIn() {
+    setError('')
+    setSuccess('')
+    setDemoLoading(true)
+    try {
+      await signInAsGuest()
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to start demo')
+      setDemoLoading(false)
+    }
+  }
+
   return (
     <div className="auth-page">
 
@@ -91,12 +104,23 @@ export default function AuthPage() {
 
       {/* Minimal auth card */}
       <div className="auth-card">
+        {/* 1-click Demo */}
+        <button
+          id="try-demo-btn"
+          className="btn-demo"
+          onClick={handleDemoSignIn}
+          disabled={demoLoading || googleLoading || loading}
+          type="button"
+        >
+          {demoLoading ? 'Starting demo…' : 'Try Demo (No Sign-Up)'}
+        </button>
+
         {/* Google OAuth */}
         <button
           id="google-signin-btn"
           className="btn-google"
           onClick={handleGoogleSignIn}
-          disabled={googleLoading || loading}
+          disabled={demoLoading || googleLoading || loading}
           type="button"
         >
           <GoogleIcon />
@@ -157,7 +181,7 @@ export default function AuthPage() {
             id="auth-submit-btn"
             type="submit"
             className="btn-primary"
-            disabled={loading || googleLoading}
+            disabled={demoLoading || loading || googleLoading}
           >
             {loading
               ? mode === 'login' ? 'Signing in…' : 'Creating account…'
