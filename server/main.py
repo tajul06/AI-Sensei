@@ -1,3 +1,6 @@
+import asyncio
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import  _rate_limit_exceeded_handler
@@ -11,10 +14,25 @@ from api import chat_sessions
 from api import eval_query
 from api import health 
 from api import uploaded_files
+from services.guest_cleanup import run_periodic_cleanup
 from services.limiter import limiter
 
 
-app = FastAPI(title="Ai Sensei", description="Ai Sensei API", version="1.0.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Start periodic guest namespace cleanup on startup and cancel it on shutdown."""
+    cleanup_task = asyncio.create_task(run_periodic_cleanup())
+    try:
+        yield
+    finally:
+        cleanup_task.cancel()
+        try:
+            await cleanup_task
+        except asyncio.CancelledError:
+            pass
+
+
+app = FastAPI(title="Ai Sensei", description="Ai Sensei API", version="1.0.0", lifespan=lifespan)
 
 #middleware exceptions handlers (registered before CORSMiddleware so CORS wraps 500 responses)
 app.middleware("http")(catch_exceptions_middleware)
