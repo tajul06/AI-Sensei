@@ -43,3 +43,4 @@ client/coverage/
 .ruff_cache/
 .mypy_cache/
 pre readme.md
+docs/superpowers/
