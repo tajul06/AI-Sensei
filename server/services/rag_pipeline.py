@@ -16,6 +16,7 @@ from langchain_core.retrievers import BaseRetriever
 from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import Field
 
+from config.demo_samples import DEMO_NAMESPACE
 from config.models import GEMINI_MODEL
 from config.retrieval import BROAD_TOP_K, RERANK_ENABLED, RERANK_TOP_N, get_top_k_for_group
 from config.settings import GOOGLE_API_KEY
@@ -23,6 +24,7 @@ from config.subjects import group_for_subject
 from logger import logger
 from services.chat_history import get_recent_messages, save_message
 from services.embedding_service import create_query_embedding_async
+from services.guest_store import guest_store, is_guest_user
 from services.llm import get_eval_chain, get_llm_chain
 from services.pinecone_client import query_pinecone_async
 from services.query_condense import condense_query
@@ -53,6 +55,22 @@ def _documents_from_matches(matches: list[dict]) -> list[Document]:
             continue
         docs.append(Document(page_content=page_content, metadata=metadata))
     return docs
+
+
+def _merge_matches(*responses: dict) -> list[dict]:
+    """Merge Pinecone query responses, deduplicate by match id, and sort by score descending."""
+    merged: list[dict] = []
+    seen_ids: set[str] = set()
+    for response in responses:
+        for match in response.get("matches", []) or []:
+            match_id = match.get("id")
+            if match_id is not None:
+                if match_id in seen_ids:
+                    continue
+                seen_ids.add(match_id)
+            merged.append(match)
+    merged.sort(key=lambda m: float(m.get("score") or 0.0), reverse=True)
+    return merged
 
 
 class RagPipelineService:
@@ -114,13 +132,35 @@ class RagPipelineService:
         logger.info(f"[Diagnostic] Original query: '{user_query}' -> Standalone query: '{standalone_query}' ")
 
         embedded_query = await self._embed_query(standalone_query)
-        results = await self._query_vectors(
-            vector=embedded_query,
-            top_k=self._broad_top_k,
-            filter={"subject": subject, "user_id": user_id},
-        )
-
-        raw_matches = results.get("matches", [])
+        if is_guest_user(user_id):
+            guest_filter = {"subject": subject}
+            queries = [
+                self._query_vectors(
+                    vector=embedded_query,
+                    top_k=self._broad_top_k,
+                    filter=guest_filter,
+                    namespace=DEMO_NAMESPACE,
+                )
+            ]
+            if guest_store.get_uploaded_files(user_id, subject):
+                queries.append(
+                    self._query_vectors(
+                        vector=embedded_query,
+                        top_k=self._broad_top_k,
+                        filter=guest_filter,
+                        namespace=user_id,
+                    )
+                )
+            responses = await asyncio.gather(*queries)
+            raw_matches = _merge_matches(*responses)
+        else:
+            results = await self._query_vectors(
+                vector=embedded_query,
+                top_k=self._broad_top_k,
+                filter={"subject": subject, "user_id": user_id},
+                namespace="",
+            )
+            raw_matches = results.get("matches", [])
         logger.info(
             f"[Diagnostic] Pinecone returned {len(raw_matches)} matches for filter subject={subject}, user_id={user_id}"
         )

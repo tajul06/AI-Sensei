@@ -119,6 +119,7 @@ async def test_prepare_stream_orchestrates_condense_retrieve_rerank_and_persists
         vector=[0.1, 0.2, 0.3],
         top_k=10,
         filter={"subject": "Physics", "user_id": "user-9"},
+        namespace="",
     )
     rerank.assert_awaited_once()
     assert saved_messages == [
