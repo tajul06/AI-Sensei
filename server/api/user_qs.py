@@ -32,6 +32,9 @@ async def ask_question(
             user_id=user_id,
         )
         return StreamingResponse(stream, media_type="text/plain")
+    except PermissionError as pe:
+        logger.warning(f"Access denied for user={user_id}, session={session_id}: {str(pe)}")
+        return JSONResponse(status_code=403, content={"message": str(pe)})
     except ChatGoogleGenerativeAIError as ce:
         if "RESOURCE_EXHAUSTED" in str(ce):
             return JSONResponse(

@@ -1,11 +1,10 @@
 import { useState, useRef, useEffect } from 'react'
 import { X, Upload, FileText, Trash2 } from 'lucide-react'
+import { useAuth } from '../contexts/AuthContext'
 import { uploadPdfs } from '../lib/api'
 import { SUBJECTS } from '../lib/constants'
 import type { Subject } from '../lib/constants'
 import UploadedFilesList from './UploadedFilesList'
-
-const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024
 
 interface Props {
   onClose: () => void
@@ -15,6 +14,9 @@ interface Props {
 }
 
 export default function UploadModal({ onClose, onSuccess, onError, defaultSubject }: Props) {
+  const { isGuest } = useAuth()
+  const maxMb = isGuest ? 5 : 25
+  const maxBytes = maxMb * 1024 * 1024
   const [subject, setSubject] = useState<Subject>(defaultSubject ?? 'Physics')
   const [files, setFiles] = useState<File[]>([])
   const [dragOver, setDragOver] = useState(false)
@@ -47,8 +49,8 @@ export default function UploadModal({ onClose, onSuccess, onError, defaultSubjec
       const isPdf = f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
       if (!isPdf) {
         rejected.push(`${f.name} (not a PDF)`)
-      } else if (f.size > MAX_FILE_SIZE_BYTES) {
-        rejected.push(`${f.name} (exceeds 25 MB)`)
+      } else if (f.size > maxBytes) {
+        rejected.push(`${f.name} (exceeds ${maxMb} MB)`)
       } else {
         valid.push(f)
       }
@@ -150,7 +152,7 @@ export default function UploadModal({ onClose, onSuccess, onError, defaultSubjec
           >
             <div className="drop-zone-icon">📄</div>
             <p>Drop PDF files here or <strong>click to browse</strong></p>
-            <span>PDF only · Max 25 MB per file · Max 20 pages</span>
+            <span>PDF only · Max {maxMb} MB per file · Max 20 pages</span>
             <input
               ref={inputRef}
               type="file"

@@ -38,6 +38,13 @@ def test_guest_store_session_and_messages():
 
     assert store.get_full_history(sid, "guest_2") is None
     assert store.get_full_history("gsess_missing", "guest_1") is None
+    assert store.verify_session_owner(sid, "guest_1") is True
+    assert store.verify_session_owner(sid, "guest_2") is False
+    assert store.verify_session_owner("gsess_missing", "guest_1") is False
+
+    # Expired session fails verify_session_owner even before purge_expired runs
+    store._expires_at["guest_1"] = time.time() - 1
+    assert store.verify_session_owner(sid, "guest_1") is False
     history = store.get_full_history(sid, "guest_1")
     assert history is not None
     assert len(history) == 2

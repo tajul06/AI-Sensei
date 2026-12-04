@@ -22,7 +22,7 @@ from config.retrieval import BROAD_TOP_K, RERANK_ENABLED, RERANK_TOP_N, get_top_
 from config.settings import GOOGLE_API_KEY
 from config.subjects import group_for_subject
 from logger import logger
-from services.chat_history import get_recent_messages, save_message
+from services.chat_history import get_recent_messages, save_message, verify_session_access
 from services.embedding_service import create_query_embedding_async
 from services.guest_store import guest_store, is_guest_user
 from services.llm import get_eval_chain, get_llm_chain
@@ -80,6 +80,7 @@ class RagPipelineService:
         self,
         *,
         validate_subject: Callable[[str], str] = group_for_subject,
+        verify_session=verify_session_access,
         get_history=get_recent_messages,
         condense=condense_query,
         condenser_llm_factory: Callable[[], object] = _default_condenser_llm,
@@ -96,6 +97,7 @@ class RagPipelineService:
         chunk_delay: float = 0.01,
     ) -> None:
         self._validate_subject = validate_subject
+        self._verify_session = verify_session
         self._get_history = get_history
         self._condense = condense
         self._condenser_llm_factory = condenser_llm_factory
@@ -124,6 +126,7 @@ class RagPipelineService:
             f"[{start:.2f}] Received request to process user query for subject: {subject} : {user_query}"
         )
         group = self._validate_subject(subject)
+        await self._verify_session(session_id, user_id)
         logger.info(f"Query for subject={subject}, user={user_id}, session={session_id}: {user_query}")
 
         history = await self._get_history(session_id)

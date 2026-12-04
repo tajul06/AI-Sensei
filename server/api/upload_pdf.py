@@ -46,25 +46,36 @@ async def upload_pdf(
         group_for_subject(subject)  # Validate subject
         logger.info(f"Received request to upload PDF files for subject: {subject}, user_id: {user_id} .")
         if is_guest_user(user_id):
-            if guest_store.count_uploaded_files(user_id) + len(files) > GUEST_MAX_FILES:
+            if not files:
+                return JSONResponse(
+                    status_code=400,
+                    content={"message": "No files provided."},
+                )
+            reserved = guest_store.reserve_upload_slots(
+                user_id, len(files), max_files=GUEST_MAX_FILES
+            )
+            if reserved == 0:
                 return JSONResponse(
                     status_code=400,
                     content={"message": "Guest sessions are limited to 2 uploaded files."},
                 )
-            for uploaded in files:
-                if await _exceeds_max_bytes(uploaded, GUEST_MAX_BYTES):
-                    return JSONResponse(
-                        status_code=413,
-                        content={"message": "Guest uploads are limited to 5 MB per file."},
-                    )
-            health_report = await load_and_embed_documents(
-                files,
-                subject,
-                user_id,
-                namespace=user_id,
-                max_pages=GUEST_MAX_PAGES,
-                extra_metadata={"uploaded_at": int(time.time())},
-            )
+            try:
+                for uploaded in files:
+                    if await _exceeds_max_bytes(uploaded, GUEST_MAX_BYTES):
+                        return JSONResponse(
+                            status_code=413,
+                            content={"message": "Guest uploads are limited to 5 MB per file."},
+                        )
+                health_report = await load_and_embed_documents(
+                    files,
+                    subject,
+                    user_id,
+                    namespace=user_id,
+                    max_pages=GUEST_MAX_PAGES,
+                    extra_metadata={"uploaded_at": int(time.time())},
+                )
+            finally:
+                guest_store.release_upload_slots(user_id, reserved)
         else:
             health_report = await load_and_embed_documents(files, subject, user_id)
         logger.info("PDF files processed and embedded successfully.")

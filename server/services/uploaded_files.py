@@ -37,7 +37,7 @@ async def delete_uploaded_file(user_id: str, file_id: str) -> bool:
         raise PermissionError("Demo sample files cannot be deleted")
 
     if is_guest_user(user_id):
-        record = guest_store.delete_uploaded_file(user_id, file_id)
+        record = guest_store.get_uploaded_file(user_id, file_id)
         if record is None:
             return False
         index = await get_async_pinecone_index()
@@ -49,6 +49,7 @@ async def delete_uploaded_file(user_id: str, file_id: str) -> bool:
             },
             namespace=user_id,
         )
+        guest_store.delete_uploaded_file(user_id, file_id)
         return True
 
     supabase = await _get_supabase()

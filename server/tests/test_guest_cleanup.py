@@ -8,12 +8,14 @@ from unittest.mock import AsyncMock
 import pytest
 
 from config.demo_samples import DEMO_NAMESPACE
+from config.models import EMBEDDING_DIMENSION
 from services.guest_cleanup import cleanup_expired_guest_namespaces, run_periodic_cleanup
 
 
 @pytest.mark.asyncio
 async def test_cleanup_deletes_only_expired_guest_namespaces(monkeypatch):
     deleted = []
+    queried_vectors = []
     now = time.time()
 
     class FakeIndex:
@@ -21,6 +23,7 @@ async def test_cleanup_deletes_only_expired_guest_namespaces(monkeypatch):
             return {"namespaces": {"": {}, "demo-samples": {}, "guest_old": {}, "guest_fresh": {}}}
 
         async def query(self, vector, top_k, include_metadata, namespace):
+            queried_vectors.append(vector)
             ts = now - 90000 if namespace == "guest_old" else now - 60
             return {"matches": [{"metadata": {"uploaded_at": ts}}]}
 
@@ -35,6 +38,57 @@ async def test_cleanup_deletes_only_expired_guest_namespaces(monkeypatch):
     removed = await cleanup_expired_guest_namespaces(ttl_seconds=86400)
     assert removed == ["guest_old"]
     assert deleted == ["guest_old"]
+    assert len(queried_vectors) == 2
+    for vec in queried_vectors:
+        assert len(vec) == EMBEDDING_DIMENSION
+        assert any(v != 0.0 for v in vec)
+        assert vec == [1.0] + [0.0] * (EMBEDDING_DIMENSION - 1)
+
+
+@pytest.mark.asyncio
+async def test_cleanup_isolates_per_namespace_errors(monkeypatch):
+    queried = []
+    deleted = []
+    now = time.time()
+
+    class FakeIndex:
+        async def describe_index_stats(self):
+            return {
+                "namespaces": {
+                    "guest_query_err": {},
+                    "guest_delete_err": {},
+                    "guest_ok_expired": {},
+                    "guest_ok_fresh": {},
+                }
+            }
+
+        async def query(self, vector, top_k, include_metadata, namespace):
+            queried.append(namespace)
+            if namespace == "guest_query_err":
+                raise RuntimeError("pinecone query timeout")
+            if namespace == "guest_ok_fresh":
+                return {"matches": [{"metadata": {"uploaded_at": now - 60}}]}
+            return {"matches": [{"metadata": {"uploaded_at": now - 90000}}]}
+
+        async def delete(self, delete_all, namespace):
+            if namespace == "guest_delete_err":
+                raise RuntimeError("pinecone delete failed")
+            deleted.append(namespace)
+
+    async def fake_index():
+        return FakeIndex()
+
+    monkeypatch.setattr("services.guest_cleanup.get_async_pinecone_index", fake_index)
+
+    removed = await cleanup_expired_guest_namespaces(ttl_seconds=86400)
+    assert queried == [
+        "guest_query_err",
+        "guest_delete_err",
+        "guest_ok_expired",
+        "guest_ok_fresh",
+    ]
+    assert removed == ["guest_ok_expired"]
+    assert deleted == ["guest_ok_expired"]
 
 
 @pytest.mark.asyncio

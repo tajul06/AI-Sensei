@@ -48,23 +48,26 @@ async def cleanup_expired_guest_namespaces(ttl_seconds: int = 86400) -> list[str
     namespaces = _extract_namespaces(stats)
 
     now = time.time()
-    probe_vector = [0.0] * EMBEDDING_DIMENSION
+    probe_vector = [1.0] + [0.0] * (EMBEDDING_DIMENSION - 1)
     removed: list[str] = []
 
     for ns in namespaces:
         if not ns or ns == DEMO_NAMESPACE or not ns.startswith("guest_"):
             continue
 
-        result = await index.query(
-            vector=probe_vector,
-            top_k=1,
-            include_metadata=True,
-            namespace=ns,
-        )
-        matches = _extract_matches(result)
-        if _is_namespace_expired(matches, now, ttl_seconds):
-            await index.delete(delete_all=True, namespace=ns)
-            removed.append(ns)
+        try:
+            result = await index.query(
+                vector=probe_vector,
+                top_k=1,
+                include_metadata=True,
+                namespace=ns,
+            )
+            matches = _extract_matches(result)
+            if _is_namespace_expired(matches, now, ttl_seconds):
+                await index.delete(delete_all=True, namespace=ns)
+                removed.append(ns)
+        except Exception as e:
+            logger.exception(f"[GUEST_CLEANUP] Failed to clean namespace {ns}: {e}")
 
     return removed
 

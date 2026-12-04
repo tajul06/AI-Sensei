@@ -101,6 +101,7 @@ export interface UploadedFile {
   id: string
   filename: string
   uploaded_at: string
+  readonly?: boolean
 }
 
 // ─── Endpoints ────────────────────────────────────────────────────────────────

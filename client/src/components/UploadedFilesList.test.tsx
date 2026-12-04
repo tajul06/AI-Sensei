@@ -66,4 +66,29 @@ describe('UploadedFilesList', () => {
       expect(screen.queryByText('stale-physics.pdf')).not.toBeInTheDocument()
     })
   })
+
+  it('renders a Sample badge instead of delete button for read-only demo files', async () => {
+    listMock.mockResolvedValue({
+      files: [
+        {
+          id: 'demo_math',
+          filename: 'calculus.pdf',
+          uploaded_at: '2026-01-01T00:00:00Z',
+          readonly: true,
+        },
+        {
+          id: 'gfile_1',
+          filename: 'my-notes.pdf',
+          uploaded_at: '2026-12-02T10:00:00Z',
+        },
+      ],
+    })
+
+    render(<UploadedFilesList subject="Math" />)
+
+    await screen.findByText('calculus.pdf')
+    expect(screen.getByText('Sample')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /delete calculus\.pdf/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /delete my-notes\.pdf/i })).toBeInTheDocument()
+  })
 })

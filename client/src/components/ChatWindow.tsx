@@ -26,9 +26,9 @@ interface Props {
 const SUGGESTIONS: Record<string, string[]> = {
   Physics: ['What is Newton\'s second law?', 'Explain quantum entanglement', 'What is relativity?'],
   Chemistry: [
-    'Summarize the key topics covered in Chapter 1 with a structured table.',
-    'Explain the difference between physical and chemical properties with examples.',
-    'How are significant figures applied in scientific measurements and calculations?',
+    'Summarize Dalton’s atomic theory and the laws of definite and multiple proportions.',
+    'Create a comparison table of protons, neutrons, and electrons (mass, charge, and location).',
+    'How is average atomic mass calculated from isotope abundances? Show the formula and an example.',
   ],
   Biology: ['What is DNA?', 'Explain photosynthesis', 'What is cellular respiration?'],
   Math: [
@@ -37,9 +37,9 @@ const SUGGESTIONS: Record<string, string[]> = {
     'When is a function not differentiable at a point? Give examples with equations.',
   ],
   History: [
-    'Create a comparison table of the major early civilizations covered in the text.',
-    'What factors drove the transition from hunter-gatherer societies to agriculture?',
-    'Summarize the key primary sources or historical evidence discussed in Chapter 1.',
+    'Create a comparison table of Confucianism, Daoism, and Legalism during China’s Warring States Period.',
+    'How did Shang oracle-bone divination and Zhou ancestor rites shape early Chinese governance?',
+    'Describe the relationship between Han China and the Xiongnu confederacy on the steppes.',
   ],
   default: ['Ask a question about this subject', 'Summarize my uploaded notes', 'Give me practice questions'],
 }

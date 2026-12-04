@@ -13,6 +13,7 @@ async def test_prepare_stream_validates_subject_before_streaming():
     """Invalid subject raises ValueError before retrieval or LLM calls."""
     from services.rag_pipeline import RagPipelineService
 
+    verify_session = AsyncMock()
     get_history = AsyncMock()
     embed_query = AsyncMock()
     query_vectors = AsyncMock()
@@ -22,6 +23,7 @@ async def test_prepare_stream_validates_subject_before_streaming():
 
     pipeline = RagPipelineService(
         validate_subject=reject_subject,
+        verify_session=verify_session,
         get_history=get_history,
         condense=AsyncMock(),
         condenser_llm_factory=Mock(),
@@ -40,6 +42,7 @@ async def test_prepare_stream_validates_subject_before_streaming():
             user_id="user-1",
         )
 
+    verify_session.assert_not_awaited()
     get_history.assert_not_awaited()
     embed_query.assert_not_awaited()
     query_vectors.assert_not_awaited()
@@ -83,8 +86,10 @@ async def test_prepare_stream_orchestrates_condense_retrieve_rerank_and_persists
     async def save_msg(session_id: str, role: str, content: str):
         saved_messages.append((session_id, role, content))
 
+    verify_session = AsyncMock()
     pipeline = RagPipelineService(
         validate_subject=lambda s: "stem",
+        verify_session=verify_session,
         get_history=get_history,
         condense=condense,
         condenser_llm_factory=lambda: condenser_llm,
@@ -112,6 +117,7 @@ async def test_prepare_stream_orchestrates_condense_retrieve_rerank_and_persists
     assert "".join(chunks).split("\n__SOURCES__:", 1)[0] == "F = ma"
     assert chunks[:2] == ["F =", " ma"]
     assert captured_retriever_docs == reranked_docs
+    verify_session.assert_awaited_once_with("sess-42", "user-9")
     get_history.assert_awaited_once_with("sess-42")
     condense.assert_awaited_once_with("Explain his second law", history, condenser_llm)
     embed_query.assert_awaited_once_with("What is Newton's second law?")
@@ -156,6 +162,7 @@ async def test_prepare_stream_slices_top_k_when_rerank_disabled():
 
     pipeline = RagPipelineService(
         validate_subject=lambda s: "math",
+        verify_session=AsyncMock(),
         get_history=AsyncMock(return_value=[]),
         condense=AsyncMock(return_value="q"),
         condenser_llm_factory=lambda: object(),
@@ -190,6 +197,7 @@ async def test_prepare_stream_yields_error_and_skips_save_on_stream_failure():
 
     pipeline = RagPipelineService(
         validate_subject=lambda s: "stem",
+        verify_session=AsyncMock(),
         get_history=AsyncMock(return_value=[]),
         condense=AsyncMock(return_value="q"),
         condenser_llm_factory=lambda: object(),

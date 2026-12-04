@@ -119,3 +119,22 @@ async def test_guest_upload_list_and_delete_file_uses_guest_store_and_namespace(
     mock_index.delete.reset_mock()
     assert await delete_uploaded_file(guest_id, record["id"]) is False
     mock_index.delete.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_guest_delete_keeps_file_in_guest_store_when_pinecone_fails(monkeypatch):
+    mock_index = Mock()
+    mock_index.delete = AsyncMock(side_effect=RuntimeError("pinecone down"))
+    monkeypatch.setattr(
+        "services.uploaded_files.get_async_pinecone_index",
+        AsyncMock(return_value=mock_index),
+    )
+
+    guest_id = "guest_delete_failure_test"
+    record = await record_uploaded_file(guest_id, "Math", "important.pdf")
+
+    with pytest.raises(RuntimeError, match="pinecone down"):
+        await delete_uploaded_file(guest_id, record["id"])
+
+    files = await get_uploaded_files(guest_id, "Math")
+    assert any(f["id"] == record["id"] for f in files)

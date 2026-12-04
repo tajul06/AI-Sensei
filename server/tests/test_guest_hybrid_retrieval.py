@@ -1,12 +1,24 @@
-"""Tests for dual-namespace hybrid retrieval in RagPipelineService."""
+"""Tests for dual-namespace hybrid retrieval and session ownership in RagPipelineService."""
+
+from unittest.mock import AsyncMock
 
 import pytest
+from fastapi.testclient import TestClient
 
+from main import app
+from services.auth import create_guest_token
+from services.chat_history import verify_session_access
 from services.guest_store import guest_store
+from services.limiter import limiter
 from services.rag_pipeline import RagPipelineService
 
 
-def _make_service(query_vectors, captured_docs=None, rerank_enabled=False):
+def _make_service(
+    query_vectors,
+    captured_docs=None,
+    rerank_enabled=False,
+    verify_session=verify_session_access,
+):
     async def fake_history(session_id):
         return []
 
@@ -32,6 +44,7 @@ def _make_service(query_vectors, captured_docs=None, rerank_enabled=False):
         return FakeChain()
 
     return RagPipelineService(
+        verify_session=verify_session,
         get_history=fake_history,
         condense=fake_condense,
         condenser_llm_factory=lambda: None,
@@ -62,10 +75,11 @@ async def test_guest_hybrid_retrieval_queries_demo_and_guest_namespaces():
         }
 
     uid = "guest_hybrid_1"
+    sid = guest_store.create_session(uid, "Math")
     guest_store.record_uploaded_file(uid, "Math", "notes.pdf")
 
     svc = _make_service(fake_query_vectors)
-    stream = await svc.prepare_stream("Explain derivatives", "Math", "gsess_1", uid)
+    stream = await svc.prepare_stream("Explain derivatives", "Math", sid, uid)
     chunks = [c async for c in stream]
 
     namespaces = [ns for ns, _ in calls]
@@ -92,8 +106,9 @@ async def test_guest_without_uploads_queries_only_demo_namespace():
         }
 
     uid = "guest_no_uploads_1"
+    sid = guest_store.create_session(uid, "Math")
     svc = _make_service(fake_query_vectors)
-    stream = await svc.prepare_stream("Explain integrals", "Math", "gsess_2", uid)
+    stream = await svc.prepare_stream("Explain integrals", "Math", sid, uid)
     chunks = [c async for c in stream]
 
     assert calls == [("demo-samples", {"subject": "Math"})]
@@ -116,7 +131,7 @@ async def test_authenticated_user_queries_default_namespace_with_user_filter():
             ]
         }
 
-    svc = _make_service(fake_query_vectors)
+    svc = _make_service(fake_query_vectors, verify_session=AsyncMock())
     stream = await svc.prepare_stream("Explain limits", "Math", "sess_1", "user_123")
     chunks = [c async for c in stream]
 
@@ -142,11 +157,12 @@ async def test_guest_hybrid_merges_deduplicates_and_sorts_by_score():
         }
 
     uid = "guest_hybrid_merge_1"
+    sid = guest_store.create_session(uid, "Math")
     guest_store.record_uploaded_file(uid, "Math", "notes.pdf")
 
     captured_docs = []
     svc = _make_service(fake_query_vectors, captured_docs=captured_docs)
-    stream = await svc.prepare_stream("Explain limits", "Math", "gsess_3", uid)
+    stream = await svc.prepare_stream("Explain limits", "Math", sid, uid)
     _ = [c async for c in stream]
 
     assert [d.page_content for d in captured_docs] == [
@@ -154,3 +170,62 @@ async def test_guest_hybrid_merges_deduplicates_and_sorts_by_score():
         "shared doc",
         "demo low",
     ]
+
+
+@pytest.mark.asyncio
+async def test_guest_session_ownership_and_boundary_rejected_without_supabase(monkeypatch):
+    async def fail_supabase():
+        raise AssertionError("Supabase must not be called for guest session checks")
+
+    monkeypatch.setattr("services.chat_history._get_supabase", fail_supabase)
+
+    guest_a = create_guest_token()
+    guest_b = create_guest_token()
+    sid_a = guest_store.create_session(guest_a["user_id"], "Math")
+
+    svc = _make_service(AsyncMock())
+
+    # Guest passing a non-gsess_ UUID raises PermissionError
+    with pytest.raises(PermissionError):
+        await svc.prepare_stream(
+            "Explain limits",
+            "Math",
+            "550e8400-e29b-41d4-a716-446655440000",
+            guest_b["user_id"],
+        )
+
+    # Guest passing another guest's gsess_ ID raises PermissionError
+    with pytest.raises(PermissionError):
+        await svc.prepare_stream("Explain limits", "Math", sid_a, guest_b["user_id"])
+
+    # Authenticated user passing a gsess_ ID raises PermissionError without touching Supabase
+    with pytest.raises(PermissionError):
+        await svc.prepare_stream("Explain limits", "Math", sid_a, "auth-user-123")
+
+    # POST /ask/ returns HTTP 403 for both guest cross-session and non-gsess_ UUID
+    limiter.reset()
+    try:
+        client = TestClient(app)
+        res_uuid = client.post(
+            "/ask/",
+            headers={"Authorization": f"Bearer {guest_b['access_token']}"},
+            data={
+                "user_query": "Explain limits",
+                "subject": "Math",
+                "session_id": "550e8400-e29b-41d4-a716-446655440000",
+            },
+        )
+        assert res_uuid.status_code == 403
+
+        res_other_guest = client.post(
+            "/ask/",
+            headers={"Authorization": f"Bearer {guest_b['access_token']}"},
+            data={
+                "user_query": "Explain limits",
+                "subject": "Math",
+                "session_id": sid_a,
+            },
+        )
+        assert res_other_guest.status_code == 403
+    finally:
+        limiter.reset()

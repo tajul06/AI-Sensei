@@ -26,6 +26,7 @@ async def test_prepare_stream_emits_sources_marker_at_end():
 
     service = RagPipelineService(
         validate_subject=lambda _s: "science",
+        verify_session=AsyncMock(),
         top_k_for_group=lambda _g: 5,
         get_history=AsyncMock(return_value=[]),
         condense=AsyncMock(return_value="What is F=ma?"),

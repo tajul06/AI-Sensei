@@ -85,16 +85,33 @@ export default function UploadedFilesList({ subject, onError, disabled }: Props)
             <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>
               {new Date(f.uploaded_at).toLocaleDateString()}
             </span>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => handleDelete(f)}
-              disabled={disabled || deletingId === f.id}
-              aria-label={`Delete ${f.filename}`}
-              title={`Delete ${f.filename}`}
-            >
-              <Trash2 size={13} />
-            </button>
+            {f.readonly ? (
+              <span
+                style={{
+                  fontSize: 10,
+                  fontWeight: 600,
+                  padding: '2px 7px',
+                  borderRadius: 999,
+                  color: 'var(--text-muted)',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--border-moderate)',
+                  flexShrink: 0,
+                }}
+              >
+                Sample
+              </span>
+            ) : (
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => handleDelete(f)}
+                disabled={disabled || deletingId === f.id}
+                aria-label={`Delete ${f.filename}`}
+                title={`Delete ${f.filename}`}
+              >
+                <Trash2 size={13} />
+              </button>
+            )}
           </div>
         ))}
       </div>

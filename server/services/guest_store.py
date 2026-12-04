@@ -29,6 +29,7 @@ class GuestStore:
         self._user_sessions: dict[str, list[str]] = {}
         self._files: dict[str, dict] = {}
         self._user_files: dict[str, list[str]] = {}
+        self._reserved_uploads: dict[str, int] = {}
         self._quotas: dict[str, int] = {}
 
     def _touch_user(self, user_id: str) -> None:
@@ -95,6 +96,17 @@ class GuestStore:
                 for m in session["messages"][-limit:]
             ]
 
+    def verify_session_owner(self, session_id: str, user_id: str) -> bool:
+        """Return True iff session_id exists, is owned by user_id, and has not expired."""
+        with self._lock:
+            session = self._sessions.get(session_id)
+            if session is None or session["user_id"] != user_id:
+                return False
+            exp = self._expires_at.get(user_id)
+            if exp is not None and exp <= time.time():
+                return False
+            return True
+
     def get_full_history(self, session_id: str, user_id: str) -> list[dict] | None:
         """Return full message history if session exists and is owned by user_id."""
         with self._lock:
@@ -144,14 +156,50 @@ class GuestStore:
                     )
             return files
 
+    def _count_uploaded_files_locked(self, user_id: str) -> int:
+        return sum(
+            1
+            for fid in self._user_files.get(user_id, [])
+            if fid in self._files
+        )
+
     def count_uploaded_files(self, user_id: str) -> int:
         """Return total number of active uploaded files for a guest user."""
         with self._lock:
-            return sum(
-                1
-                for fid in self._user_files.get(user_id, [])
-                if fid in self._files
-            )
+            return self._count_uploaded_files_locked(user_id)
+
+    def reserve_upload_slots(self, user_id: str, count: int, max_files: int = 2) -> int:
+        """Atomically reserve upload slots if within max_files, returning reserved count (0 if denied)."""
+        if count <= 0:
+            return 0
+        with self._lock:
+            self._touch_user(user_id)
+            active = self._count_uploaded_files_locked(user_id)
+            reserved = self._reserved_uploads.get(user_id, 0)
+            if active + reserved + count > max_files:
+                return 0
+            self._reserved_uploads[user_id] = reserved + count
+            return count
+
+    def release_upload_slots(self, user_id: str, count: int) -> None:
+        """Release previously reserved upload slots for a guest user."""
+        if count <= 0:
+            return
+        with self._lock:
+            current = self._reserved_uploads.get(user_id, 0)
+            remaining = max(0, current - count)
+            if remaining == 0:
+                self._reserved_uploads.pop(user_id, None)
+            else:
+                self._reserved_uploads[user_id] = remaining
+
+    def get_uploaded_file(self, user_id: str, file_id: str) -> dict | None:
+        """Return metadata for an uploaded file owned by user_id without deleting it."""
+        with self._lock:
+            record = self._files.get(file_id)
+            if record is None or record["user_id"] != user_id:
+                return None
+            return dict(record)
 
     def delete_uploaded_file(self, user_id: str, file_id: str) -> dict | None:
         """Delete an uploaded file owned by user_id and return its metadata, or None."""
@@ -187,6 +235,7 @@ class GuestStore:
                     self._sessions.pop(sid, None)
                 for fid in self._user_files.pop(uid, []):
                     self._files.pop(fid, None)
+                self._reserved_uploads.pop(uid, None)
                 self._quotas.pop(uid, None)
                 self._expires_at.pop(uid, None)
             return expired_users

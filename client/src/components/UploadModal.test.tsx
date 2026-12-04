@@ -2,6 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 
 const uploadMock = vi.fn()
+let mockIsGuest = false
+
+vi.mock('../contexts/AuthContext', () => ({
+  useAuth: () => ({ isGuest: mockIsGuest }),
+}))
 
 vi.mock('../lib/api', () => ({
   uploadPdfs: (...args: unknown[]) => uploadMock(...args),
@@ -14,6 +19,7 @@ import UploadModal from './UploadModal'
 describe('UploadModal', () => {
   beforeEach(() => {
     uploadMock.mockReset()
+    mockIsGuest = false
   })
 
   it('rejects non-PDF files and oversized files (>25MB) via onError', () => {
@@ -58,5 +64,27 @@ describe('UploadModal', () => {
     const overlay = document.querySelector('.modal-overlay') as HTMLElement
     fireEvent.click(overlay)
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('enforces and displays 5 MB limit for guest users', () => {
+    mockIsGuest = true
+    const onError = vi.fn()
+    render(
+      <UploadModal onClose={vi.fn()} onSuccess={vi.fn()} onError={onError} />
+    )
+
+    expect(screen.getByText(/max 5 mb per file/i)).toBeInTheDocument()
+
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    const over5Mb = new File(['x'], 'too-big-guest.pdf', { type: 'application/pdf' })
+    Object.defineProperty(over5Mb, 'size', { value: 6 * 1024 * 1024 })
+    const under5Mb = new File(['%PDF'], 'ok-guest.pdf', { type: 'application/pdf' })
+    Object.defineProperty(under5Mb, 'size', { value: 4 * 1024 * 1024 })
+
+    fireEvent.change(input, { target: { files: [over5Mb, under5Mb] } })
+
+    expect(screen.getByText('ok-guest.pdf')).toBeInTheDocument()
+    expect(screen.queryByText('too-big-guest.pdf')).not.toBeInTheDocument()
+    expect(onError).toHaveBeenCalledWith(expect.stringContaining('exceeds 5 MB'))
   })
 })

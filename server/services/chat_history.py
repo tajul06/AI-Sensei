@@ -67,6 +67,27 @@ async def get_recent_messages(session_id: str, limit: int = 6) -> list[dict]:
     return list(reversed(result.data))
 
 
+async def verify_session_access(session_id: str, user_id: str) -> None:
+    """Verify that user_id owns session_id and enforce guest/authenticated boundaries."""
+    if is_guest_user(user_id) or is_guest_session(session_id):
+        if not (is_guest_user(user_id) and is_guest_session(session_id)):
+            raise PermissionError("Access denied to chat session")
+        if not guest_store.verify_session_owner(session_id, user_id):
+            raise PermissionError("Access denied to chat session")
+        return
+
+    supabase = await _get_supabase()
+    result = await (
+        supabase.table("chat_sessions")
+        .select("id")
+        .eq("id", session_id)
+        .eq("user_id", user_id)
+        .execute()
+    )
+    if not result.data:
+        raise PermissionError("Access denied to chat session")
+
+
 async def get_full_history(session_id: str, user_id: str) -> list[dict]:
     """Get full chat history for a session, with permission check."""
     if is_guest_user(user_id) or is_guest_session(session_id):

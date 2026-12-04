@@ -101,6 +101,32 @@ def test_reject_wrong_secret_and_expired_guest_jwt():
     assert res2.status_code == 401
 
 
+def test_reject_guest_jwt_missing_exp_or_sub():
+    client = TestClient(app)
+    missing_exp = jwt.encode(
+        {"sub": "guest_123", "role": "guest"},
+        GUEST_JWT_SECRET,
+        algorithm="HS256",
+    )
+    res_no_exp = client.get(
+        "/chat_sessions/", headers={"Authorization": f"Bearer {missing_exp}"}
+    )
+    assert res_no_exp.status_code == 401
+
+    missing_sub = jwt.encode(
+        {
+            "role": "guest",
+            "exp": datetime.now(timezone.utc) + timedelta(hours=1),
+        },
+        GUEST_JWT_SECRET,
+        algorithm="HS256",
+    )
+    res_no_sub = client.get(
+        "/chat_sessions/", headers={"Authorization": f"Bearer {missing_sub}"}
+    )
+    assert res_no_sub.status_code == 401
+
+
 def test_post_auth_guest_rate_limit():
     client = TestClient(app)
     for _ in range(5):
