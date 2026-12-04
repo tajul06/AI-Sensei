@@ -64,6 +64,10 @@ async def load_and_embed_documents(
     user_id: str,
     batch_size: int = 100,
     page_batch_size: int = 10,
+    namespace: str = "",
+    extra_metadata: dict | None = None,
+    max_pages: int | None = None,
+    record_file: bool = True,
 ):
     async with _ingestion_semaphore:
         return await _load_and_embed_documents_impl(
@@ -72,6 +76,10 @@ async def load_and_embed_documents(
             user_id,
             batch_size=batch_size,
             page_batch_size=page_batch_size,
+            namespace=namespace,
+            extra_metadata=extra_metadata,
+            max_pages=max_pages,
+            record_file=record_file,
         )
 
 
@@ -81,6 +89,10 @@ async def _load_and_embed_documents_impl(
     user_id: str,
     batch_size: int = 100,
     page_batch_size: int = 10,
+    namespace: str = "",
+    extra_metadata: dict | None = None,
+    max_pages: int | None = None,
+    record_file: bool = True,
 ):
     start_time = datetime.now()
     logger.info(f"[UPLOAD START] user={user_id}, subject={subject}, files={len(uploaded_files)}")
@@ -90,12 +102,27 @@ async def _load_and_embed_documents_impl(
     group = group_for_subject(subject)
     logger.info(f"[UPLOAD] Subject group: {group}")
     
+    # Save uploaded files to disk asynchronously
+    file_entries = await save_uploaded_files_async(uploaded_files)
+
+    page_counts: dict[str, int] = {}
+    if max_pages is not None:
+        try:
+            for file_path, _ in file_entries:
+                total_pages = await get_pdf_page_count_async(file_path)
+                if total_pages > max_pages:
+                    raise ValueError(
+                        f"PDF exceeds maximum of {max_pages} pages for guest uploads."
+                    )
+                page_counts[file_path] = total_pages
+        except Exception:
+            for file_path, _ in file_entries:
+                await cleanup_file_async(file_path)
+            raise
+
     logger.info("[UPLOAD] Initializing Pinecone index...")
     index = get_pinecone_index()
     logger.info("[UPLOAD] Pinecone index ready")
-    
-    # Save uploaded files to disk asynchronously
-    file_entries = await save_uploaded_files_async(uploaded_files)
 
     # Process each file
     logger.info(f"[UPLOAD] Processing {len(file_entries)} file(s)...")
@@ -106,7 +133,9 @@ async def _load_and_embed_documents_impl(
             file_start = datetime.now()
             logger.info(f"[UPLOAD] [{idx}/{len(file_entries)}] Processing: {filename}")
 
-            total_pages = await get_pdf_page_count_async(file_path)
+            total_pages = page_counts.get(file_path)
+            if total_pages is None:
+                total_pages = await get_pdf_page_count_async(file_path)
             stem = Path(file_path).stem
             chunk_offset = 0
             upsert_start = datetime.now()
@@ -140,6 +169,8 @@ async def _load_and_embed_documents_impl(
                         chunk_metadata["group"] = group
                         chunk_metadata["user_id"] = user_id
                         chunk_metadata["filename"] = filename
+                        if extra_metadata:
+                            chunk_metadata.update(extra_metadata)
                         batch_metadata.append(chunk_metadata)
                     batch_ids = [
                         f"{user_id}_{stem}_{chunk_offset + j}"
@@ -151,7 +182,12 @@ async def _load_and_embed_documents_impl(
                         f"{chunk_offset + i}-{chunk_offset + i + len(batch_chunks)}..."
                     )
                     batch_embeddings = await create_embeddings_async(batch_texts)
-                    index.upsert(vectors=list(zip(batch_ids, batch_embeddings, batch_metadata)))
+                    upsert_kwargs = {
+                        "vectors": list(zip(batch_ids, batch_embeddings, batch_metadata)),
+                    }
+                    if namespace:
+                        upsert_kwargs["namespace"] = namespace
+                    index.upsert(**upsert_kwargs)
 
                     del batch_chunks, batch_texts, batch_metadata, batch_ids, batch_embeddings
 
@@ -163,9 +199,10 @@ async def _load_and_embed_documents_impl(
             upsert_time = (datetime.now() - upsert_start).total_seconds()
             logger.info(f"[UPLOAD] ✅ Uploaded {chunk_offset} chunks to Pinecone in {upsert_time:.2f}s")
 
-            # Record file in database
-            logger.info(f"[UPLOAD] Recording file in database...")
-            await record_uploaded_file(user_id, subject, filename)
+            if record_file:
+                # Record file in database
+                logger.info(f"[UPLOAD] Recording file in database...")
+                await record_uploaded_file(user_id, subject, filename)
             
             file_total = (datetime.now() - file_start).total_seconds()
             logger.info(f"[UPLOAD] ✅ Completed {filename} in {file_total:.2f}s total")

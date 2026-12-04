@@ -36,17 +36,20 @@ async def get_async_pinecone_index() :
     _async_index = await _async_pc.IndexAsyncio(host=host).__aenter__()
     return _async_index
 
-async def query_pinecone_async(vector:list, top_k:int, filter:dict):
+async def query_pinecone_async(vector: list, top_k: int, filter: dict, namespace: str = ""):
     """
     Queries the Pinecone index asynchronously with the provided vector, top_k, and filter.
     Returns the query results.
     """
 
     index = await get_async_pinecone_index()
-    results = await index.query(
-          vector=vector,
-          top_k=top_k, 
-          include_metadata=True, 
-          filter=filter,
-          )
+    query_kwargs = {
+        "vector": vector,
+        "top_k": top_k,
+        "include_metadata": True,
+        "filter": filter,
+    }
+    if namespace:
+        query_kwargs["namespace"] = namespace
+    results = await index.query(**query_kwargs)
     return results
