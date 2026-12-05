@@ -64,9 +64,17 @@ async def test_prepare_stream_emits_sources_marker_at_end():
 
     assert "\n__SOURCES__:" in full
     answer_part, sources_part = full.split("\n__SOURCES__:", 1)
-    assert answer_part == "Force equals mass times acceleration."
+    assert answer_part == (
+        "\n__STAGE__:searching\n\n__STAGE__:reranking\n\n__STAGE__:answering\n"
+        "Force equals mass times acceleration."
+    )
     parsed = json.loads(sources_part)
-    assert len(parsed) == 1
-    assert parsed[0]["page_content"] == "Newton's second law states F = ma."
-    assert parsed[0]["metadata"]["source"] == "physics.pdf"
-    assert parsed[0]["metadata"]["page"] == 3
+    assert parsed == [
+        {
+            "index": 1,
+            "filename": "physics.pdf",
+            "page": 3,
+            "section": None,
+            "excerpt": "Newton's second law states F = ma.",
+        }
+    ]

@@ -25,7 +25,7 @@ from logger import logger
 from services.chat_history import get_recent_messages, save_message, verify_session_access
 from services.embedding_service import create_query_embedding_async
 from services.guest_store import guest_store, is_guest_user
-from services.llm import get_eval_chain, get_llm_chain
+from services.llm import get_eval_chain, get_llm_chain, serialize_lean_sources
 from services.pinecone_client import query_pinecone_async
 from services.query_condense import condense_query
 from services.reranker import rerank_documents
@@ -71,6 +71,11 @@ def _merge_matches(*responses: dict) -> list[dict]:
             merged.append(match)
     merged.sort(key=lambda m: float(m.get("score") or 0.0), reverse=True)
     return merged
+
+
+EMPTY_SOURCES_REFUSAL = (
+    "No study materials are selected. Please enable at least one document to ask a question."
+)
 
 
 class RagPipelineService:
@@ -119,6 +124,7 @@ class RagPipelineService:
         subject: str,
         session_id: str,
         user_id: str,
+        active_files: list[str] | None = None,
     ) -> AsyncIterator[str]:
         """Validate, retrieve context, build the LLM chain, and return a response stream."""
         start = time.perf_counter()
@@ -129,61 +135,75 @@ class RagPipelineService:
         await self._verify_session(session_id, user_id)
         logger.info(f"Query for subject={subject}, user={user_id}, session={session_id}: {user_query}")
 
-        history = await self._get_history(session_id)
-        condenser_llm = self._condenser_llm_factory()
-        standalone_query = await self._condense(user_query, history, condenser_llm)
-        logger.info(f"[Diagnostic] Original query: '{user_query}' -> Standalone query: '{standalone_query}' ")
-
-        embedded_query = await self._embed_query(standalone_query)
-        if is_guest_user(user_id):
-            guest_filter = {"subject": subject}
-            queries = [
-                self._query_vectors(
-                    vector=embedded_query,
-                    top_k=self._broad_top_k,
-                    filter=guest_filter,
-                    namespace=DEMO_NAMESPACE,
-                )
-            ]
-            if guest_store.get_uploaded_files(user_id, subject):
-                queries.append(
-                    self._query_vectors(
-                        vector=embedded_query,
-                        top_k=self._broad_top_k,
-                        filter=guest_filter,
-                        namespace=user_id,
-                    )
-                )
-            responses = await asyncio.gather(*queries)
-            raw_matches = _merge_matches(*responses)
-        else:
-            results = await self._query_vectors(
-                vector=embedded_query,
-                top_k=self._broad_top_k,
-                filter={"subject": subject, "user_id": user_id},
-                namespace="",
-            )
-            raw_matches = results.get("matches", [])
-        logger.info(
-            f"[Diagnostic] Pinecone returned {len(raw_matches)} matches for filter subject={subject}, user_id={user_id}"
-        )
-        docs = _documents_from_matches(raw_matches)
-        logger.info(
-            f"[Diagnostic] Constructed {len(docs)} Document objects from Pinecone matches for subject={subject}, user_id={user_id}"
-        )
-
-        if self._rerank_enabled:
-            docs = await self._rerank(standalone_query, docs, top_n=self._rerank_top_n)
-            logger.info(f"[Diagnostic] Reranked documents, reduced to {len(docs)} docs remained")
-        else:
-            docs = docs[: self._top_k_for_group(group)]
-
-        retriever = StaticRetriever(documents=docs)
-        llm_chain = self._get_chain(subject, retriever)
-
         async def generate() -> AsyncIterator[str]:
+            if active_files is not None and len(active_files) == 0:
+                yield EMPTY_SOURCES_REFUSAL
+                return
+
             collected: list[str] = []
             try:
+                yield "\n__STAGE__:searching\n"
+                history = await self._get_history(session_id)
+                condenser_llm = self._condenser_llm_factory()
+                standalone_query = await self._condense(user_query, history, condenser_llm)
+                logger.info(
+                    f"[Diagnostic] Original query: '{user_query}' -> Standalone query: '{standalone_query}' "
+                )
+
+                embedded_query = await self._embed_query(standalone_query)
+                if is_guest_user(user_id):
+                    guest_filter: dict = {"subject": subject}
+                    if active_files:
+                        guest_filter["filename"] = {"$in": active_files}
+                    queries = [
+                        self._query_vectors(
+                            vector=embedded_query,
+                            top_k=self._broad_top_k,
+                            filter=guest_filter,
+                            namespace=DEMO_NAMESPACE,
+                        )
+                    ]
+                    if guest_store.get_uploaded_files(user_id, subject):
+                        queries.append(
+                            self._query_vectors(
+                                vector=embedded_query,
+                                top_k=self._broad_top_k,
+                                filter=guest_filter,
+                                namespace=user_id,
+                            )
+                        )
+                    responses = await asyncio.gather(*queries)
+                    raw_matches = _merge_matches(*responses)
+                else:
+                    pinecone_filter: dict = {"subject": subject, "user_id": user_id}
+                    if active_files:
+                        pinecone_filter["filename"] = {"$in": active_files}
+                    results = await self._query_vectors(
+                        vector=embedded_query,
+                        top_k=self._broad_top_k,
+                        filter=pinecone_filter,
+                        namespace="",
+                    )
+                    raw_matches = results.get("matches", [])
+                logger.info(
+                    f"[Diagnostic] Pinecone returned {len(raw_matches)} matches for filter subject={subject}, user_id={user_id}"
+                )
+                docs = _documents_from_matches(raw_matches)
+                logger.info(
+                    f"[Diagnostic] Constructed {len(docs)} Document objects from Pinecone matches for subject={subject}, user_id={user_id}"
+                )
+
+                yield "\n__STAGE__:reranking\n"
+                if self._rerank_enabled:
+                    docs = await self._rerank(standalone_query, docs, top_n=self._rerank_top_n)
+                    logger.info(f"[Diagnostic] Reranked documents, reduced to {len(docs)} docs remained")
+                else:
+                    docs = docs[: self._top_k_for_group(group)]
+
+                retriever = StaticRetriever(documents=docs)
+                llm_chain = self._get_chain(subject, retriever)
+
+                yield "\n__STAGE__:answering\n"
                 async for chunk in llm_chain.astream(standalone_query):
                     collected.append(chunk)
                     for i in range(0, len(chunk), self._chunk_size):
@@ -192,14 +212,11 @@ class RagPipelineService:
                             await asyncio.sleep(self._chunk_delay)
 
                 full_response = "".join(collected)
+                lean_sources = serialize_lean_sources(docs)
                 await self._save_message(session_id, "user", user_query)
-                await self._save_message(session_id, "assistant", full_response)
+                await self._save_message(session_id, "assistant", full_response, sources=lean_sources)
                 if docs:
-                    serialized_sources = [
-                        {"page_content": d.page_content, "metadata": d.metadata}
-                        for d in docs
-                    ]
-                    yield f"\n__SOURCES__:{json.dumps(serialized_sources)}"
+                    yield f"\n__SOURCES__:{json.dumps(lean_sources)}"
                 elapsed = time.perf_counter() - start
                 logger.info(
                     f"[{elapsed:.2f}s] Stream complete for subject={subject}, user={user_id}: {user_query!r}"
