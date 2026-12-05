@@ -47,3 +47,11 @@ docs/superpowers/
 client/logo/
 
 .superpowers/
+
+# Root status/report notes
+ASYNC_MIGRATION_SUMMARY.md
+ASYNC_VERIFICATION.md
+CHAT_SESSIONS_STATUS.md
+SECURITY_AUDIT_PATH_TRAVERSAL.md
+TEST_RESULTS.md
+TEST_SUITE_SUMMARY.md
