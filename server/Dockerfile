@@ -22,6 +22,7 @@ WORKDIR /app
 
 COPY --from=builder /opt/venv /opt/venv
 COPY --chown=appuser:appuser . .
+RUN mkdir -p /app/uploaded_docs && chown -R appuser:appuser /app
 
 USER appuser
 
