@@ -6,11 +6,11 @@ import {
   GraduationCap,
   List,
   StopCircle,
-  X,
 } from '@phosphor-icons/react'
 import Sidebar from '../components/Sidebar'
 import ChatWindow from '../components/ChatWindow'
 import MessageInput from '../components/MessageInput'
+import SourcesDrawer from '../components/SourcesDrawer'
 import NewSessionModal from '../components/NewSessionModal'
 import UploadModal from '../components/UploadModal'
 import ToastContainer from '../components/ToastContainer'
@@ -293,12 +293,36 @@ export default function ChatPage() {
     setRetrievalStage(null)
   }
 
-  function handleRetry() {
+  function handleRetry(messageIndex?: number) {
+    if (typeof messageIndex === 'number') {
+      for (let i = messageIndex - 1; i >= 0; i--) {
+        if (messages[i].role === 'user') {
+          handleSend(messages[i].content)
+          return
+        }
+      }
+      return
+    }
     if (!lastFailedPrompt) return
     const prompt = lastFailedPrompt
     setLastFailedPrompt(null)
     handleSend(prompt)
   }
+
+  const handleOpenCitation = useCallback((index: number) => {
+    setSelectedCitationIndex(index)
+    setDrawerOpen(true)
+  }, [])
+
+  const handleHighlightSources = useCallback(() => {
+    setMobileSidebarOpen(true)
+    const materialsEl = document.querySelector('.sidebar-materials')
+    if (materialsEl && typeof materialsEl.scrollIntoView === 'function') {
+      materialsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }
+    const firstToggle = document.querySelector<HTMLButtonElement>('.sidebar-materials .file-toggle-btn')
+    firstToggle?.focus()
+  }, [])
 
   function handleSessionCreated(session: ChatSession) {
     setSessions(prev => [session, ...prev])
@@ -411,7 +435,7 @@ export default function ChatPage() {
                   <button
                     type="button"
                     className="workspace-action-btn"
-                    onClick={handleRetry}
+                    onClick={() => handleRetry()}
                   >
                     <ArrowClockwise size={15} />
                     <span>Retry</span>
@@ -438,13 +462,21 @@ export default function ChatPage() {
               <ChatWindow
                 messages={messages}
                 loading={asking || loadingHistory}
+                asking={asking}
+                retrievalStage={retrievalStage}
                 subject={(activeSession.subject as Subject) ?? 'Physics'}
                 onSuggestion={text => handleSend(text)}
+                onCitationClick={handleOpenCitation}
+                onRetry={handleRetry}
+                onOpenUpload={() => setShowUpload(true)}
+                onHighlightSources={handleHighlightSources}
               />
 
               <MessageInput
                 onSend={handleSend}
                 disabled={asking || loadingHistory}
+                isStreaming={asking}
+                onStop={handleStop}
                 placeholder={`Ask about ${activeSession.subject}…`}
               />
             </div>
@@ -452,54 +484,12 @@ export default function ChatPage() {
         )}
       </main>
 
-      {drawerOpen && (
-        <aside className="workspace-drawer" aria-label="Sources drawer">
-          <div className="workspace-drawer-header">
-            <div className="workspace-drawer-title">
-              <BookOpen size={16} />
-              <span>Sources</span>
-            </div>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => setDrawerOpen(false)}
-              aria-label="Close sources drawer"
-            >
-              <X size={16} />
-            </button>
-          </div>
-          <div className="workspace-drawer-body">
-            {latestSources.length === 0 ? (
-              <p className="workspace-drawer-empty">
-                Citations from your uploaded PDFs will appear here when AI Sensei answers a question.
-              </p>
-            ) : (
-              latestSources.map((src, idx) => {
-                const citationNum = src.index ?? idx + 1
-                const isSelected = selectedCitationIndex === citationNum
-                return (
-                  <div
-                    key={`${src.filename ?? 'src'}-${citationNum}-${idx}`}
-                    className={`workspace-source-card ${isSelected ? 'selected' : ''}`}
-                  >
-                    <div className="workspace-source-meta">
-                      <span className="workspace-source-badge">[{citationNum}]</span>
-                      <span className="workspace-source-file">{src.filename}</span>
-                      {src.page !== null && src.page !== undefined && (
-                        <span className="workspace-source-page">p. {src.page}</span>
-                      )}
-                    </div>
-                    {src.section && (
-                      <div className="workspace-source-section">{src.section}</div>
-                    )}
-                    <p className="workspace-source-excerpt">{src.excerpt}</p>
-                  </div>
-                )
-              })
-            )}
-          </div>
-        </aside>
-      )}
+      <SourcesDrawer
+        open={drawerOpen}
+        sources={latestSources}
+        selectedCitationIndex={selectedCitationIndex}
+        onClose={() => setDrawerOpen(false)}
+      />
 
       {showNewSession && (
         <NewSessionModal

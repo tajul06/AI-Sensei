@@ -537,6 +537,7 @@
   padding: 28px 24px;
 }
 
+.workspace-stream .chat-window > .prose-turn,
 .workspace-stream .chat-window > .message-row,
 .workspace-stream .chat-window > .empty-chat,
 .workspace-stream .input-wrapper {
@@ -544,6 +545,326 @@
   margin-left: auto;
   margin-right: auto;
   width: 100%;
+}
+
+/* ─── Empty State & Editorial Prose Stream ───────────────────────────────── */
+
+.empty-chat-illustration {
+  width: 150px;
+  height: auto;
+  display: block;
+  margin: 0 auto 14px;
+  object-fit: contain;
+}
+
+.prose-turn {
+  margin-bottom: 24px;
+}
+
+.prose-turn-user {
+  padding-top: 12px;
+  margin-bottom: 12px;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.prose-turn-user:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.prose-user-prompt {
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.prose-turn-assistant {
+  max-width: 72ch;
+  position: relative;
+}
+
+.prose-content {
+  font-size: 0.96875rem;
+  line-height: 1.72;
+  color: var(--text-primary);
+}
+
+.prose-content p {
+  margin: 0 0 12px;
+}
+
+.prose-content p:last-child {
+  margin-bottom: 0;
+}
+
+.prose-content ul,
+.prose-content ol {
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
+
+.prose-content li {
+  margin-bottom: 4px;
+}
+
+.prose-content blockquote {
+  margin: 12px 0;
+  padding: 6px 14px;
+  border-left: 2px solid var(--accent-primary);
+  color: var(--text-secondary);
+  background-color: var(--bg-surface);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.prose-content pre {
+  background-color: var(--bg-surface);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.prose-content code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background-color: var(--bg-surface);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.prose-content pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.prose-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 0.875rem;
+}
+
+.prose-content th,
+.prose-content td {
+  border: var(--border-width) solid var(--border-subtle);
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.prose-content th {
+  background-color: var(--bg-surface);
+  font-weight: 600;
+}
+
+.prose-streaming-placeholder {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* ─── Retrieval Status Pill ──────────────────────────────────────────────── */
+
+.retrieval-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  margin-bottom: 10px;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-family: inherit;
+}
+
+.retrieval-pill.grounded {
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.retrieval-pill.grounded:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-moderate);
+  color: var(--text-primary);
+}
+
+.retrieval-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--accent-primary);
+  animation: retrieval-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes retrieval-pulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.retrieval-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.retrieval-step {
+  color: var(--text-muted);
+}
+
+.retrieval-step.current {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.retrieval-step.done {
+  color: var(--text-secondary);
+}
+
+.retrieval-sep {
+  color: var(--text-muted);
+}
+
+/* ─── Inline Citation Badges ─────────────────────────────────────────────── */
+
+.citation-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  margin: 0 2px;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--border-moderate);
+  background-color: var(--bg-surface);
+  color: var(--accent-primary);
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  font-weight: 500;
+  line-height: 1.4;
+  vertical-align: baseline;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.citation-badge:hover,
+.citation-badge:focus-visible {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-primary);
+  outline: none;
+}
+
+/* ─── Hover / Focus-Visible Stream Controls ──────────────────────────────── */
+
+.prose-turn-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.prose-turn-assistant:hover .prose-turn-actions,
+.prose-turn-assistant:focus-within .prose-turn-actions {
+  opacity: 1;
+}
+
+.prose-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.prose-action-btn:hover,
+.prose-action-btn:focus-visible {
+  background-color: var(--bg-hover);
+  border-color: var(--border-moderate);
+  color: var(--text-primary);
+}
+
+/* ─── Actionable Refusal Buttons ─────────────────────────────────────────── */
+
+.refusal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.refusal-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--border-moderate);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.refusal-action-btn:hover,
+.refusal-action-btn:focus-visible {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+/* ─── Stop Button in MessageInput ────────────────────────────────────────── */
+
+.workspace-stream .stop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--accent-primary);
+  background-color: var(--accent-soft);
+  color: var(--accent-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.workspace-stream .stop-btn:hover {
+  background-color: var(--accent-primary);
+  color: var(--accent-contrast);
 }
 
 .workspace-stream .input-area {
@@ -570,8 +891,8 @@
 /* ─── Column 3: On-Demand Sources Drawer ─────────────────────────────────── */
 
 .workspace-drawer {
-  width: 340px;
-  min-width: 340px;
+  width: 360px;
+  min-width: 360px;
   height: 100%;
   background-color: var(--bg-surface);
   border-left: var(--border-width) solid var(--border-subtle);

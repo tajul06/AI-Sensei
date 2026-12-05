@@ -94,7 +94,7 @@ describe('ChatPage', () => {
 
     render(
       <ThemeProvider>
-        <MemoryRouter initialEntries={['/chat']}>
+        <MemoryRouter initialEntries={['/chat/s1']}>
           <Routes>
             <Route path="/chat/:sessionId" element={<ChatPage />} />
             <Route path="/chat" element={<ChatPage />} />
@@ -110,7 +110,144 @@ describe('ChatPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /send message/i }))
 
     await screen.findByText('What is F=ma?')
-    const aiAvatars = document.querySelectorAll('.ai-avatar')
-    expect(aiAvatars.length).toBe(1)
+    const assistantTurns = document.querySelectorAll('.prose-turn-assistant')
+    expect(assistantTurns.length).toBe(1)
+  })
+
+  it('hides empty-state illustration and starter chips after first message', async () => {
+    listSessionsMock.mockResolvedValue({
+      sessions: [{ id: 's1', subject: 'Physics', created_at: '2026-12-01T10:00:00Z' }],
+    })
+    fetchHistoryMock.mockResolvedValue({ messages: [] })
+    askQuestionMock.mockImplementation(
+      async (
+        _q: string,
+        _subj: string,
+        _sid: string,
+        onChunk: (c: string) => void
+      ) => {
+        onChunk('Force equals mass times acceleration.')
+      }
+    )
+
+    render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={['/chat/s1']}>
+          <Routes>
+            <Route path="/chat/:sessionId" element={<ChatPage />} />
+            <Route path="/chat" element={<ChatPage />} />
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>
+    )
+
+    const img = await screen.findByAltText('AI Sensei')
+    expect(img).toHaveAttribute('src', '/zen-sensei.webp')
+
+    const starterChip = screen.getByRole('button', {
+      name: /Explain the main equations and units in my notes/i,
+    })
+    fireEvent.click(starterChip)
+
+    await screen.findByText('Force equals mass times acceleration.')
+    expect(screen.queryByAltText('AI Sensei')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', {
+        name: /Explain the main equations and units in my notes/i,
+      })
+    ).not.toBeInTheDocument()
+  })
+
+  it('renders valid [1] as clickable citation badge opening SourcesDrawer and [99] as plain text', async () => {
+    listSessionsMock.mockResolvedValue({
+      sessions: [{ id: 's1', subject: 'Physics', created_at: '2026-12-01T10:00:00Z' }],
+    })
+    fetchHistoryMock.mockResolvedValue({
+      messages: [
+        { role: 'user', content: 'Explain inertia' },
+        {
+          role: 'assistant',
+          content: 'Inertia resists changes in motion [1]. Unknown ref [99].',
+          sources: [
+            {
+              index: 1,
+              filename: 'Mechanics.pdf',
+              page: 12,
+              section: 'Chapter 2',
+              excerpt: 'An object remains at rest unless acted upon.',
+            },
+          ],
+        },
+      ],
+    })
+
+    render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={['/chat/s1']}>
+          <Routes>
+            <Route path="/chat/:sessionId" element={<ChatPage />} />
+            <Route path="/chat" element={<ChatPage />} />
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>
+    )
+
+    const badge = await screen.findByRole('button', { name: /Source 1: Mechanics\.pdf · p\. 12/i })
+    expect(badge).toHaveTextContent('Mechanics.pdf · p. 12')
+    expect(screen.getByText(/Unknown ref \[99\]\./)).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByText('Loading history…')).not.toBeInTheDocument()
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /Source 1: Mechanics\.pdf · p\. 12/i }))
+
+    const drawer = await screen.findByRole('complementary', { name: 'Sources drawer' }, { timeout: 3000 })
+    expect(drawer).toBeInTheDocument()
+    expect(screen.getByText('An object remains at rest unless acted upon.')).toBeInTheDocument()
+  })
+
+  it('aborts stream on Stop button click and preserves partial prose', async () => {
+    listSessionsMock.mockResolvedValue({
+      sessions: [{ id: 's1', subject: 'Physics', created_at: '2026-12-01T10:00:00Z' }],
+    })
+    fetchHistoryMock.mockResolvedValue({ messages: [] })
+
+    let capturedSignal: AbortSignal | undefined
+    askQuestionMock.mockImplementation(
+      (
+        _q: string,
+        _subj: string,
+        _sid: string,
+        onChunk: (c: string) => void,
+        signal?: AbortSignal
+      ) => {
+        capturedSignal = signal
+        onChunk('Partial physics explanation')
+        return new Promise(() => {})
+      }
+    )
+
+    render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={['/chat/s1']}>
+          <Routes>
+            <Route path="/chat/:sessionId" element={<ChatPage />} />
+            <Route path="/chat" element={<ChatPage />} />
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>
+    )
+
+    const input = await screen.findByPlaceholderText(/ask about physics/i)
+    fireEvent.change(input, { target: { value: 'What is momentum?' } })
+    fireEvent.click(screen.getByRole('button', { name: /send message/i }))
+
+    await screen.findByText('Partial physics explanation')
+
+    const stopBtn = screen.getByRole('button', { name: /stop generating/i })
+    fireEvent.click(stopBtn)
+
+    expect(capturedSignal?.aborted).toBe(true)
+    expect(screen.getByText('Partial physics explanation')).toBeInTheDocument()
   })
 })
