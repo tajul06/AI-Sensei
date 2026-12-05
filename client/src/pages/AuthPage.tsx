@@ -178,6 +178,16 @@ function AuthPageView({
 
   return (
     <div className="auth-split-page">
+      <button
+        type="button"
+        className="auth-theme-toggle"
+        onClick={toggleTheme}
+        aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+        title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+      >
+        {theme === 'light' ? <Moon size={16} weight="regular" /> : <Sun size={16} weight="regular" />}
+      </button>
+
       {/* Left Column (45%): Auth & Guest Demo */}
       <section className="auth-left" aria-label="Authentication">
         <header className="auth-left-topbar">
@@ -193,16 +203,6 @@ function AuthPageView({
             </span>
             <span className="auth-brand-name">AI Sensei</span>
           </div>
-
-          <button
-            type="button"
-            className="auth-theme-toggle"
-            onClick={toggleTheme}
-            aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-            title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-          >
-            {theme === 'light' ? <Moon size={18} weight="regular" /> : <Sun size={18} weight="regular" />}
-          </button>
         </header>
 
         <main className="auth-left-body">
