@@ -51,8 +51,7 @@
 | **Security** | Path traversal protection via `sanitize_filename()` and strict file validation. |
 
 <p align="center">
-  <img width="929" height="937" alt="landing_page" src="https://github.com/user-attachments/assets/54ac2782-1981-4710-bccc-d093312e3b5d" />
-  <img width="929" height="949" alt="diabetes_question" src="https://github.com/user-attachments/assets/a9ce1205-1c9f-4dc5-8734-acdb57540324" />
+  <img width="929" alt="AI Sensei Landing & Live Citation Preview" src="client/logo/landing_preview.jpg" />
 </p>
 
 ---
