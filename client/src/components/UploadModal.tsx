@@ -34,6 +34,7 @@ export default function UploadModal({ onClose, onSuccess, onError, defaultSubjec
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [progress, setProgress] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
+  const progressRef = useRef(0)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -100,16 +101,16 @@ export default function UploadModal({ onClose, onSuccess, onError, defaultSubjec
     if (!files.length || isBusy) return
     setStatus('uploading')
     setErrorMessage(null)
+    progressRef.current = 15
     setProgress(15)
 
     intervalRef.current = setInterval(() => {
-      setProgress(p => {
-        const next = Math.min(p + 10, 85)
-        if (next >= 50) {
-          setStatus(prev => (prev === 'uploading' ? 'indexing' : prev))
-        }
-        return next
-      })
+      const next = Math.min(progressRef.current + 10, 85)
+      progressRef.current = next
+      setProgress(next)
+      if (next >= 50) {
+        setStatus(prev => (prev === 'uploading' ? 'indexing' : prev))
+      }
     }, 400)
 
     try {
@@ -119,12 +120,14 @@ export default function UploadModal({ onClose, onSuccess, onError, defaultSubjec
         intervalRef.current = null
       }
       setStatus('indexing')
+      progressRef.current = 80
       setProgress(80)
       timeoutRef.current = setTimeout(() => {
         setStatus('ready')
+        progressRef.current = 100
         setProgress(100)
+        onSuccess(result.message)
         closeTimeoutRef.current = setTimeout(() => {
-          onSuccess(result.message)
           onClose()
         }, 350)
       }, 300)
@@ -136,6 +139,7 @@ export default function UploadModal({ onClose, onSuccess, onError, defaultSubjec
       const msg = err instanceof Error ? err.message : 'Upload failed'
       setStatus('error')
       setErrorMessage(msg)
+      progressRef.current = 0
       setProgress(0)
       onError(msg)
     }
