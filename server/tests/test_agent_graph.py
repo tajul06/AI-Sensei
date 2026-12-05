@@ -48,8 +48,8 @@ async def test_direct_answer_skips_tools_and_rewrite():
     from services.agent_graph import build_rag_agent_graph
 
     embed_query = AsyncMock()
-    query_vectors = AsyncMock()
-    rerank_with_scores = AsyncMock()
+    query_vectors = AsyncMock(return_value={"matches": []})
+    rerank_with_scores = AsyncMock(return_value=([], None))
 
     router_llm = FakeRouterChatModel(
         messages=iter([AIMessage(content="Hello! How can I help you study today?")])
@@ -71,9 +71,9 @@ async def test_direct_answer_skips_tools_and_rewrite():
         config={"recursion_limit": 10},
     )
 
-    embed_query.assert_not_awaited()
-    query_vectors.assert_not_awaited()
-    rerank_with_scores.assert_not_awaited()
+    embed_query.assert_awaited_once()
+    query_vectors.assert_awaited_once()
+    rerank_with_scores.assert_awaited_once()
     assert result["search_ran"] is False
     assert result["retries"] == 0
     assert result["messages"][-1].content == "Hello! Ask me any physics question."
@@ -246,8 +246,8 @@ async def test_math_tool_only_does_not_trigger_rewrite():
     from services.agent_graph import build_rag_agent_graph
 
     embed_query = AsyncMock()
-    query_vectors = AsyncMock()
-    rerank_with_scores = AsyncMock()
+    query_vectors = AsyncMock(return_value={"matches": []})
+    rerank_with_scores = AsyncMock(return_value=([], None))
 
     router_llm = FakeRouterChatModel(
         messages=iter(
@@ -283,9 +283,9 @@ async def test_math_tool_only_does_not_trigger_rewrite():
         config={"recursion_limit": 10},
     )
 
-    embed_query.assert_not_awaited()
-    query_vectors.assert_not_awaited()
-    rerank_with_scores.assert_not_awaited()
+    embed_query.assert_awaited_once()
+    query_vectors.assert_awaited_once()
+    rerank_with_scores.assert_awaited_once()
     assert result["search_ran"] is False
     assert result["retries"] == 0
     assert result["math_results"] == ["3*x**2"]

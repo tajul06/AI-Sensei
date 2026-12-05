@@ -31,6 +31,7 @@ from config.retrieval import (
 )
 from config.settings import GOOGLE_API_KEY, NVIDIA_API_KEY
 from config.subjects import group_for_subject
+from logger import logger
 from services.agent_tools import safe_evaluate_math
 from services.embedding_service import create_query_embedding_async
 from services.guest_store import guest_store, is_guest_user
@@ -201,6 +202,8 @@ def build_rag_agent_graph(
             )
             raw_matches = results.get("matches", [])
 
+        if not isinstance(raw_matches, list):
+            raw_matches = []
         docs = _documents_from_matches(raw_matches)
         if rerank_enabled:
             return await rerank_with_scores(query, docs, top_n=rerank_top_n)
@@ -231,6 +234,8 @@ def build_rag_agent_graph(
                 HumanMessage(content=state.get("current_query") or state["user_query"])
             ]
         response = await router_llm.ainvoke([system_msg, *history_messages])
+        tool_names = [tc.get("name") for tc in (getattr(response, "tool_calls", None) or [])]
+        logger.info(f"[AgentGraph] router tool_calls={tool_names}")
         return {"messages": [response]}
 
     async def tools_node(state: AgentState) -> dict[str, Any]:
@@ -313,7 +318,19 @@ def build_rag_agent_graph(
     async def generate_final(state: AgentState) -> dict[str, Any]:
         group = group_for_subject(state["subject"])
         subject_prompt = get_prompt_for_subject(state["subject"], group)
-        docs = state.get("retrieved_docs") or []
+        docs = list(state.get("retrieved_docs") or [])
+        search_ran = bool(state.get("search_ran", False))
+        top_score = state.get("top_score")
+        if not search_ran and not docs:
+            logger.info("[AgentGraph] search_textbook was skipped by router; running fallback retrieval.")
+            get_stream_writer()({"status": "Searching textbook..."})
+            docs, top_score = await _run_textbook_search(
+                state["user_query"],
+                state["subject"],
+                state["user_id"],
+                state.get("active_files"),
+            )
+            search_ran = True
         formatted_docs = _format_docs(docs) if docs else "None"
         math_results = state.get("math_results") or []
         history_text = _format_history(state.get("history") or [])
