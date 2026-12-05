@@ -1,14 +1,21 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { ThemeProvider } from '../contexts/ThemeContext'
+
 const listSessionsMock = vi.fn()
 const fetchHistoryMock = vi.fn()
 const askQuestionMock = vi.fn()
+const getQuotaMock = vi.fn()
+const listUploadedFilesMock = vi.fn()
 
 vi.mock('../lib/api', () => ({
   listSessions: (...args: unknown[]) => listSessionsMock(...args),
   fetchHistory: (...args: unknown[]) => fetchHistoryMock(...args),
   askQuestion: (...args: unknown[]) => askQuestionMock(...args),
+  getQuota: (...args: unknown[]) => getQuotaMock(...args),
+  listUploadedFiles: (...args: unknown[]) => listUploadedFilesMock(...args),
 }))
 
 vi.mock('../contexts/AuthContext', () => ({
@@ -25,6 +32,10 @@ describe('ChatPage', () => {
     listSessionsMock.mockReset()
     fetchHistoryMock.mockReset()
     askQuestionMock.mockReset()
+    getQuotaMock.mockReset()
+    listUploadedFilesMock.mockReset()
+    getQuotaMock.mockResolvedValue({ used: 2, limit: 20, is_guest: false })
+    listUploadedFilesMock.mockResolvedValue({ files: [] })
   })
 
   it('aborts stale fetchHistory when switching sessions rapidly', async () => {
@@ -49,11 +60,20 @@ describe('ChatPage', () => {
       })
     })
 
-    render(<ChatPage />)
+    render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={['/chat']}>
+          <Routes>
+            <Route path="/chat/:sessionId" element={<ChatPage />} />
+            <Route path="/chat" element={<ChatPage />} />
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>
+    )
 
-    await screen.findByText(/Physics/)
-    fireEvent.click(screen.getByText(/Physics/))
-    fireEvent.click(screen.getByText(/Chemistry/))
+    const physicsLink = await screen.findByRole('link', { name: /Physics/ })
+    fireEvent.click(physicsLink)
+    fireEvent.click(screen.getByRole('link', { name: /Chemistry/ }))
 
     await screen.findByText('Chemistry answer')
     expect(s1Signal?.aborted).toBe(true)
@@ -72,9 +92,18 @@ describe('ChatPage', () => {
     fetchHistoryMock.mockResolvedValue({ messages: [] })
     askQuestionMock.mockReturnValue(new Promise(() => {})) // keep streaming pending
 
-    render(<ChatPage />)
-    await screen.findByText(/Physics/)
-    fireEvent.click(screen.getByText(/Physics/))
+    render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={['/chat']}>
+          <Routes>
+            <Route path="/chat/:sessionId" element={<ChatPage />} />
+            <Route path="/chat" element={<ChatPage />} />
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>
+    )
+    const physicsLink = await screen.findByRole('link', { name: /Physics/ })
+    fireEvent.click(physicsLink)
 
     const input = await screen.findByPlaceholderText(/ask about physics/i)
     fireEvent.change(input, { target: { value: 'What is F=ma?' } })

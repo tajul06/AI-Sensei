@@ -91,4 +91,37 @@ describe('UploadedFilesList', () => {
     expect(screen.queryByRole('button', { name: /delete calculus\.pdf/i })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /delete my-notes\.pdf/i })).toBeInTheDocument()
   })
+
+  it('renders per-PDF context toggles and calls onToggleFile when clicked', async () => {
+    listMock.mockResolvedValue({
+      files: [
+        { id: 'f1', filename: 'kinematics.pdf', uploaded_at: '2026-12-01T10:00:00Z' },
+        { id: 'f2', filename: 'optics.pdf', uploaded_at: '2026-12-02T10:00:00Z', readonly: true },
+      ],
+    })
+
+    const onToggleFile = vi.fn()
+    render(
+      <UploadedFilesList
+        subject="Physics"
+        activeFiles={['kinematics.pdf']}
+        onToggleFile={onToggleFile}
+        compact
+      />
+    )
+
+    await screen.findByText('kinematics.pdf')
+
+    const kinematicsToggle = screen.getByRole('checkbox', { name: /include kinematics\.pdf in ai context/i })
+    const opticsToggle = screen.getByRole('checkbox', { name: /include optics\.pdf in ai context/i })
+
+    expect(kinematicsToggle).toHaveAttribute('aria-checked', 'true')
+    expect(opticsToggle).toHaveAttribute('aria-checked', 'false')
+
+    fireEvent.click(opticsToggle)
+    expect(onToggleFile).toHaveBeenCalledWith('optics.pdf')
+
+    // Readonly file still hides delete button even with toggle enabled
+    expect(screen.queryByRole('button', { name: /delete optics\.pdf/i })).not.toBeInTheDocument()
+  })
 })

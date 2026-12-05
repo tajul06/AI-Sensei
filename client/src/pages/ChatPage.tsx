@@ -1,4 +1,13 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import {
+  ArrowClockwise,
+  BookOpen,
+  GraduationCap,
+  List,
+  StopCircle,
+  X,
+} from '@phosphor-icons/react'
 import Sidebar from '../components/Sidebar'
 import ChatWindow from '../components/ChatWindow'
 import MessageInput from '../components/MessageInput'
@@ -7,26 +16,68 @@ import UploadModal from '../components/UploadModal'
 import ToastContainer from '../components/ToastContainer'
 import type { Message } from '../components/ChatWindow'
 import type { Toast } from '../components/ToastContainer'
-import { listSessions, createSession, fetchHistory, askQuestion } from '../lib/api'
-import type { ChatSession } from '../lib/api'
+import {
+  askQuestion,
+  createSession,
+  fetchHistory,
+  getQuota,
+  listSessions,
+} from '../lib/api'
+import type {
+  ChatSession,
+  LeanSource,
+  QuotaStatus,
+  RetrievalStage,
+  UploadedFile,
+} from '../lib/api'
 import { useAuth } from '../contexts/AuthContext'
-import { SUBJECT_ICONS, SUBJECT_COLORS } from '../lib/constants'
+import { SUBJECT_COLORS } from '../lib/constants'
 import type { Subject } from '../lib/constants'
+import '../styles/workspace.css'
+
+const STAGE_LABELS: Record<RetrievalStage, string> = {
+  searching: 'Searching study materials…',
+  reranking: 'Selecting best passages…',
+  answering: 'Writing answer…',
+}
 
 export default function ChatPage() {
   const { isGuest } = useAuth()
+  const { sessionId } = useParams<{ sessionId?: string }>()
+  const navigate = useNavigate()
+
   const [sessions, setSessions] = useState<ChatSession[]>([])
   const [activeSession, setActiveSession] = useState<ChatSession | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
   const [loadingSessions, setLoadingSessions] = useState(true)
   const [loadingHistory, setLoadingHistory] = useState(false)
   const [asking, setAsking] = useState(false)
+  const [retrievalStage, setRetrievalStage] = useState<RetrievalStage | null>(null)
+  const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null)
+
+  const [activeFiles, setActiveFiles] = useState<string[]>([])
+  const [filesRefreshKey, setFilesRefreshKey] = useState(0)
+  const [quota, setQuota] = useState<QuotaStatus | null>(null)
+
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [selectedCitationIndex, setSelectedCitationIndex] = useState<number | null>(null)
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
+
   const [showNewSession, setShowNewSession] = useState(false)
   const [showUpload, setShowUpload] = useState(false)
   const [toasts, setToasts] = useState<Toast[]>([])
+
   const historyAbortRef = useRef<AbortController | null>(null)
   const askAbortRef = useRef<AbortController | null>(null)
   const demoInitRef = useRef(false)
+  const activeSessionIdRef = useRef<string | null>(null)
+  const activeFilesSubjectRef = useRef<string | null>(null)
+  const knownFilenamesRef = useRef<Set<string>>(new Set())
+  const navigateRef = useRef(navigate)
+
+  useEffect(() => {
+    navigateRef.current = navigate
+  }, [navigate])
 
   const addToast = useCallback((type: Toast['type'], message: string) => {
     const id = `toast-${crypto.randomUUID()}`
@@ -37,17 +88,30 @@ export default function ChatPage() {
     setToasts(prev => prev.filter(t => t.id !== id))
   }, [])
 
+  const refreshQuota = useCallback(() => {
+    getQuota()
+      .then(setQuota)
+      .catch(() => {
+        // Quota display is non-critical; ignore transient errors
+      })
+  }, [])
+
   const selectSession = useCallback(async (session: ChatSession) => {
     historyAbortRef.current?.abort()
     askAbortRef.current?.abort()
 
     const controller = new AbortController()
     historyAbortRef.current = controller
+    activeSessionIdRef.current = session.id
 
     setActiveSession(session)
     setMessages([])
     setAsking(false)
+    setRetrievalStage(null)
+    setLastFailedPrompt(null)
+    setSelectedCitationIndex(null)
     setLoadingHistory(true)
+
     try {
       const res = await fetchHistory(session.id, controller.signal)
       if (controller.signal.aborted) return
@@ -55,6 +119,7 @@ export default function ChatPage() {
         id: `${m.created_at ?? i}-${m.role}`,
         role: m.role as 'user' | 'assistant',
         content: m.content,
+        sources: m.sources,
       }))
       setMessages(mapped)
     } catch (err: unknown) {
@@ -83,7 +148,9 @@ export default function ChatPage() {
             subject: 'Math',
             created_at: new Date().toISOString(),
           }
-        setSessions(refreshed.sessions.length > 0 ? refreshed.sessions : [target])
+        const nextSessions = refreshed.sessions.length > 0 ? refreshed.sessions : [target]
+        setSessions(nextSessions)
+        navigateRef.current(`/chat/${target.id}`, { replace: true })
         await selectSession(target)
       } else {
         setSessions(res.sessions)
@@ -95,16 +162,63 @@ export default function ChatPage() {
     }
   }, [addToast, isGuest, selectSession])
 
-  // Load sessions on mount and abort in-flight requests on unmount
+  // Load sessions and quota on mount, abort in-flight requests on unmount
   useEffect(() => {
     loadSessions()
+    refreshQuota()
     return () => {
       historyAbortRef.current?.abort()
       askAbortRef.current?.abort()
     }
-  }, [loadSessions])
+  }, [loadSessions, refreshQuota])
 
-  async function handleSend(text: string) {
+  // Sync URL :sessionId with activeSession
+  useEffect(() => {
+    if (loadingSessions || sessions.length === 0) return
+
+    if (sessionId) {
+      const match = sessions.find(s => s.id === sessionId)
+      if (match && activeSessionIdRef.current !== match.id) {
+        selectSession(match)
+      }
+      return
+    }
+
+    if (!activeSessionIdRef.current) {
+      const first = sessions[0]
+      navigate(`/chat/${first.id}`, { replace: true })
+      selectSession(first)
+    }
+  }, [loadingSessions, navigate, selectSession, sessionId, sessions])
+
+  const handleFilesLoaded = useCallback((files: UploadedFile[]) => {
+    const filenames = files.map(f => f.filename)
+    const subject = activeSession?.subject ?? null
+
+    if (activeFilesSubjectRef.current !== subject) {
+      activeFilesSubjectRef.current = subject
+      knownFilenamesRef.current = new Set(filenames)
+      setActiveFiles(filenames)
+      return
+    }
+
+    const previousKnown = knownFilenamesRef.current
+    knownFilenamesRef.current = new Set(filenames)
+
+    setActiveFiles(prev => {
+      const kept = prev.filter(name => filenames.includes(name))
+      const newlyAdded = filenames.filter(name => !previousKnown.has(name))
+      return [...kept, ...newlyAdded]
+    })
+  }, [activeSession?.subject])
+
+  const handleToggleFile = useCallback((filename: string) => {
+    setActiveFiles(prev =>
+      prev.includes(filename) ? prev.filter(f => f !== filename) : [...prev, filename]
+    )
+  }, [])
+
+  const handleSend = useCallback(async (text: string) => {
     if (!activeSession) return
 
     askAbortRef.current?.abort()
@@ -117,17 +231,18 @@ export default function ChatPage() {
       content: text,
     }
 
-    // Setup placeholder for AI message
     const aiMsgId = `ai-${crypto.randomUUID()}`
     const initialAiMsg: Message = {
       id: aiMsgId,
       role: 'assistant',
-      content: '', // Will stream into this
-      sources: [], // Sources aren't currently returned by the text stream
+      content: '',
+      sources: [],
     }
 
     setMessages(prev => [...prev, userMsg, initialAiMsg])
     setAsking(true)
+    setRetrievalStage('searching')
+    setLastFailedPrompt(null)
 
     try {
       await askQuestion(
@@ -150,43 +265,93 @@ export default function ChatPage() {
           setMessages(prev =>
             prev.map(m => (m.id === aiMsgId ? { ...m, sources } : m))
           )
-        }
+        },
+        (stage) => {
+          if (controller.signal.aborted) return
+          setRetrievalStage(stage)
+        },
+        activeFiles
       )
     } catch (err: unknown) {
       if (err instanceof DOMException && err.name === 'AbortError') return
       if (controller.signal.aborted) return
       addToast('error', err instanceof Error ? err.message : 'Failed to get response')
-      // Remove the optimistic messages on failure
+      setLastFailedPrompt(text)
       setMessages(prev => prev.filter(m => m.id !== userMsg.id && m.id !== aiMsgId))
     } finally {
       if (askAbortRef.current === controller) {
         setAsking(false)
+        setRetrievalStage(null)
+        refreshQuota()
       }
     }
+  }, [activeFiles, activeSession, addToast, refreshQuota])
+
+  function handleStop() {
+    askAbortRef.current?.abort()
+    setAsking(false)
+    setRetrievalStage(null)
+  }
+
+  function handleRetry() {
+    if (!lastFailedPrompt) return
+    const prompt = lastFailedPrompt
+    setLastFailedPrompt(null)
+    handleSend(prompt)
   }
 
   function handleSessionCreated(session: ChatSession) {
     setSessions(prev => [session, ...prev])
+    navigate(`/chat/${session.id}`)
     selectSession(session)
   }
 
+  const latestSources = useMemo<LeanSource[]>(() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const msg = messages[i]
+      if (msg.role === 'assistant' && msg.sources && msg.sources.length > 0) {
+        return msg.sources as LeanSource[]
+      }
+    }
+    return []
+  }, [messages])
+
   const subj = activeSession?.subject as Subject | undefined
+  const subjectColor = (subj && SUBJECT_COLORS[subj]) ?? 'var(--accent-primary)'
 
   return (
-    <div className="app-layout">
+    <div className={`workspace-shell ${drawerOpen ? 'drawer-open' : ''}`}>
+      {mobileSidebarOpen && (
+        <div
+          className="workspace-backdrop"
+          onClick={() => setMobileSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       <Sidebar
         sessions={sessions}
-        activeSessionId={activeSession?.id ?? null}
+        activeSession={activeSession}
         onSelectSession={selectSession}
         onNewSession={() => setShowNewSession(true)}
         onUpload={() => setShowUpload(true)}
         loading={loadingSessions}
+        activeFiles={activeFiles}
+        onToggleFile={handleToggleFile}
+        onFilesLoaded={handleFilesLoaded}
+        filesRefreshKey={filesRefreshKey}
+        quota={quota}
+        onError={msg => addToast('error', msg)}
+        mobileOpen={mobileSidebarOpen}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <main className="chat-area">
+      <main className="workspace-main">
         {!activeSession ? (
           <div className="no-session-screen">
-            <div className="no-session-icon">🎓</div>
+            <div className="no-session-icon">
+              <GraduationCap size={32} />
+            </div>
             <h2>Welcome to AI Sensei</h2>
             <p>Select a session from the sidebar or start a new chat to begin studying.</p>
             <button
@@ -200,46 +365,142 @@ export default function ChatPage() {
           </div>
         ) : (
           <>
-            {/* Chat header */}
-            <div className="chat-header">
-              <div className="chat-header-info">
-                <div
-                  className="chat-subject-badge"
-                  style={{
-                    color: (subj && SUBJECT_COLORS[subj]) ?? 'var(--accent-primary)',
-                    borderColor: (subj && SUBJECT_COLORS[subj]) ? `${SUBJECT_COLORS[subj]}44` : 'var(--border-moderate)',
-                    background: (subj && SUBJECT_COLORS[subj]) ? `${SUBJECT_COLORS[subj]}11` : 'transparent',
-                  }}
+            <header className="workspace-header">
+              <div className="workspace-header-left">
+                <button
+                  type="button"
+                  className="icon-btn workspace-mobile-menu-btn"
+                  onClick={() => setMobileSidebarOpen(true)}
+                  aria-label="Open sidebar"
                 >
-                  <span>{(subj && SUBJECT_ICONS[subj]) ?? '📚'}</span>
+                  <List size={18} />
+                </button>
+
+                <div className="workspace-subject-pill">
+                  <span
+                    className="workspace-subject-dot"
+                    style={{ backgroundColor: subjectColor }}
+                    aria-hidden="true"
+                  />
                   <span>{activeSession.subject}</span>
                 </div>
+
                 {loadingHistory && (
-                  <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Loading history…</span>
+                  <span className="workspace-status-text">Loading history…</span>
+                )}
+                {asking && retrievalStage && (
+                  <span className="workspace-status-text" role="status">
+                    {STAGE_LABELS[retrievalStage]}
+                  </span>
                 )}
               </div>
 
+              <div className="workspace-header-actions">
+                {asking && (
+                  <button
+                    type="button"
+                    className="workspace-action-btn stop"
+                    onClick={handleStop}
+                  >
+                    <StopCircle size={15} />
+                    <span>Stop</span>
+                  </button>
+                )}
+
+                {!asking && lastFailedPrompt && (
+                  <button
+                    type="button"
+                    className="workspace-action-btn"
+                    onClick={handleRetry}
+                  >
+                    <ArrowClockwise size={15} />
+                    <span>Retry</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className={`workspace-action-btn ${drawerOpen ? 'active' : ''}`}
+                  onClick={() => setDrawerOpen(o => !o)}
+                  aria-expanded={drawerOpen}
+                  aria-label="Toggle sources drawer"
+                >
+                  <BookOpen size={15} />
+                  <span>Sources</span>
+                  {latestSources.length > 0 && (
+                    <span className="workspace-sources-count">{latestSources.length}</span>
+                  )}
+                </button>
+              </div>
+            </header>
+
+            <div className="workspace-stream">
+              <ChatWindow
+                messages={messages}
+                loading={asking || loadingHistory}
+                subject={(activeSession.subject as Subject) ?? 'Physics'}
+                onSuggestion={text => handleSend(text)}
+              />
+
+              <MessageInput
+                onSend={handleSend}
+                disabled={asking || loadingHistory}
+                placeholder={`Ask about ${activeSession.subject}…`}
+              />
             </div>
-
-            {/* Messages */}
-            <ChatWindow
-              messages={messages}
-              loading={asking || loadingHistory}
-              subject={(activeSession.subject as Subject) ?? 'Physics'}
-              onSuggestion={text => handleSend(text)}
-            />
-
-            {/* Input */}
-            <MessageInput
-              onSend={handleSend}
-              disabled={asking || loadingHistory}
-              placeholder={`Ask about ${activeSession.subject}…`}
-            />
           </>
         )}
       </main>
 
-      {/* Modals */}
+      {drawerOpen && (
+        <aside className="workspace-drawer" aria-label="Sources drawer">
+          <div className="workspace-drawer-header">
+            <div className="workspace-drawer-title">
+              <BookOpen size={16} />
+              <span>Sources</span>
+            </div>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="Close sources drawer"
+            >
+              <X size={16} />
+            </button>
+          </div>
+          <div className="workspace-drawer-body">
+            {latestSources.length === 0 ? (
+              <p className="workspace-drawer-empty">
+                Citations from your uploaded PDFs will appear here when AI Sensei answers a question.
+              </p>
+            ) : (
+              latestSources.map((src, idx) => {
+                const citationNum = src.index ?? idx + 1
+                const isSelected = selectedCitationIndex === citationNum
+                return (
+                  <div
+                    key={`${src.filename ?? 'src'}-${citationNum}-${idx}`}
+                    className={`workspace-source-card ${isSelected ? 'selected' : ''}`}
+                  >
+                    <div className="workspace-source-meta">
+                      <span className="workspace-source-badge">[{citationNum}]</span>
+                      <span className="workspace-source-file">{src.filename}</span>
+                      {src.page !== null && src.page !== undefined && (
+                        <span className="workspace-source-page">p. {src.page}</span>
+                      )}
+                    </div>
+                    {src.section && (
+                      <div className="workspace-source-section">{src.section}</div>
+                    )}
+                    <p className="workspace-source-excerpt">{src.excerpt}</p>
+                  </div>
+                )
+              })
+            )}
+          </div>
+        </aside>
+      )}
+
       {showNewSession && (
         <NewSessionModal
           onClose={() => setShowNewSession(false)}
@@ -251,7 +512,10 @@ export default function ChatPage() {
       {showUpload && (
         <UploadModal
           onClose={() => setShowUpload(false)}
-          onSuccess={msg => addToast('success', msg)}
+          onSuccess={msg => {
+            addToast('success', msg)
+            setFilesRefreshKey(k => k + 1)
+          }}
           onError={msg => addToast('error', msg)}
           defaultSubject={(activeSession?.subject as Subject) ?? undefined}
         />
