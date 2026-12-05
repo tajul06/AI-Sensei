@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="client/logo/Zen%20Robot%20Sensei%20Under%20the%20Red%20Sun.webp" alt="AI Sensei Banner" width="100%" />
+  <img src="client/logo/AI%20Sensei%20banner.png" alt="AI Sensei Banner" width="100%" />
 </p>
 
 <h1 align="center">
