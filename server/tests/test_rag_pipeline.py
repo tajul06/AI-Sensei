@@ -494,3 +494,138 @@ async def test_prepare_stream_expands_active_files_with_sanitized_ampersand():
         filter={"subject": "Math", "filename": {"$in": [raw_name, sanitized_name]}},
         namespace="demo-samples",
     )
+
+
+@pytest.mark.asyncio
+async def test_prepare_stream_langgraph_v2_streams_custom_stages_and_filters_generate_final_only():
+    """LangGraph v2 stream emits custom stages, filters to generate_final, persists, and emits __SOURCES__."""
+    import json
+    from langchain_core.messages import AIMessageChunk
+    from services.rag_pipeline import RagPipelineService
+
+    doc = Document(
+        page_content="Newton's second law states F = ma.",
+        metadata={"filename": "physics.pdf", "page": 3, "section": "Dynamics"},
+    )
+    saved_calls: list[tuple] = []
+
+    class FakeGraph:
+        async def astream(self, initial_state, *, stream_mode, version, config):
+            yield {"type": "messages", "data": (AIMessageChunk(content="router thought"), {"langgraph_node": "agent"})}
+            yield {"type": "custom", "data": {"status": "Searching textbook..."}}
+            yield {"type": "messages", "data": (AIMessageChunk(content="refined query"), {"langgraph_node": "rewrite_query"})}
+            yield {"type": "custom", "data": {"status": "Refining query..."}}
+            yield {"type": "custom", "data": {"status": "Evaluating math..."}}
+            yield {"type": "messages", "data": (AIMessageChunk(content="Final "), {"langgraph_node": "generate_final"})}
+            yield {
+                "type": "messages",
+                "data": (
+                    AIMessageChunk(content=[{"type": "text", "text": "answer."}]),
+                    {"langgraph_node": "generate_final"},
+                ),
+            }
+            yield {"type": "values", "data": {"retrieved_docs": [doc]}}
+
+    async def save_msg(session_id: str, role: str, content: str, sources=None):
+        saved_calls.append((session_id, role, content, sources))
+
+    pipeline = RagPipelineService(
+        validate_subject=lambda _s: "stem",
+        verify_session=AsyncMock(),
+        get_history=AsyncMock(return_value=[{"role": "user", "content": "Hi"}]),
+        build_rag_agent_graph=lambda **_kwargs: FakeGraph(),
+        save_message_fn=save_msg,
+    )
+
+    stream = await pipeline.prepare_stream("What is F=ma?", "Physics", "sess-1", "user-1")
+    full_output = "".join([c async for c in stream])
+
+    assert "\n__STAGE__:Searching textbook...\n" in full_output
+    assert "\n__STAGE__:Refining query...\n" in full_output
+    assert "\n__STAGE__:Evaluating math...\n" in full_output
+    assert "router thought" not in full_output
+    assert "refined query" not in full_output
+
+    body, sources_json = full_output.split("\n__SOURCES__:", 1)
+    assert body.endswith("Final answer.")
+    sources = json.loads(sources_json)
+    assert sources == [
+        {
+            "index": 1,
+            "filename": "physics.pdf",
+            "page": 4,
+            "section": "Dynamics",
+            "excerpt": "Newton's second law states F = ma.",
+        }
+    ]
+    assert saved_calls == [
+        ("sess-1", "user", "What is F=ma?", None),
+        ("sess-1", "assistant", "Final answer.", sources),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_prepare_stream_langgraph_passes_v2_stream_mode_and_recursion_limit():
+    """prepare_stream calls graph.astream with version='v2', custom+messages stream_mode, and recursion_limit=10."""
+    from langchain_core.messages import AIMessageChunk
+    from services.rag_pipeline import RagPipelineService
+
+    captured: dict = {}
+
+    class FakeGraph:
+        async def astream(self, initial_state, **kwargs):
+            captured["initial_state"] = initial_state
+            captured["kwargs"] = kwargs
+            yield {"type": "messages", "data": (AIMessageChunk(content="Hello!"), {"langgraph_node": "generate_final"})}
+            yield {"type": "values", "data": {"retrieved_docs": []}}
+
+    pipeline = RagPipelineService(
+        validate_subject=lambda _s: "stem",
+        verify_session=AsyncMock(),
+        get_history=AsyncMock(return_value=[]),
+        build_rag_agent_graph=lambda **_kwargs: FakeGraph(),
+        save_message_fn=AsyncMock(),
+    )
+
+    stream = await pipeline.prepare_stream("Hi", "Physics", "sess-1", "user-1")
+    output = "".join([c async for c in stream])
+
+    assert output == "Hello!"
+    assert "\n__SOURCES__:" not in output
+    assert captured["kwargs"]["version"] == "v2"
+    assert "custom" in captured["kwargs"]["stream_mode"]
+    assert "messages" in captured["kwargs"]["stream_mode"]
+    assert captured["kwargs"]["config"] == {"recursion_limit": 10}
+    assert captured["initial_state"]["user_query"] == "Hi"
+    assert captured["initial_state"]["subject"] == "Physics"
+    assert captured["initial_state"]["user_id"] == "user-1"
+
+
+@pytest.mark.asyncio
+async def test_prepare_stream_langgraph_empty_active_files_skips_graph_and_save():
+    """Empty active_files=[] yields EMPTY_SOURCES_REFUSAL without building/invoking the graph or saving."""
+    from services.rag_pipeline import EMPTY_SOURCES_REFUSAL, RagPipelineService
+
+    build_graph = Mock()
+    save_msg = AsyncMock()
+
+    pipeline = RagPipelineService(
+        validate_subject=lambda _s: "stem",
+        verify_session=AsyncMock(),
+        get_history=AsyncMock(),
+        build_rag_agent_graph=build_graph,
+        save_message_fn=save_msg,
+    )
+
+    stream = await pipeline.prepare_stream(
+        "What is gravity?",
+        "Physics",
+        "sess-1",
+        "user-1",
+        active_files=[],
+    )
+    output = "".join([c async for c in stream])
+
+    assert output == EMPTY_SOURCES_REFUSAL
+    build_graph.assert_not_called()
+    save_msg.assert_not_awaited()
