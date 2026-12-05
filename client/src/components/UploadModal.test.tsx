@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, fireEvent, act, within } from '@testing-library/react'
 
 const uploadMock = vi.fn()
 let mockIsGuest = false
@@ -20,6 +20,10 @@ describe('UploadModal', () => {
   beforeEach(() => {
     uploadMock.mockReset()
     mockIsGuest = false
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('rejects non-PDF files and oversized files (>25MB) via onError', () => {
@@ -86,5 +90,73 @@ describe('UploadModal', () => {
     expect(screen.getByText('ok-guest.pdf')).toBeInTheDocument()
     expect(screen.queryByText('too-big-guest.pdf')).not.toBeInTheDocument()
     expect(onError).toHaveBeenCalledWith(expect.stringContaining('exceeds 5 MB'))
+  })
+
+  it('progresses through Uploading -> Indexing -> Ready on drag-and-drop upload', async () => {
+    vi.useFakeTimers()
+    uploadMock.mockResolvedValue({ message: 'Uploaded 1 file' })
+    const onSuccess = vi.fn()
+    const onClose = vi.fn()
+
+    render(
+      <UploadModal onClose={onClose} onSuccess={onSuccess} onError={vi.fn()} />
+    )
+
+    const dropZone = screen.getByRole('button', { name: /drop pdfs here/i })
+    const pdf = new File(['%PDF'], 'lecture.pdf', { type: 'application/pdf' })
+
+    fireEvent.dragOver(dropZone)
+    expect(dropZone).toHaveClass('drag-over')
+
+    fireEvent.drop(dropZone, { dataTransfer: { files: [pdf] } })
+    expect(dropZone).not.toHaveClass('drag-over')
+    expect(screen.getByText('lecture.pdf')).toBeInTheDocument()
+
+    const uploadBtn = screen.getByRole('button', { name: /upload 1 file/i })
+    fireEvent.click(uploadBtn)
+
+    expect(within(screen.getByRole('status')).getByText('Uploading').closest('.upload-step')).toHaveClass('active')
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(within(screen.getByRole('status')).getByText('Indexing').closest('.upload-step')).toHaveClass('active')
+
+    await act(async () => {
+      vi.advanceTimersByTime(350)
+    })
+    expect(within(screen.getByRole('status')).getByText('Ready').closest('.upload-step')).toHaveClass('active')
+
+    await act(async () => {
+      vi.advanceTimersByTime(400)
+    })
+    expect(onSuccess).toHaveBeenCalledWith('Uploaded 1 file')
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('transitions to Error state when upload rejects', async () => {
+    uploadMock.mockRejectedValue(new Error('Server rejected PDF'))
+    const onError = vi.fn()
+    const onClose = vi.fn()
+
+    render(
+      <UploadModal onClose={onClose} onSuccess={vi.fn()} onError={onError} />
+    )
+
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    const pdf = new File(['%PDF'], 'broken.pdf', { type: 'application/pdf' })
+    fireEvent.change(input, { target: { files: [pdf] } })
+
+    const uploadBtn = screen.getByRole('button', { name: /upload 1 file/i })
+    fireEvent.click(uploadBtn)
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(screen.getByText('Error').closest('.upload-step')).toHaveClass('error')
+    expect(screen.getByText('Server rejected PDF')).toBeInTheDocument()
+    expect(onError).toHaveBeenCalledWith('Server rejected PDF')
+    expect(onClose).not.toHaveBeenCalled()
   })
 })

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X } from 'lucide-react'
+import { X } from '@phosphor-icons/react'
 import { createSession } from '../lib/api'
 import { SUBJECTS, SUBJECT_ICONS, SUBJECT_COLORS } from '../lib/constants'
 import type { Subject } from '../lib/constants'
