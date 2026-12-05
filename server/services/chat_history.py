@@ -13,7 +13,7 @@ except ImportError:
                 """Fallback async client factory when acreate_client is not exported."""
                 return await AsyncClient.create(supabase_url, supabase_key)
 from config.settings import SUPABASE_URL, SUPABASE_SECRET_KEY
-from services.guest_store import guest_store, is_guest_session, is_guest_user
+from services.guest_store import guest_store, is_guest_session, is_guest_user, sanitize_sources
 
 _async_supabase: AsyncClient | None = None
 
@@ -38,16 +38,23 @@ async def create_session(user_id: str, subject: str) -> str:
     return result.data[0]["id"]
 
 
-async def save_message(session_id: str, role: str, content: str):
+async def save_message(
+    session_id: str,
+    role: str,
+    content: str,
+    sources: list[dict] | None = None,
+):
     """Save a message to chat history."""
+    safe_sources = sanitize_sources(sources)
     if is_guest_session(session_id):
-        guest_store.save_message(session_id, role, content)
+        guest_store.save_message(session_id, role, content, sources=safe_sources)
         return
     supabase = await _get_supabase()
     await supabase.table("chat_messages").insert({
         "session_id": session_id,
         "role": role,
         "content": content,
+        "sources": safe_sources,
     }).execute()
 
 
@@ -111,12 +118,18 @@ async def get_full_history(session_id: str, user_id: str) -> list[dict]:
 
     result = await (
         supabase.table("chat_messages")
-        .select("role, content, created_at")
+        .select("role, content, sources, created_at")
         .eq("session_id", session_id)
         .order("created_at")
         .execute()
     )
-    return result.data
+    return [
+        {
+            **row,
+            "sources": row.get("sources") if row.get("sources") is not None else [],
+        }
+        for row in result.data
+    ]
 
 
 async def list_user_sessions(user_id: str) -> list[dict]:

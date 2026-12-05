@@ -1,11 +1,27 @@
 """Ephemeral in-memory store for guest (Try Demo) sessions, files, and quotas."""
 
 from datetime import datetime, timezone
+import json
+import logging
 import threading
 import time
 import uuid
 
+logger = logging.getLogger(__name__)
+
 GUEST_TTL_SECONDS = 86400
+
+
+def sanitize_sources(sources: list[dict] | None) -> list[dict]:
+    """Return a JSON-safe list of source dicts, defaulting to [] on None or serialization error."""
+    if not sources:
+        return []
+    try:
+        serialized = json.loads(json.dumps(sources))
+        return serialized if isinstance(serialized, list) else []
+    except (TypeError, ValueError) as exc:
+        logger.warning("Failed to serialize sources; defaulting to []: %s", exc)
+        return []
 
 
 def is_guest_user(user_id: str) -> bool:
@@ -68,9 +84,16 @@ class GuestStore:
                     )
             return sessions
 
-    def save_message(self, session_id: str, role: str, content: str) -> None:
+    def save_message(
+        self,
+        session_id: str,
+        role: str,
+        content: str,
+        sources: list[dict] | None = None,
+    ) -> None:
         """Append a message to an existing guest session."""
         now_iso = datetime.now(timezone.utc).isoformat()
+        safe_sources = sanitize_sources(sources)
         with self._lock:
             session = self._sessions.get(session_id)
             if session is None:
@@ -79,6 +102,7 @@ class GuestStore:
                 {
                     "role": role,
                     "content": content,
+                    "sources": safe_sources,
                     "created_at": now_iso,
                 }
             )
@@ -117,6 +141,7 @@ class GuestStore:
                 {
                     "role": m["role"],
                     "content": m["content"],
+                    "sources": m.get("sources") or [],
                     "created_at": m["created_at"],
                 }
                 for m in session["messages"]

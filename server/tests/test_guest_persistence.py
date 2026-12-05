@@ -138,3 +138,81 @@ async def test_guest_delete_keeps_file_in_guest_store_when_pinecone_fails(monkey
 
     files = await get_uploaded_files(guest_id, "Math")
     assert any(f["id"] == record["id"] for f in files)
+
+
+def test_format_docs_numbers_chunks_with_filename_and_page():
+    from langchain_core.documents import Document
+    from services.llm import _format_docs
+
+    docs = [
+        Document(
+            page_content="Derivatives measure instantaneous rate of change.",
+            metadata={"filename": "calc.pdf", "page": 12},
+        ),
+        Document(
+            page_content="Integrals compute accumulated area.",
+            metadata={"filename": "notes.pdf", "page": 4},
+        ),
+    ]
+    formatted = _format_docs(docs)
+    assert "[1]" in formatted
+    assert "[2]" in formatted
+    assert "calc.pdf" in formatted
+    assert "notes.pdf" in formatted
+    assert "12" in formatted
+    assert "4" in formatted
+
+
+def test_serialize_lean_sources_truncates_excerpt_and_extracts_fields():
+    from langchain_core.documents import Document
+    from services.llm import serialize_lean_sources
+
+    long_text = "A" * 500
+    docs = [
+        Document(
+            page_content=long_text,
+            metadata={"filename": "a.pdf", "page": 3, "section": "3.1", "extra": "ignored"},
+        ),
+        Document(
+            page_content="Short text",
+            metadata={"filename": "b.pdf"},
+        ),
+    ]
+    lean = serialize_lean_sources(docs)
+    assert len(lean) == 2
+    assert lean[0] == {
+        "index": 1,
+        "filename": "a.pdf",
+        "page": 3,
+        "section": "3.1",
+        "excerpt": "A" * 350,
+    }
+    assert lean[1] == {
+        "index": 2,
+        "filename": "b.pdf",
+        "page": None,
+        "section": None,
+        "excerpt": "Short text",
+    }
+
+
+@pytest.mark.asyncio
+async def test_save_and_load_message_with_sources_and_legacy_fallback(monkeypatch):
+    async def fail_supabase():
+        raise AssertionError("Supabase must not be called for guest")
+
+    monkeypatch.setattr("services.chat_history._get_supabase", fail_supabase)
+    sid = await create_session("guest_sources_test", "Math")
+    sources = [{"index": 1, "filename": "a.pdf", "page": 3, "section": None, "excerpt": "x"}]
+    await save_message(sid, "user", "What is a derivative?")
+    await save_message(sid, "assistant", "A rate of change [1].", sources=sources)
+    # Unserializable sources should not fail the message write and should fall back to []
+    await save_message(sid, "assistant", "Fallback test", sources=[{"bad": object()}])
+
+    history = await get_full_history(sid, "guest_sources_test")
+    assert len(history) == 3
+    assert history[0]["sources"] == []
+    assert history[1]["sources"] == sources
+    assert history[2]["content"] == "Fallback test"
+    assert history[2]["sources"] == []
+
