@@ -44,3 +44,4 @@ client/coverage/
 .mypy_cache/
 pre readme.md
 docs/superpowers/
+client/logo/
