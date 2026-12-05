@@ -1,4 +1,11 @@
-<h1 align="center">AI Sensei</h1>
+<p align="center">
+  <img src="docs/assets/banner.jpg" alt="AI Sensei Banner" width="100%" />
+</p>
+
+<h1 align="center">
+  <img src="docs/assets/logo.jpg" alt="AI Sensei Logo" width="36" valign="middle" />
+  AI Sensei
+</h1>
 <p align="center">
   <strong>AI-powered study assistant and RAG application for authenticated PDF-based questions and streamed answers.</strong>
   <br />
@@ -18,6 +25,15 @@
   <img src="https://img.shields.io/badge/LangChain-1C3C3C?style=flat&logo=langchain&logoColor=white" alt="LangChain" />
   <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=flat&logo=supabase&logoColor=white" alt="Supabase" />
 </p>
+
+---
+
+## Demo Preview
+
+> **Try Demo (Guest Mode):** Launch instant guest sessions pre-loaded with demo textbooks for **Math**, **Chemistry**, and **History**—no account required. Watch the quiet monospace status line (`Searching textbook...` → `Evaluating math...`) fold away as KaTeX display math (`$$...$$`) and clickable vermilion PDF page citations stream in.
+
+- **Backend docs:** [server/README.md](server/README.md)
+- **Frontend docs:** [client/README.md](client/README.md)
 
 ---
 
