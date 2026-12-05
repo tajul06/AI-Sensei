@@ -6,11 +6,9 @@ for _env_var, _default_val in (
     ("PINECONE_API_KEY", "test-pinecone-key"),
     ("PINECONE_INDEX_NAME", "test-index"),
     ("GOOGLE_API_KEY", "test-google-key"),
-    ("HF_TOKEN", "test-hf-token"),
     ("SUPABASE_URL", "https://example.supabase.co"),
     ("SUPABASE_SECRET_KEY", "test-supabase-secret"),
     ("JINA_API_KEY", "test-jina-key"),
-    ("VOYAGE_API_KEY", "test-voyage-key"),
 ):
     os.environ.setdefault(_env_var, _default_val)
 

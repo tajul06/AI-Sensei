@@ -19,11 +19,6 @@ langgraph
 #vector database
 pinecone
 
-#embeddings
-
-langchain-huggingface
-huggingface-hub
-
 
 #pdf processing
 pypdf

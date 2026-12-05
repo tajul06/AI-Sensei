@@ -235,35 +235,11 @@ class TestGeminiBatchProcessing:
             mock_sleep.assert_not_called()
 
 
-class TestBackwardCompatibility:
-    """Test backward compatibility with existing providers."""
-    
-    def test_still_supports_voyage_provider(self):
-        """Should still support Voyage AI provider."""
-        with patch('services.embedding_service.EMBEDDING_PROVIDER', 'voyage'), \
-             patch('services.embedding_service.VOYAGE_API_KEY', 'test-key'), \
-             patch('services.embedding_service.VOYAGE_MODEL', 'voyage-context-4'):
-            
-            with patch('langchain_voyageai.VoyageAIEmbeddings') as MockVoyage:
-                mock_instance = MagicMock()
-                MockVoyage.return_value = mock_instance
-                
-                model = get_embedding_model()
-                
-                MockVoyage.assert_called_once()
-                assert model == mock_instance
-    
-    def test_still_supports_huggingface_provider(self):
-        """Should still support HuggingFace provider."""
-        with patch('services.embedding_service.EMBEDDING_PROVIDER', 'huggingface'), \
-             patch('services.embedding_service.HF_TOKEN', 'test-token'), \
-             patch('services.embedding_service.HF_EMBEDDING_MODEL', 'sentence-transformers/all-MiniLM-L6-v2'):
-            
-            with patch('langchain_huggingface.HuggingFaceEndpointEmbeddings') as MockHF:
-                mock_instance = MagicMock()
-                MockHF.return_value = mock_instance
-                
-                model = get_embedding_model()
-                
-                MockHF.assert_called_once()
-                assert model == mock_instance
+class TestUnsupportedProviders:
+    """Test that removed or unknown embedding providers raise ValueError."""
+
+    @pytest.mark.parametrize("provider", ["voyage", "huggingface", "unknown"])
+    def test_unsupported_provider_raises_value_error(self, provider):
+        with patch('services.embedding_service.EMBEDDING_PROVIDER', provider):
+            with pytest.raises(ValueError, match="Unsupported embedding provider"):
+                get_embedding_model()
