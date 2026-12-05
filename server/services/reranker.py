@@ -33,18 +33,18 @@ def _select_diverse_top_n(
     return selected
 
 
-async def rerank_documents(
+async def rerank_documents_with_scores(
     query: str,
     docs: list[Document],
     top_n: int,
     max_per_page: int = 2,
-) -> list[Document]:
+) -> tuple[list[Document], float | None]:
     """
-    Rerank documents using Jina's reranking API with per-page diversity.
-
+    Rerank documents using Jina's reranking API with per-page diversity
+    and return the top-ranked relevance score alongside selected docs.
     """
     if not docs:
-        return docs
+        return [], None
 
     try:
         async with httpx.AsyncClient() as client:
@@ -53,7 +53,7 @@ async def rerank_documents(
                 headers={
                     "Authorization": f"Bearer {JINA_API_KEY}",
                     "Content-Type": "application/json",
-                    },
+                },
                 json={
                     "model": JINA_MODEL,
                     "query": query,
@@ -63,10 +63,37 @@ async def rerank_documents(
             )
             response.raise_for_status()
             results = response.json()
-    except (httpx.HTTPError ,ValueError) as e:
-        print(f"Error occurred while reranking documents: {e}"  )
-        return _select_diverse_top_n(docs, top_n=top_n, max_per_page=max_per_page)
+    except (httpx.HTTPError, ValueError) as e:
+        print(f"Error occurred while reranking documents: {e}")
+        return _select_diverse_top_n(docs, top_n=top_n, max_per_page=max_per_page), None
 
-    ranked_indices = [item["index"] for item in results.get("results", [])]
+    raw_results = results.get("results", [])
+    ranked_indices = [item["index"] for item in raw_results]
     ranked_docs = [docs[i] for i in ranked_indices]
-    return _select_diverse_top_n(ranked_docs, top_n=top_n, max_per_page=max_per_page)
+    selected_docs = _select_diverse_top_n(
+        ranked_docs, top_n=top_n, max_per_page=max_per_page
+    )
+    top_score = (
+        float(raw_results[0]["relevance_score"])
+        if raw_results and raw_results[0].get("relevance_score") is not None
+        else None
+    )
+    return selected_docs, top_score
+
+
+async def rerank_documents(
+    query: str,
+    docs: list[Document],
+    top_n: int,
+    max_per_page: int = 2,
+) -> list[Document]:
+    """
+    Rerank documents using Jina's reranking API with per-page diversity.
+    """
+    selected_docs, _ = await rerank_documents_with_scores(
+        query=query,
+        docs=docs,
+        top_n=top_n,
+        max_per_page=max_per_page,
+    )
+    return selected_docs
