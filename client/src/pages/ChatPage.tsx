@@ -8,7 +8,7 @@ import {
   StopCircle,
 } from '@phosphor-icons/react'
 import Sidebar from '../components/Sidebar'
-import ChatWindow from '../components/ChatWindow'
+import ChatWindow, { normalizeSources } from '../components/ChatWindow'
 import MessageInput from '../components/MessageInput'
 import SourcesDrawer from '../components/SourcesDrawer'
 import NewSessionModal from '../components/NewSessionModal'
@@ -60,6 +60,7 @@ export default function ChatPage() {
   const [quota, setQuota] = useState<QuotaStatus | null>(null)
 
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [drawerSources, setDrawerSources] = useState<LeanSource[] | null>(null)
   const [selectedCitationIndex, setSelectedCitationIndex] = useState<number | null>(null)
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
 
@@ -109,6 +110,7 @@ export default function ChatPage() {
     setAsking(false)
     setRetrievalStage(null)
     setLastFailedPrompt(null)
+    setDrawerSources(null)
     setSelectedCitationIndex(null)
     setLoadingHistory(true)
 
@@ -309,7 +311,8 @@ export default function ChatPage() {
     handleSend(prompt)
   }
 
-  const handleOpenCitation = useCallback((index: number) => {
+  const handleOpenCitation = useCallback((index: number, sources?: LeanSource[]) => {
+    setDrawerSources(sources ?? null)
     setSelectedCitationIndex(index)
     setDrawerOpen(true)
   }, [])
@@ -334,7 +337,7 @@ export default function ChatPage() {
     for (let i = messages.length - 1; i >= 0; i--) {
       const msg = messages[i]
       if (msg.role === 'assistant' && msg.sources && msg.sources.length > 0) {
-        return msg.sources as LeanSource[]
+        return normalizeSources(msg.sources)
       }
     }
     return []
@@ -445,7 +448,10 @@ export default function ChatPage() {
                 <button
                   type="button"
                   className={`workspace-action-btn ${drawerOpen ? 'active' : ''}`}
-                  onClick={() => setDrawerOpen(o => !o)}
+                  onClick={() => {
+                    setDrawerSources(null)
+                    setDrawerOpen(o => !o)
+                  }}
                   aria-expanded={drawerOpen}
                   aria-label="Toggle sources drawer"
                 >
@@ -486,7 +492,7 @@ export default function ChatPage() {
 
       <SourcesDrawer
         open={drawerOpen}
-        sources={latestSources}
+        sources={drawerSources ?? latestSources}
         selectedCitationIndex={selectedCitationIndex}
         onClose={() => setDrawerOpen(false)}
       />

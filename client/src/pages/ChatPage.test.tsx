@@ -250,4 +250,63 @@ describe('ChatPage', () => {
     expect(capturedSignal?.aborted).toBe(true)
     expect(screen.getByText('Partial physics explanation')).toBeInTheDocument()
   })
+
+  it('opens SourcesDrawer with the clicked turn sources rather than latestSources on earlier turns', async () => {
+    listSessionsMock.mockResolvedValue({
+      sessions: [{ id: 's1', subject: 'Physics', created_at: '2026-12-01T10:00:00Z' }],
+    })
+    fetchHistoryMock.mockResolvedValue({
+      messages: [
+        { role: 'user', content: 'First question' },
+        {
+          role: 'assistant',
+          content: 'First answer [1].',
+          sources: [
+            {
+              index: 1,
+              filename: 'Optics.pdf',
+              page: 4,
+              excerpt: 'Light bends when entering a denser medium.',
+            },
+          ],
+        },
+        { role: 'user', content: 'Second question' },
+        {
+          role: 'assistant',
+          content: 'Second answer [1].',
+          sources: [
+            {
+              index: 1,
+              filename: 'Thermo.pdf',
+              page: 9,
+              excerpt: 'Entropy increases in an isolated system.',
+            },
+          ],
+        },
+      ],
+    })
+
+    render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={['/chat/s1']}>
+          <Routes>
+            <Route path="/chat/:sessionId" element={<ChatPage />} />
+            <Route path="/chat" element={<ChatPage />} />
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>
+    )
+
+    await screen.findByRole('button', { name: /Source 1: Optics\.pdf · p\. 4/i })
+    await waitFor(() => {
+      expect(screen.queryByText('Loading history…')).not.toBeInTheDocument()
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /Source 1: Optics\.pdf · p\. 4/i }))
+
+    const drawer = await screen.findByRole('complementary', { name: 'Sources drawer' }, { timeout: 3000 })
+    expect(drawer).toBeInTheDocument()
+    expect(screen.getByText('Light bends when entering a denser medium.')).toBeInTheDocument()
+    expect(screen.queryByText('Entropy increases in an isolated system.')).not.toBeInTheDocument()
+  })
 })

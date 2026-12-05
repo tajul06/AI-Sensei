@@ -32,7 +32,7 @@ interface Props {
   retrievalStage?: RetrievalStage | null
   subject: Subject
   onSuggestion?: (text: string) => void
-  onCitationClick?: (index: number) => void
+  onCitationClick?: (index: number, sources?: LeanSource[]) => void
   onRetry?: (messageIndex: number) => void
   onOpenUpload?: () => void
   onHighlightSources?: () => void
@@ -47,7 +47,7 @@ const RETRIEVAL_STEPS: { key: RetrievalStage; label: string }[] = [
 const REFUSAL_PATTERN =
   /not covered|don't have (enough )?information|do not have (enough )?information|enable at least one document|no relevant (passages|sources|documents)/i
 
-function normalizeSources(sources?: LeanSource[] | SourceDocument[]): LeanSource[] {
+export function normalizeSources(sources?: LeanSource[] | SourceDocument[]): LeanSource[] {
   if (!sources || sources.length === 0) return []
   return sources.map((src, idx) => {
     const pageContent = 'page_content' in src ? src.page_content : undefined
@@ -90,7 +90,7 @@ function isRefusalResponse(content: string, sourcesCount: number, isComplete: bo
 function renderInlineCitations(
   children: ReactNode,
   sources: LeanSource[],
-  onCitationClick?: (index: number) => void
+  onCitationClick?: (index: number, sources?: LeanSource[]) => void
 ): ReactNode {
   if (typeof children === 'string') {
     if (!children.includes('[')) return children
@@ -119,7 +119,7 @@ function renderInlineCitations(
           key={idx}
           type="button"
           className="citation-badge"
-          onClick={() => onCitationClick?.(source.index ?? num)}
+          onClick={() => onCitationClick?.(source.index ?? num, sources)}
           aria-label={`Source ${num}: ${label}`}
         >
           {label}
@@ -198,7 +198,7 @@ function AssistantProse({
 }: {
   content: string
   sources: LeanSource[]
-  onCitationClick?: (index: number) => void
+  onCitationClick?: (index: number, sources?: LeanSource[]) => void
 }) {
   const components = useMemo<Components>(
     () => ({
@@ -331,7 +331,7 @@ export default function ChatWindow({
               sources={normalizedSources}
               onOpenSources={() => {
                 if (normalizedSources.length > 0) {
-                  onCitationClick?.(normalizedSources[0].index ?? 1)
+                  onCitationClick?.(normalizedSources[0].index ?? 1, normalizedSources)
                 }
               }}
             />

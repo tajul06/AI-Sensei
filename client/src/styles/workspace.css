@@ -702,16 +702,9 @@
   height: 7px;
   border-radius: 50%;
   background-color: var(--accent-primary);
-  animation: retrieval-pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes retrieval-pulse {
-  0%, 100% {
-    opacity: 0.45;
-  }
-  50% {
-    opacity: 1;
-  }
+  transition:
+    opacity var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .retrieval-steps {
