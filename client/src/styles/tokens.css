@@ -1,0 +1,110 @@
+/* ─── Japanese Stationery Design Tokens ────────────────────────────────── */
+
+:root,
+[data-theme="light"] {
+  /* Core Palette — Warm Paper, Sumi Ink, Vermilion */
+  --bg-base: #F7F5F0;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #EFECE6;
+  --bg-hover: #E9E5DC;
+  --bg-active: #E0DCD3;
+
+  --text-primary: #1A1918;
+  --text-secondary: #57534E;
+  --text-muted: #858078;
+
+  --accent-primary: #C83E2B;
+  --accent-secondary: #A93221;
+  --accent-soft: rgba(200, 62, 43, 0.1);
+  --accent-contrast: #FFFFFF;
+
+  /* Hairline 1px Stationery Borders */
+  --border-width: 1px;
+  --border-subtle: #E0DCD3;
+  --border-moderate: #D5D0C5;
+  --border-strong: #C2BCB0;
+
+  /* Message Surfaces */
+  --user-bubble-bg: #EFECE6;
+  --ai-bubble-bg: #FFFFFF;
+
+  /* Semantic Status */
+  --status-success: #2F7A4D;
+  --status-success-soft: rgba(47, 122, 77, 0.12);
+  --status-warning: #B87314;
+  --status-warning-soft: rgba(184, 115, 20, 0.12);
+  --status-error: #C83E2B;
+  --status-error-soft: rgba(200, 62, 43, 0.12);
+
+  /* Typography */
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii & Layout */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --sidebar-width: 280px;
+
+  /* Motion (<250ms ease-out) */
+  --transition-fast: 180ms ease-out;
+  --transition-base: 220ms ease-out;
+
+  /* Subtle Paper Elevation */
+  --shadow-sm: 0 1px 2px rgba(26, 25, 24, 0.05);
+  --shadow-md: 0 4px 12px rgba(26, 25, 24, 0.08);
+  --shadow-lg: 0 10px 28px rgba(26, 25, 24, 0.12);
+}
+
+[data-theme="dark"] {
+  --bg-base: #141312;
+  --bg-surface: #1C1B19;
+  --bg-elevated: #242220;
+  --bg-hover: #2E2C29;
+  --bg-active: #383531;
+
+  --text-primary: #F4F1EA;
+  --text-secondary: #B8B2A6;
+  --text-muted: #827D73;
+
+  --accent-primary: #E05A47;
+  --accent-secondary: #EB7260;
+  --accent-soft: rgba(224, 90, 71, 0.14);
+  --accent-contrast: #141312;
+
+  --border-subtle: #2E2C29;
+  --border-moderate: #383531;
+  --border-strong: #4A4640;
+
+  --user-bubble-bg: #242220;
+  --ai-bubble-bg: #1C1B19;
+
+  --status-success: #4ADE80;
+  --status-success-soft: rgba(74, 222, 128, 0.14);
+  --status-warning: #FBBF24;
+  --status-warning-soft: rgba(251, 191, 36, 0.14);
+  --status-error: #E05A47;
+  --status-error-soft: rgba(224, 90, 71, 0.16);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+    --transition-base: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -15,6 +15,152 @@ export const SUBJECTS = [
 
 export type Subject = (typeof SUBJECTS)[number]
 
+export type SubjectIconName =
+  | 'Atom'
+  | 'Flask'
+  | 'Dna'
+  | 'Function'
+  | 'Translate'
+  | 'BookOpenText'
+  | 'Scroll'
+  | 'GlobeHemisphereWest'
+  | 'Brain'
+  | 'Feather'
+  | 'UsersThree'
+  | 'Sparkle'
+
+export interface SubjectMeta {
+  icon: SubjectIconName
+  color: string
+  prompts: readonly string[]
+}
+
+export const SUBJECT_META: Record<Subject, SubjectMeta> = {
+  Physics: {
+    icon: 'Atom',
+    color: '#3B6E8C',
+    prompts: [
+      'Explain the main equations and units in my notes',
+      'Walk me through a step-by-step problem example',
+      'Compare the key laws and when each applies',
+      'Quiz me with 3 conceptual questions from this chapter',
+    ],
+  },
+  Chemistry: {
+    icon: 'Flask',
+    color: '#C83E2B',
+    prompts: [
+      'Summarize the reaction mechanisms in my uploaded PDF',
+      'List the key formulas, constants, and periodic trends',
+      'Explain why this reaction favors the main product',
+      'Create 3 practice questions on stoichiometry or bonding',
+    ],
+  },
+  Biology: {
+    icon: 'Dna',
+    color: '#3A7D5C',
+    prompts: [
+      'Break down the biological process step by step',
+      'Compare the structures and functions mentioned in my notes',
+      'Make a concise glossary of the key terms in this chapter',
+      'Test my recall with 3 short-answer questions',
+    ],
+  },
+  Math: {
+    icon: 'Function',
+    color: '#B87314',
+    prompts: [
+      'Explain the theorem and its conditions intuitively',
+      'Show a worked example using the method in my notes',
+      'What common mistakes should I avoid on this topic?',
+      'Give me 3 graduated practice problems with hints',
+    ],
+  },
+  Bangla: {
+    icon: 'Translate',
+    color: '#C25934',
+    prompts: [
+      'Summarize the central theme and tone of this passage',
+      'Explain the key vocabulary and grammatical rules covered',
+      'Analyze the main literary devices used in the text',
+      'Give me 3 comprehension questions based on my material',
+    ],
+  },
+  English: {
+    icon: 'BookOpenText',
+    color: '#2F6B8F',
+    prompts: [
+      'Summarize the main arguments and supporting evidence',
+      'Explain the grammar rules and usage examples in my notes',
+      'Identify the rhetorical devices and thesis structure',
+      'Generate 3 practice questions from this unit',
+    ],
+  },
+  History: {
+    icon: 'Scroll',
+    color: '#8C5E3C',
+    prompts: [
+      'Build a chronological timeline of the key events',
+      'Explain the primary causes and long-term consequences',
+      'Compare the perspectives of the key historical figures',
+      'Quiz me on dates, treaties, and turning points',
+    ],
+  },
+  Geography: {
+    icon: 'GlobeHemisphereWest',
+    color: '#2E7D6B',
+    prompts: [
+      'Explain the physical processes shaping this region',
+      'Summarize the climate, resources, and population patterns',
+      'Compare the two geographic features in my notes',
+      'Create 3 map-or-concept check questions',
+    ],
+  },
+  Philosophy: {
+    icon: 'Brain',
+    color: '#6D5A8C',
+    prompts: [
+      'Reconstruct the core argument and its premises clearly',
+      'Compare the competing philosophical viewpoints in my PDF',
+      'What are the strongest objections to this position?',
+      'Summarize the key definitions and distinctions',
+    ],
+  },
+  Literature: {
+    icon: 'Feather',
+    color: '#A64B63',
+    prompts: [
+      'Analyze the major themes, motifs, and symbolism',
+      'Trace how the main character develops across the text',
+      'Explain the historical and cultural context of this work',
+      'Suggest 3 essay prompts grounded in my study guide',
+    ],
+  },
+  'Social Science': {
+    icon: 'UsersThree',
+    color: '#466B9C',
+    prompts: [
+      'Summarize the core theories and empirical findings',
+      'Explain how these social institutions interact',
+      'Compare the qualitative and quantitative evidence cited',
+      'Give me 3 case-study questions from my notes',
+    ],
+  },
+  Religion: {
+    icon: 'Sparkle',
+    color: '#9C7326',
+    prompts: [
+      'Summarize the foundational teachings in this chapter',
+      'Explain the historical context of these texts or practices',
+      'Compare the key ethical principles discussed in my notes',
+      'Review the essential terms and concepts with 3 questions',
+    ],
+  },
+}
+
+/**
+ * @deprecated Kept temporarily for existing components until Tasks 6–9 migrate to `SUBJECT_META`.
+ */
 export const SUBJECT_ICONS: Record<Subject, string> = {
   Physics: '⚛️',
   Chemistry: '🧪',
@@ -31,16 +177,16 @@ export const SUBJECT_ICONS: Record<Subject, string> = {
 }
 
 export const SUBJECT_COLORS: Record<Subject, string> = {
-  Physics: '#7c6af7',
-  Chemistry: '#f76a6a',
-  Biology: '#4ade80',
-  Math: '#facc15',
-  Bangla: '#fb923c',
-  English: '#38bdf8',
-  History: '#c084fc',
-  Geography: '#34d399',
-  Philosophy: '#a78bfa',
-  Literature: '#f472b6',
-  'Social Science': '#60a5fa',
-  Religion: '#fbbf24',
+  Physics: SUBJECT_META.Physics.color,
+  Chemistry: SUBJECT_META.Chemistry.color,
+  Biology: SUBJECT_META.Biology.color,
+  Math: SUBJECT_META.Math.color,
+  Bangla: SUBJECT_META.Bangla.color,
+  English: SUBJECT_META.English.color,
+  History: SUBJECT_META.History.color,
+  Geography: SUBJECT_META.Geography.color,
+  Philosophy: SUBJECT_META.Philosophy.color,
+  Literature: SUBJECT_META.Literature.color,
+  'Social Science': SUBJECT_META['Social Science'].color,
+  Religion: SUBJECT_META.Religion.color,
 }
