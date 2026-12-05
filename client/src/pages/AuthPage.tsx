@@ -1,6 +1,81 @@
-import { useState } from 'react'
+import { Component, useEffect, useState, type ReactNode } from 'react'
+import {
+  BookOpen,
+  CaretDown,
+  CaretUp,
+  CheckCircle,
+  FileText,
+  Moon,
+  Sparkle,
+  Sun,
+  WarningCircle,
+} from '@phosphor-icons/react'
 import { useAuth } from '../contexts/AuthContext'
+import { useTheme, type Theme } from '../contexts/ThemeContext'
 import { supabase } from '../lib/supabase'
+import '../styles/tokens.css'
+import '../styles/auth.css'
+
+const THEME_STORAGE_KEY = 'ai_sensei_theme'
+
+function getFallbackTheme(): Theme {
+  if (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark') {
+    return 'dark'
+  }
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
+    if (stored === 'light' || stored === 'dark') return stored
+  } catch {
+    // Ignore storage access errors
+  }
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  }
+  return 'light'
+}
+
+class ThemeFallbackBoundary extends Component<
+  { fallback: ReactNode; children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback
+    }
+    return this.props.children
+  }
+}
+
+function AuthPageWithTheme() {
+  const { theme, toggleTheme } = useTheme()
+  return <AuthPageView theme={theme} toggleTheme={toggleTheme} />
+}
+
+function AuthPageFallback() {
+  const [theme, setTheme] = useState<Theme>(getFallbackTheme)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [theme])
+
+  return (
+    <AuthPageView
+      theme={theme}
+      toggleTheme={() => setTheme(prev => (prev === 'light' ? 'dark' : 'light'))}
+    />
+  )
+}
 
 function GoogleIcon() {
   return (
@@ -25,7 +100,13 @@ function GoogleIcon() {
   )
 }
 
-export default function AuthPage() {
+function AuthPageView({
+  theme,
+  toggleTheme,
+}: {
+  theme: Theme
+  toggleTheme: () => void
+}) {
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -34,7 +115,11 @@ export default function AuthPage() {
   const [demoLoading, setDemoLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [excerptOpen, setExcerptOpen] = useState(false)
+
   const { signIn, signUp, signInAsGuest } = useAuth()
+
+  const anyBusy = demoLoading || googleLoading || loading
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -60,14 +145,13 @@ export default function AuthPage() {
     setError('')
     setGoogleLoading(true)
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
           redirectTo: window.location.origin,
         },
       })
-      if (error) throw error
-      // Page will redirect to Google — no need to setLoading(false)
+      if (oauthError) throw oauthError
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Google sign-in failed')
       setGoogleLoading(false)
@@ -86,132 +170,259 @@ export default function AuthPage() {
     }
   }
 
+  function handleTabChange(nextMode: 'login' | 'signup') {
+    setMode(nextMode)
+    setError('')
+    setSuccess('')
+  }
+
   return (
-    <div className="auth-page">
-
-      {/* Hero: logo + big serif headline + subtitle */}
-      <div className="auth-hero">
-        <div className="auth-hero-logo">
-          <div className="auth-hero-logo-icon">🎓</div>
-          <span className="auth-hero-logo-name">AI Sensei</span>
-        </div>
-        <h1>Study smarter,<br />not harder</h1>
-        <p className="auth-hero-sub">
-          Upload your textbooks and notes, then ask questions —
-          answers grounded in your own study material.
-        </p>
-      </div>
-
-      {/* Minimal auth card */}
-      <div className="auth-card">
-        {/* 1-click Demo */}
-        <button
-          id="try-demo-btn"
-          className="btn-demo"
-          onClick={handleDemoSignIn}
-          disabled={demoLoading || googleLoading || loading}
-          type="button"
-        >
-          {demoLoading ? 'Starting demo…' : 'Try Demo (No Sign-Up)'}
-        </button>
-
-        {/* Google OAuth */}
-        <button
-          id="google-signin-btn"
-          className="btn-google"
-          onClick={handleGoogleSignIn}
-          disabled={demoLoading || googleLoading || loading}
-          type="button"
-        >
-          <GoogleIcon />
-          {googleLoading ? 'Redirecting…' : 'Continue with Google'}
-        </button>
-
-        <div className="auth-divider"><span>or</span></div>
-
-        <div className="auth-tabs">
-          <button
-            id="tab-login"
-            className={`auth-tab ${mode === 'login' ? 'active' : ''}`}
-            onClick={() => { setMode('login'); setError(''); setSuccess('') }}
-          >
-            Sign In
-          </button>
-          <button
-            id="tab-signup"
-            className={`auth-tab ${mode === 'signup' ? 'active' : ''}`}
-            onClick={() => { setMode('signup'); setError(''); setSuccess('') }}
-          >
-            Sign Up
-          </button>
-        </div>
-
-        {error && <div className="auth-error" role="alert" style={{ marginBottom: 12 }}>{error}</div>}
-        {success && <div className="auth-success" role="status" style={{ marginBottom: 12 }}>{success}</div>}
-
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="auth-email">Email</label>
-            <input
-              id="auth-email"
-              type="email"
-              className="form-input"
-              placeholder="you@example.com"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
-              autoComplete="email"
+    <div className="auth-split-page">
+      {/* Left Column (45%): Auth & Guest Demo */}
+      <section className="auth-left" aria-label="Authentication">
+        <header className="auth-left-topbar">
+          <div className="auth-brand">
+            <img
+              src="/logo.svg"
+              alt="AI Sensei logo"
+              className="auth-brand-logo"
+              width={32}
+              height={32}
             />
+            <span className="auth-brand-name">AI Sensei</span>
           </div>
-          <div className="form-group">
-            <label htmlFor="auth-password">Password</label>
-            <input
-              id="auth-password"
-              type="password"
-              className="form-input"
-              placeholder="••••••••"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              required
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              minLength={6}
-            />
-          </div>
+
           <button
-            id="auth-submit-btn"
-            type="submit"
-            className="btn-primary"
-            disabled={demoLoading || loading || googleLoading}
+            type="button"
+            className="auth-theme-toggle"
+            onClick={toggleTheme}
+            aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+            title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
           >
-            {loading
-              ? mode === 'login' ? 'Signing in…' : 'Creating account…'
-              : mode === 'login' ? 'Sign In' : 'Create Account'}
+            {theme === 'light' ? <Moon size={18} weight="regular" /> : <Sun size={18} weight="regular" />}
           </button>
-        </form>
-      </div>
+        </header>
 
-      {/* Feature bullets below card */}
-      <div className="auth-features-outer">
-        <ul>
-          <li>
-            <span className="feat-check">✓</span>
-            <span><strong>Subject-aware tutoring</strong> — Physics, Biology, History, and more</span>
-          </li>
-          <li>
-            <span className="feat-check">✓</span>
-            <span><strong>Upload your own PDFs</strong> — answers from your material, not the web</span>
-          </li>
-          <li>
-            <span className="feat-check">✓</span>
-            <span><strong>Follow-up questions remembered</strong> within each session</span>
-          </li>
-          <li>
-            <span className="feat-check">✓</span>
-            <span><strong>Private</strong> — your uploads are only visible to you</span>
-          </li>
-        </ul>
-      </div>
+        <main className="auth-left-body">
+          <h1 className="auth-heading">
+            Study smarter,
+            <br />
+            not harder.
+          </h1>
+          <p className="auth-subtitle">
+            Upload your textbooks and lecture PDFs, then ask questions grounded directly in your
+            own study material.
+          </p>
 
+          <div className="auth-quick-actions">
+            <button
+              id="try-demo-btn"
+              type="button"
+              className="auth-btn-demo"
+              onClick={handleDemoSignIn}
+              disabled={anyBusy}
+            >
+              <Sparkle size={17} weight="fill" aria-hidden="true" />
+              {demoLoading ? 'Starting demo…' : 'Try Demo (No Sign-Up)'}
+            </button>
+
+            <button
+              id="google-signin-btn"
+              type="button"
+              className="auth-btn-google"
+              onClick={handleGoogleSignIn}
+              disabled={anyBusy}
+            >
+              <GoogleIcon />
+              {googleLoading ? 'Redirecting…' : 'Continue with Google'}
+            </button>
+          </div>
+
+          <div className="auth-split-divider">
+            <span>or</span>
+          </div>
+
+          <div className="auth-panel">
+            <div className="auth-split-tabs" role="tablist" aria-label="Authentication mode">
+              <button
+                id="tab-login"
+                type="button"
+                role="tab"
+                aria-selected={mode === 'login'}
+                className={`auth-split-tab ${mode === 'login' ? 'active' : ''}`}
+                onClick={() => handleTabChange('login')}
+              >
+                Sign In
+              </button>
+              <button
+                id="tab-signup"
+                type="button"
+                role="tab"
+                aria-selected={mode === 'signup'}
+                className={`auth-split-tab ${mode === 'signup' ? 'active' : ''}`}
+                onClick={() => handleTabChange('signup')}
+              >
+                Sign Up
+              </button>
+            </div>
+
+            {error && (
+              <div className="auth-alert auth-alert-error" role="alert">
+                <WarningCircle size={16} weight="fill" className="auth-alert-icon" aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            {success && (
+              <div className="auth-alert auth-alert-success" role="status">
+                <CheckCircle size={16} weight="fill" className="auth-alert-icon" aria-hidden="true" />
+                <span>{success}</span>
+              </div>
+            )}
+
+            <form className="auth-split-form" onSubmit={handleSubmit}>
+              <div className="auth-field">
+                <label htmlFor="auth-email" className="auth-field-label">
+                  Email
+                </label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  className="auth-field-input"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                  disabled={anyBusy}
+                  aria-invalid={Boolean(error)}
+                />
+              </div>
+
+              <div className="auth-field">
+                <label htmlFor="auth-password" className="auth-field-label">
+                  Password
+                </label>
+                <input
+                  id="auth-password"
+                  type="password"
+                  className="auth-field-input"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  minLength={6}
+                  disabled={anyBusy}
+                  aria-invalid={Boolean(error)}
+                />
+              </div>
+
+              <button
+                id="auth-submit-btn"
+                type="submit"
+                className="auth-btn-submit"
+                disabled={anyBusy}
+              >
+                {loading
+                  ? mode === 'login'
+                    ? 'Signing in…'
+                    : 'Creating account…'
+                  : mode === 'login'
+                    ? 'Sign In'
+                    : 'Create Account'}
+              </button>
+            </form>
+          </div>
+        </main>
+
+        <footer className="auth-left-footer">
+          Private by default — your uploaded PDFs and notes are visible only to you.
+        </footer>
+      </section>
+
+      {/* Right Column (55%): Dot-Grid Surface & Interactive Citation Preview */}
+      <aside className="auth-right" aria-label="Interactive citation preview">
+        <img
+          src="/zen-sensei.webp"
+          alt=""
+          aria-hidden="true"
+          className="auth-corner-illustration"
+        />
+
+        <div className="auth-preview-stage">
+          <div className="auth-preview-eyebrow">
+            <BookOpen size={14} weight="regular" aria-hidden="true" />
+            <span>Live Citation Preview</span>
+          </div>
+
+          <div className="auth-preview-card">
+            <div className="auth-preview-card-header">
+              <span>Subject · Physics</span>
+              <span className="auth-preview-doc-tag">
+                <FileText size={14} weight="regular" aria-hidden="true" />
+                Physics_Ch4.pdf
+              </span>
+            </div>
+
+            <div className="auth-preview-card-body">
+              <div className="auth-preview-question">
+                Why does momentum stay conserved during an elastic collision?
+              </div>
+
+              <div className="auth-preview-answer">
+                <span className="auth-preview-answer-label">AI Sensei</span>
+                <p>
+                  In an isolated system with no net external force, the internal impulse exerted by
+                  object A on B is equal and opposite to B on A, so total linear momentum before
+                  and after impact remains constant.
+                </p>
+
+                <button
+                  type="button"
+                  className="auth-citation-pill"
+                  aria-expanded={excerptOpen}
+                  aria-controls="auth-citation-excerpt"
+                  onClick={() => setExcerptOpen(prev => !prev)}
+                >
+                  <span>[1] Physics_Ch4.pdf · p. 94</span>
+                  {excerptOpen ? (
+                    <CaretUp size={13} weight="bold" aria-hidden="true" />
+                  ) : (
+                    <CaretDown size={13} weight="bold" aria-hidden="true" />
+                  )}
+                </button>
+
+                {excerptOpen && (
+                  <div id="auth-citation-excerpt" className="auth-excerpt-drawer">
+                    <div className="auth-excerpt-header">
+                      <span>Source Excerpt · Page 94</span>
+                      <span>Chapter 4: Conservation Laws</span>
+                    </div>
+                    <p className="auth-excerpt-quote">
+                      “By Newton’s third law, F₁₂ = −F₂₁ at every instant of contact. Integrating
+                      over the collision interval Δt yields Δp₁ + Δp₂ = 0, confirming that total
+                      momentum P = p₁ + p₂ is conserved whenever external impulse is zero.”
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <p className="auth-preview-hint">
+            Click the citation badge above to inspect the grounded textbook excerpt.
+          </p>
+        </div>
+      </aside>
     </div>
+  )
+}
+
+export default function AuthPage() {
+  return (
+    <ThemeFallbackBoundary fallback={<AuthPageFallback />}>
+      <AuthPageWithTheme />
+    </ThemeFallbackBoundary>
   )
 }
