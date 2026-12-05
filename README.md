@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/assets/banner.jpg" alt="AI Sensei Banner" width="100%" />
+  <img src="client/logo/Zen%20Robot%20Sensei%20Under%20the%20Red%20Sun.webp" alt="AI Sensei Banner" width="100%" />
 </p>
 
 <h1 align="center">
-  <img src="docs/assets/logo.jpg" alt="AI Sensei Logo" width="36" valign="middle" />
+  <img src="client/logo/AI%20Sensei%20%20Logo.png" alt="AI Sensei Logo" width="36" valign="middle" />
   AI Sensei
 </h1>
 <p align="center">
