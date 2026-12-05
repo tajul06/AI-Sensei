@@ -28,7 +28,7 @@ def _make_service(
     async def fake_embed(q):
         return [0.1, 0.2]
 
-    async def fake_save(sid, role, content):
+    async def fake_save(sid, role, content, sources=None):
         pass
 
     async def fake_rerank(q, docs, top_n):
@@ -87,6 +87,9 @@ async def test_guest_hybrid_retrieval_queries_demo_and_guest_namespaces():
     assert uid in namespaces
     assert all(f == {"subject": "Math"} for _, f in calls)
     assert len(chunks) > 0
+    full_stream = "".join(chunks)
+    assert "An error occurred" not in full_stream
+    assert "\n__SOURCES__:" in full_stream
 
 
 @pytest.mark.asyncio

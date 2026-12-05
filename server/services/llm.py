@@ -41,12 +41,23 @@ def _extract_filename(doc: Document) -> str:
     return metadata.get("filename") or metadata.get("source") or "Unknown"
 
 
+def _display_page(page):
+    """Convert 0-based PyPDF integer page index to 1-based display page number."""
+    if isinstance(page, bool):
+        return None
+    if isinstance(page, int):
+        return page + 1
+    if isinstance(page, float) and page.is_integer():
+        return int(page) + 1
+    return page
+
+
 def _format_docs(docs: list[Document]) -> str:
     formatted = []
     for idx, doc in enumerate(docs, start=1):
         metadata = doc.metadata or {}
         filename = _extract_filename(doc)
-        page = metadata.get("page")
+        page = _display_page(metadata.get("page"))
         if page is not None:
             header = f"[{idx}] {filename} (p. {page})"
         else:
@@ -64,7 +75,7 @@ def serialize_lean_sources(docs: list[Document]) -> list[dict]:
             {
                 "index": idx,
                 "filename": _extract_filename(doc),
-                "page": metadata.get("page"),
+                "page": _display_page(metadata.get("page")),
                 "section": metadata.get("section"),
                 "excerpt": (doc.page_content or "")[:350],
             }

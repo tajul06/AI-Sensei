@@ -314,7 +314,7 @@ async def test_prepare_stream_emits_stage_markers_in_order():
         {
             "index": 1,
             "filename": "ch1.pdf",
-            "page": 3,
+            "page": 4,
             "section": "Dynamics",
             "excerpt": "Newton's second law states F = ma.",
         }
@@ -448,3 +448,49 @@ def test_ask_endpoint_empty_active_files_skips_quota_and_invalid_json_returns_40
             quota_mock.assert_not_awaited()
     finally:
         app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+async def test_prepare_stream_expands_active_files_with_sanitized_ampersand():
+    """active_files expands raw and sanitized filenames so Demo Math '&' matches '_' in Pinecone."""
+    from services.rag_pipeline import RagPipelineService
+
+    query_vectors = AsyncMock(return_value={"matches": []})
+
+    class FakeChain:
+        async def astream(self, _q):
+            yield "ok"
+
+    pipeline = RagPipelineService(
+        validate_subject=lambda _s: "stem",
+        verify_session=AsyncMock(),
+        get_history=AsyncMock(return_value=[]),
+        condense=AsyncMock(return_value="q"),
+        condenser_llm_factory=lambda: None,
+        embed_query=AsyncMock(return_value=[0.1, 0.2]),
+        query_vectors=query_vectors,
+        rerank=AsyncMock(),
+        get_chain=lambda _s, _r: FakeChain(),
+        save_message_fn=AsyncMock(),
+        rerank_enabled=False,
+        chunk_delay=0.0,
+    )
+
+    raw_name = "calculus-volume-1_-_WEB chap 3.1& 3.2-001.pdf"
+    sanitized_name = "calculus-volume-1_-_WEB chap 3.1_ 3.2-001.pdf"
+
+    stream = await pipeline.prepare_stream(
+        "Explain limits",
+        "Math",
+        "gsess_1",
+        "guest_demo_1",
+        active_files=[raw_name],
+    )
+    _ = [c async for c in stream]
+
+    query_vectors.assert_awaited_once_with(
+        vector=[0.1, 0.2],
+        top_k=pipeline._broad_top_k,
+        filter={"subject": "Math", "filename": {"$in": [raw_name, sanitized_name]}},
+        namespace="demo-samples",
+    )

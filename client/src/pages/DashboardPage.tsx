@@ -1,27 +1,14 @@
-import { useCallback, useEffect, useState, type ComponentType } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
-  Atom,
-  BookOpen,
-  BookOpenText,
-  Brain,
   CheckCircle,
-  Dna,
-  Feather,
-  Flask,
-  Function as FunctionIcon,
-  GlobeHemisphereWest,
   Moon,
-  Scroll,
   SignOut,
-  Sparkle,
   Sun,
-  Translate,
   UploadSimple,
-  UsersThree,
-  type IconProps,
 } from '@phosphor-icons/react'
+import SubjectIcon from '../components/SubjectIcon'
 import ToastContainer, { type Toast } from '../components/ToastContainer'
 import UploadModal from '../components/UploadModal'
 import { useAuth } from '../contexts/AuthContext'
@@ -37,39 +24,10 @@ import {
   SUBJECTS,
   SUBJECT_META,
   type Subject,
-  type SubjectIconName,
 } from '../lib/constants'
 import '../styles/dashboard.css'
 
 const DEMO_SAMPLE_SUBJECTS = new Set<string>(['Math', 'Chemistry', 'History'])
-
-const SUBJECT_ICON_MAP: Record<SubjectIconName, ComponentType<IconProps>> = {
-  Atom,
-  Flask,
-  Dna,
-  Function: FunctionIcon,
-  Translate,
-  BookOpenText,
-  Scroll,
-  GlobeHemisphereWest,
-  Brain,
-  Feather,
-  UsersThree,
-  Sparkle,
-}
-
-function SubjectIcon({
-  subject,
-  size = 20,
-}: {
-  subject: string
-  size?: number
-}) {
-  const meta = SUBJECT_META[subject as Subject]
-  const IconComponent = meta ? SUBJECT_ICON_MAP[meta.icon] : BookOpen
-  const color = meta?.color ?? 'var(--text-secondary)'
-  return <IconComponent size={size} weight="duotone" color={color} aria-hidden="true" />
-}
 
 function formatSessionTimestamp(iso: string): string {
   const date = new Date(iso)

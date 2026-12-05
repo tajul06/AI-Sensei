@@ -73,7 +73,7 @@ async def test_prepare_stream_emits_sources_marker_at_end():
         {
             "index": 1,
             "filename": "physics.pdf",
-            "page": 3,
+            "page": 4,
             "section": None,
             "excerpt": "Newton's second law states F = ma.",
         }

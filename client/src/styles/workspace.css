@@ -741,7 +741,7 @@
   border-radius: 999px;
   border: var(--border-width) solid var(--border-moderate);
   background-color: var(--bg-surface);
-  color: var(--accent-primary);
+  color: var(--accent-secondary);
   font-family: var(--font-mono);
   font-size: 0.72em;
   font-weight: 500;
@@ -879,6 +879,13 @@
 
 .workspace-stream .send-btn:hover:not(:disabled) {
   background-color: var(--accent-secondary);
+}
+
+.input-sources-warning {
+  font-size: 0.75rem;
+  color: var(--status-warning);
+  padding: 6px 14px 0;
+  line-height: 1.4;
 }
 
 /* ─── Column 3: On-Demand Sources Drawer ─────────────────────────────────── */

@@ -249,6 +249,39 @@ describe('ChatPage', () => {
 
     expect(capturedSignal?.aborted).toBe(true)
     expect(screen.getByText('Partial physics explanation')).toBeInTheDocument()
+    expect(document.querySelector('.refusal-actions')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /check active sources/i })).not.toBeInTheDocument()
+  })
+
+  it('removes empty trailing assistant message on immediate Stop before any chunks arrive', async () => {
+    listSessionsMock.mockResolvedValue({
+      sessions: [{ id: 's1', subject: 'Physics', created_at: '2026-12-01T10:00:00Z' }],
+    })
+    fetchHistoryMock.mockResolvedValue({ messages: [] })
+    askQuestionMock.mockReturnValue(new Promise(() => {}))
+
+    render(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={['/chat/s1']}>
+          <Routes>
+            <Route path="/chat/:sessionId" element={<ChatPage />} />
+            <Route path="/chat" element={<ChatPage />} />
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>
+    )
+
+    const input = await screen.findByPlaceholderText(/ask about physics/i)
+    fireEvent.change(input, { target: { value: 'What is momentum?' } })
+    fireEvent.click(screen.getByRole('button', { name: /send message/i }))
+
+    await screen.findByText('What is momentum?')
+    expect(document.querySelectorAll('.prose-turn-assistant').length).toBe(1)
+
+    fireEvent.click(screen.getByRole('button', { name: /stop generating/i }))
+
+    expect(document.querySelectorAll('.prose-turn-assistant').length).toBe(0)
+    expect(document.querySelector('.refusal-actions')).not.toBeInTheDocument()
   })
 
   it('opens SourcesDrawer with the clicked turn sources rather than latestSources on earlier turns', async () => {

@@ -158,22 +158,25 @@ export const SUBJECT_META: Record<Subject, SubjectMeta> = {
   },
 }
 
-/**
- * @deprecated Kept temporarily for existing components until Tasks 6–9 migrate to `SUBJECT_META`.
- */
-export const SUBJECT_ICONS: Record<Subject, string> = {
-  Physics: '⚛️',
-  Chemistry: '🧪',
-  Biology: '🧬',
-  Math: '📐',
-  Bangla: '🅱️',
-  English: '📖',
-  History: '🏛️',
-  Geography: '🌍',
-  Philosophy: '🧠',
-  Literature: '✍️',
-  'Social Science': '🤝',
-  Religion: '🕌',
+export const GUEST_DEMO_PROMPTS: Partial<Record<Subject, readonly string[]>> = {
+  Math: [
+    'What is the formal definition of a derivative as a limit?',
+    'Explain the relationship between differentiability and continuity',
+    'Walk through a worked example finding the derivative of a polynomial',
+    'How do I find the slope of a tangent line at a point?',
+  ],
+  Chemistry: [
+    'Summarize the structure of an atom and subatomic particles',
+    'How do you balance a chemical equation and use stoichiometry?',
+    'Explain molar mass and how to convert between grams and moles',
+    'Compare ionic and covalent bonding with examples from the text',
+  ],
+  History: [
+    'What factors led to the rise of early river valley civilizations?',
+    'Compare the social structures of Mesopotamia and ancient Egypt',
+    'Summarize the key achievements of the Bronze Age civilizations',
+    'How did early writing systems shape ancient administration?',
+  ],
 }
 
 export const SUBJECT_COLORS: Record<Subject, string> = {

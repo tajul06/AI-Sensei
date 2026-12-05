@@ -11,7 +11,7 @@
 
   --text-primary: #1A1918;
   --text-secondary: #57534E;
-  --text-muted: #858078;
+  --text-muted: #6D6860;
 
   --accent-primary: #C83E2B;
   --accent-secondary: #A93221;
@@ -29,7 +29,7 @@
   --ai-bubble-bg: #FFFFFF;
 
   /* Semantic Status */
-  --status-success: #2F7A4D;
+  --status-success: #256840;
   --status-success-soft: rgba(47, 122, 77, 0.12);
   --status-warning: #B87314;
   --status-warning-soft: rgba(184, 115, 20, 0.12);
@@ -67,7 +67,7 @@
 
   --text-primary: #F4F1EA;
   --text-secondary: #B8B2A6;
-  --text-muted: #827D73;
+  --text-muted: #989287;
 
   --accent-primary: #E05A47;
   --accent-secondary: #EB7260;

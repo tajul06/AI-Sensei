@@ -7,6 +7,7 @@ interface Props {
   isStreaming?: boolean
   onStop?: () => void
   placeholder?: string
+  noActiveSources?: boolean
 }
 
 export default function MessageInput({
@@ -15,6 +16,7 @@ export default function MessageInput({
   isStreaming = false,
   onStop,
   placeholder,
+  noActiveSources = false,
 }: Props) {
   const [value, setValue] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -57,6 +59,11 @@ export default function MessageInput({
           rows={1}
           aria-label="Message input"
         />
+        {noActiveSources && (
+          <div className="input-sources-warning" role="status">
+            All sources toggled off — enable or upload a PDF to ask questions
+          </div>
+        )}
         <div className="input-footer">
           <span className="input-hint">Enter to send · Shift+Enter for new line</span>
           {isStreaming && onStop ? (

@@ -369,7 +369,7 @@
   letter-spacing: 0.01em;
   color: var(--status-success);
   background-color: var(--status-success-soft);
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--border-width) solid var(--border-moderate);
   padding: 3px 8px;
   border-radius: 999px;
   white-space: nowrap;

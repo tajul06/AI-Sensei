@@ -26,6 +26,7 @@ from services.chat_history import get_recent_messages, save_message, verify_sess
 from services.embedding_service import create_query_embedding_async
 from services.guest_store import guest_store, is_guest_user
 from services.llm import get_eval_chain, get_llm_chain, serialize_lean_sources
+from services.pdf_loader import sanitize_filename
 from services.pinecone_client import query_pinecone_async
 from services.query_condense import condense_query
 from services.reranker import rerank_documents
@@ -76,6 +77,25 @@ def _merge_matches(*responses: dict) -> list[dict]:
 EMPTY_SOURCES_REFUSAL = (
     "No study materials are selected. Please enable at least one document to ask a question."
 )
+
+
+def _expand_active_files(active_files: list[str]) -> list[str]:
+    """Expand active filenames with their sanitized forms (deduplicated, order-preserving)."""
+    expanded: list[str] = []
+    seen: set[str] = set()
+    for name in active_files:
+        for candidate in (name,):
+            if candidate not in seen:
+                seen.add(candidate)
+                expanded.append(candidate)
+        try:
+            sanitized = sanitize_filename(name)
+        except ValueError:
+            continue
+        if sanitized not in seen:
+            seen.add(sanitized)
+            expanded.append(sanitized)
+    return expanded
 
 
 class RagPipelineService:
@@ -154,7 +174,7 @@ class RagPipelineService:
                 if is_guest_user(user_id):
                     guest_filter: dict = {"subject": subject}
                     if active_files:
-                        guest_filter["filename"] = {"$in": active_files}
+                        guest_filter["filename"] = {"$in": _expand_active_files(active_files)}
                     queries = [
                         self._query_vectors(
                             vector=embedded_query,
@@ -177,7 +197,7 @@ class RagPipelineService:
                 else:
                     pinecone_filter: dict = {"subject": subject, "user_id": user_id}
                     if active_files:
-                        pinecone_filter["filename"] = {"$in": active_files}
+                        pinecone_filter["filename"] = {"$in": _expand_active_files(active_files)}
                     results = await self._query_vectors(
                         vector=embedded_query,
                         top_k=self._broad_top_k,

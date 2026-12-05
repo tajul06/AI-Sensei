@@ -56,6 +56,7 @@ export default function ChatPage() {
   const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null)
 
   const [activeFiles, setActiveFiles] = useState<string[]>([])
+  const [subjectHasFiles, setSubjectHasFiles] = useState(false)
   const [filesRefreshKey, setFilesRefreshKey] = useState(0)
   const [quota, setQuota] = useState<QuotaStatus | null>(null)
 
@@ -106,6 +107,12 @@ export default function ChatPage() {
     activeSessionIdRef.current = session.id
 
     setActiveSession(session)
+    if (activeFilesSubjectRef.current !== session.subject) {
+      activeFilesSubjectRef.current = null
+      knownFilenamesRef.current = new Set()
+      setActiveFiles([])
+      setSubjectHasFiles(false)
+    }
     setMessages([])
     setAsking(false)
     setRetrievalStage(null)
@@ -196,6 +203,7 @@ export default function ChatPage() {
   const handleFilesLoaded = useCallback((files: UploadedFile[]) => {
     const filenames = files.map(f => f.filename)
     const subject = activeSession?.subject ?? null
+    setSubjectHasFiles(files.length > 0)
 
     if (activeFilesSubjectRef.current !== subject) {
       activeFilesSubjectRef.current = subject
@@ -272,7 +280,7 @@ export default function ChatPage() {
           if (controller.signal.aborted) return
           setRetrievalStage(stage)
         },
-        activeFiles
+        activeFilesSubjectRef.current === activeSession.subject ? activeFiles : undefined
       )
     } catch (err: unknown) {
       if (err instanceof DOMException && err.name === 'AbortError') return
@@ -293,6 +301,15 @@ export default function ChatPage() {
     askAbortRef.current?.abort()
     setAsking(false)
     setRetrievalStage(null)
+    setMessages(prev => {
+      if (prev.length === 0) return prev
+      const last = prev[prev.length - 1]
+      if (last.role !== 'assistant') return prev
+      if (last.content === '') {
+        return prev.slice(0, -1)
+      }
+      return [...prev.slice(0, -1), { ...last, aborted: true }]
+    })
   }
 
   function handleRetry(messageIndex?: number) {
@@ -471,6 +488,7 @@ export default function ChatPage() {
                 asking={asking}
                 retrievalStage={retrievalStage}
                 subject={(activeSession.subject as Subject) ?? 'Physics'}
+                isGuest={isGuest}
                 onSuggestion={text => handleSend(text)}
                 onCitationClick={handleOpenCitation}
                 onRetry={handleRetry}
@@ -484,6 +502,7 @@ export default function ChatPage() {
                 isStreaming={asking}
                 onStop={handleStop}
                 placeholder={`Ask about ${activeSession.subject}…`}
+                noActiveSources={subjectHasFiles && activeFiles.length === 0}
               />
             </div>
           </>

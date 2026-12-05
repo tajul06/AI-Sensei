@@ -521,8 +521,8 @@
   padding: 5px 10px;
   border-radius: var(--radius-sm);
   border: var(--border-width) solid var(--border-moderate);
-  background-color: var(--accent-soft);
-  color: var(--accent-primary);
+  background-color: var(--bg-elevated);
+  color: var(--accent-secondary);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 500;

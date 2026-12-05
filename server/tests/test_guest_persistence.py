@@ -159,8 +159,8 @@ def test_format_docs_numbers_chunks_with_filename_and_page():
     assert "[2]" in formatted
     assert "calc.pdf" in formatted
     assert "notes.pdf" in formatted
-    assert "12" in formatted
-    assert "4" in formatted
+    assert "13" in formatted
+    assert "5" in formatted
 
 
 def test_serialize_lean_sources_truncates_excerpt_and_extracts_fields():
@@ -183,7 +183,7 @@ def test_serialize_lean_sources_truncates_excerpt_and_extracts_fields():
     assert lean[0] == {
         "index": 1,
         "filename": "a.pdf",
-        "page": 3,
+        "page": 4,
         "section": "3.1",
         "excerpt": "A" * 350,
     }

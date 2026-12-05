@@ -14,7 +14,7 @@ import {
   SlidersHorizontal,
   UploadSimple,
 } from '@phosphor-icons/react'
-import { SUBJECT_META } from '../lib/constants'
+import { GUEST_DEMO_PROMPTS, SUBJECT_META } from '../lib/constants'
 import type { Subject } from '../lib/constants'
 import type { LeanSource, RetrievalStage, SourceDocument } from '../lib/api'
 
@@ -23,6 +23,7 @@ export interface Message {
   role: 'user' | 'assistant'
   content: string
   sources?: LeanSource[] | SourceDocument[]
+  aborted?: boolean
 }
 
 interface Props {
@@ -31,6 +32,7 @@ interface Props {
   asking?: boolean
   retrievalStage?: RetrievalStage | null
   subject: Subject
+  isGuest?: boolean
   onSuggestion?: (text: string) => void
   onCitationClick?: (index: number, sources?: LeanSource[]) => void
   onRetry?: (messageIndex: number) => void
@@ -45,7 +47,7 @@ const RETRIEVAL_STEPS: { key: RetrievalStage; label: string }[] = [
 ]
 
 const REFUSAL_PATTERN =
-  /not covered|don't have (enough )?information|do not have (enough )?information|enable at least one document|no relevant (passages|sources|documents)/i
+  /not covered|don't have (enough )?information|do not have (enough )?information|don't have that covered|do not have that covered|try uploading more notes|uploaded material yet|enable at least one document|no relevant (passages|sources|documents)/i
 
 export function normalizeSources(sources?: LeanSource[] | SourceDocument[]): LeanSource[] {
   if (!sources || sources.length === 0) return []
@@ -81,8 +83,13 @@ export function normalizeSources(sources?: LeanSource[] | SourceDocument[]): Lea
   })
 }
 
-function isRefusalResponse(content: string, sourcesCount: number, isComplete: boolean): boolean {
-  if (!isComplete || !content.trim()) return false
+function isRefusalResponse(
+  content: string,
+  sourcesCount: number,
+  isComplete: boolean,
+  aborted?: boolean
+): boolean {
+  if (aborted || !isComplete || !content.trim()) return false
   if (sourcesCount === 0) return true
   return REFUSAL_PATTERN.test(content)
 }
@@ -241,6 +248,7 @@ export default function ChatWindow({
   asking = false,
   retrievalStage = null,
   subject,
+  isGuest = false,
   onSuggestion,
   onCitationClick,
   onRetry,
@@ -267,7 +275,10 @@ export default function ChatWindow({
   }
 
   if (messages.length === 0 && !loading) {
-    const starterPrompts = SUBJECT_META[subject]?.prompts ?? SUBJECT_META.Physics.prompts
+    const starterPrompts =
+      (isGuest && GUEST_DEMO_PROMPTS[subject]) ||
+      SUBJECT_META[subject]?.prompts ||
+      SUBJECT_META.Physics.prompts
     return (
       <div className="chat-window">
         <div className="empty-chat">
@@ -317,7 +328,12 @@ export default function ChatWindow({
         const isStreamingThis = isLast && asking
         const isComplete = !isStreamingThis && !loading
         const normalizedSources = normalizeSources(msg.sources)
-        const showRefusal = isRefusalResponse(msg.content, normalizedSources.length, isComplete)
+        const showRefusal = isRefusalResponse(
+          msg.content,
+          normalizedSources.length,
+          isComplete,
+          msg.aborted
+        )
 
         return (
           <article
