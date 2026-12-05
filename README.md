@@ -51,7 +51,7 @@
 | **Security** | Path traversal protection via `sanitize_filename()` and strict file validation. |
 
 <p align="center">
-  <img width="929" alt="AI Sensei Landing & Live Citation Preview" src="client/logo/landing_preview.jpg" />
+  <img width="100%" alt="AI Sensei Landing & Live Citation Preview" src="client/logo/landingPageDark.png" />
 </p>
 
 ---
