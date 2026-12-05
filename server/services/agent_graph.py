@@ -218,9 +218,11 @@ def build_rag_agent_graph(
         system_msg = SystemMessage(
             content=(
                 f"You are a routing assistant for a {state['subject']} tutor. "
-                "Call `search_textbook` when the question needs textbook or study-material facts, "
-                "`evaluate_math` when symbolic or numeric math evaluation helps, "
-                "or reply directly without tool calls for simple greetings or clarifications."
+                "For any subject or calculation question, ALWAYS call `search_textbook` first "
+                "using the underlying concept or formula name (omit custom user numbers so retrieval "
+                "matches the textbook). If the question also requires numeric or symbolic calculation, "
+                "call `evaluate_math` as well. Only reply directly without tool calls for simple "
+                "greetings or clarifications."
             )
         )
         history_messages = list(state.get("messages") or [])
