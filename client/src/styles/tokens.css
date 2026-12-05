@@ -4,8 +4,8 @@
 [data-theme="light"] {
   /* Core Palette — Warm Paper, Sumi Ink, Vermilion */
   --bg-base: #F7F5F0;
-  --bg-surface: #FFFFFF;
-  --bg-elevated: #EFECE6;
+  --bg-surface: #EFECE5;
+  --bg-elevated: #FFFFFF;
   --bg-hover: #E9E5DC;
   --bg-active: #E0DCD3;
 
@@ -25,7 +25,7 @@
   --border-strong: #C2BCB0;
 
   /* Message Surfaces */
-  --user-bubble-bg: #EFECE6;
+  --user-bubble-bg: #EFECE5;
   --ai-bubble-bg: #FFFFFF;
 
   /* Semantic Status */
@@ -60,8 +60,8 @@
 
 [data-theme="dark"] {
   --bg-base: #141312;
-  --bg-surface: #1C1B19;
-  --bg-elevated: #242220;
+  --bg-surface: #1D1C1A;
+  --bg-elevated: #252421;
   --bg-hover: #2E2C29;
   --bg-active: #383531;
 
@@ -78,8 +78,8 @@
   --border-moderate: #383531;
   --border-strong: #4A4640;
 
-  --user-bubble-bg: #242220;
-  --ai-bubble-bg: #1C1B19;
+  --user-bubble-bg: #252421;
+  --ai-bubble-bg: #1D1C1A;
 
   --status-success: #4ADE80;
   --status-success-soft: rgba(74, 222, 128, 0.14);
