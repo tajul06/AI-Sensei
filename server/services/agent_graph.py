@@ -339,8 +339,14 @@ def build_rag_agent_graph(
             subject_prompt,
             (
                 "When you use information from a numbered chunk in Study Material, "
-                "cite the claim inline using its bracketed number like [1] or [2]. "
+                "cite the claim inline using individual bracketed numbers like [1] or [2][4] "
+                "(never group them as [2, 4], and avoid repeating the same citation twice in one sentence). "
                 "Only cite chunk numbers that appear in Study Material."
+            ),
+            (
+                "Math formatting: ALWAYS use display math ($$ ... $$) on separate lines for formulas "
+                "and multi-step algebra (using \\begin{aligned} ... \\end{aligned} or one $$ block per step). "
+                "Never jam multiple equations onto a single inline line."
             ),
         ]
         human_parts = [f"Study Material:\n{formatted_docs}"]

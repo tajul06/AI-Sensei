@@ -106,36 +106,46 @@ function renderInlineCitations(
 ): ReactNode {
   if (typeof children === 'string') {
     if (!children.includes('[')) return children
-    const parts = children.split(/(\[\d+\])/g)
+    const parts = children.split(/(\[\d+(?:\s*,\s*\d+)*\])/g)
     if (parts.length === 1) return children
 
     return parts.map((part, idx) => {
-      const match = /^\[(\d+)\]$/.exec(part)
+      const match = /^\[(\d+(?:\s*,\s*\d+)*)\]$/.exec(part)
       if (!match) return <Fragment key={idx}>{part}</Fragment>
 
-      const num = Number.parseInt(match[1], 10)
-      if (sources.length === 0 || num < 1 || num > sources.length) {
-        return <Fragment key={idx}>{part}</Fragment>
-      }
-
-      const source = sources.find(s => s.index === num) ?? sources[num - 1]
-      if (!source) return <Fragment key={idx}>{part}</Fragment>
-
-      const label =
-        source.page !== null && source.page !== undefined
-          ? `${source.filename} · p. ${source.page}`
-          : source.filename
+      const nums = match[1]
+        .split(',')
+        .map(s => Number.parseInt(s.trim(), 10))
+        .filter(n => !Number.isNaN(n))
 
       return (
-        <button
-          key={idx}
-          type="button"
-          className="citation-badge"
-          onClick={() => onCitationClick?.(source.index ?? num, sources)}
-          aria-label={`Source ${num}: ${label}`}
-        >
-          {label}
-        </button>
+        <Fragment key={idx}>
+          {nums.map((num, nIdx) => {
+            if (sources.length === 0 || num < 1 || num > sources.length) {
+              return <Fragment key={nIdx}>{`[${num}]`}</Fragment>
+            }
+
+            const source = sources.find(s => s.index === num) ?? sources[num - 1]
+            if (!source) return <Fragment key={nIdx}>{`[${num}]`}</Fragment>
+
+            const label =
+              source.page !== null && source.page !== undefined
+                ? `${source.filename} · p. ${source.page}`
+                : source.filename
+
+            return (
+              <button
+                key={nIdx}
+                type="button"
+                className="citation-badge"
+                onClick={() => onCitationClick?.(source.index ?? num, sources)}
+                aria-label={`Source ${num}: ${label}`}
+              >
+                {label}
+              </button>
+            )
+          })}
+        </Fragment>
       )
     })
   }
@@ -310,7 +320,7 @@ export default function ChatWindow({
       {messages.map((msg, index) => {
         if (msg.role === 'user') {
           return (
-            <div key={msg.id} className="prose-turn prose-turn-user" id={`msg-${msg.id}`}>
+            <div key={msg.id} className="prose-turn prose-turn-user border-b border-hairline pb-4 mb-4" id={`msg-${msg.id}`}>
               <h2 className="prose-user-prompt">{msg.content}</h2>
             </div>
           )
