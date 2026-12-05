@@ -109,9 +109,14 @@ function renderInlineCitations(
     const parts = children.split(/(\[\d+(?:\s*,\s*\d+)*\])/g)
     if (parts.length === 1) return children
 
+    let prevBadgeKey: string | null = null
     return parts.map((part, idx) => {
       const match = /^\[(\d+(?:\s*,\s*\d+)*)\]$/.exec(part)
-      if (!match) return <Fragment key={idx}>{part}</Fragment>
+      if (!match) {
+        const trimmed = prevBadgeKey !== null ? part.replace(/^\s+([.,:])/, '$1') : part
+        if (part.trim().length > 0) prevBadgeKey = null
+        return <Fragment key={idx}>{trimmed}</Fragment>
+      }
 
       const nums = match[1]
         .split(',')
@@ -122,16 +127,25 @@ function renderInlineCitations(
         <Fragment key={idx}>
           {nums.map((num, nIdx) => {
             if (sources.length === 0 || num < 1 || num > sources.length) {
+              prevBadgeKey = null
               return <Fragment key={nIdx}>{`[${num}]`}</Fragment>
             }
 
             const source = sources.find(s => s.index === num) ?? sources[num - 1]
-            if (!source) return <Fragment key={nIdx}>{`[${num}]`}</Fragment>
+            if (!source) {
+              prevBadgeKey = null
+              return <Fragment key={nIdx}>{`[${num}]`}</Fragment>
+            }
 
             const label =
               source.page !== null && source.page !== undefined
                 ? `${source.filename} · p. ${source.page}`
                 : source.filename
+            const badgeKey = `${source.filename}::${source.page ?? ''}`
+            if (badgeKey === prevBadgeKey) {
+              return null
+            }
+            prevBadgeKey = badgeKey
 
             return (
               <button
@@ -201,10 +215,10 @@ function RetrievalStatusPill({
 }
 
 function normalizeDisplayMath(content: string): string {
-  return content.replace(/\$\$([\s\S]*?)\$\$/g, (_match, inner: string) => {
-    const trimmed = inner.trim()
-    return `\n\n$$\n${trimmed}\n$$\n\n`
-  })
+  return content
+    .replace(/\\\[([\s\S]*?)\\\]/g, (_match, inner: string) => `\n\n$$\n${inner.trim()}\n$$\n\n`)
+    .replace(/\\\(([\s\S]*?)\\\)/g, (_match, inner: string) => `$${inner.trim()}$`)
+    .replace(/\$\$([\s\S]*?)\$\$/g, (_match, inner: string) => `\n\n$$\n${inner.trim()}\n$$\n\n`)
 }
 
 function AssistantProse({

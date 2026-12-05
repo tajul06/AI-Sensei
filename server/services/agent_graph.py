@@ -344,8 +344,8 @@ def build_rag_agent_graph(
                 "Only cite chunk numbers that appear in Study Material."
             ),
             (
-                "Math formatting: ALWAYS use display math ($$ ... $$) on separate lines for formulas "
-                "and multi-step algebra (using \\begin{aligned} ... \\end{aligned} or one $$ block per step). "
+                "Math formatting: ALWAYS put $$ on its own line with a blank line above and below "
+                "for display equations (using \\begin{aligned} ... \\end{aligned} or one $$ block per step). "
                 "Never jam multiple equations onto a single inline line."
             ),
         ]
