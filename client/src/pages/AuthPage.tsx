@@ -1,12 +1,12 @@
 import { Component, useEffect, useState, type ReactNode } from 'react'
 import {
   BookOpen,
+  BookOpenText,
   CaretDown,
   CaretUp,
   CheckCircle,
   FileText,
   Moon,
-  Sparkle,
   Sun,
   WarningCircle,
 } from '@phosphor-icons/react'
@@ -115,7 +115,7 @@ function AuthPageView({
   const [demoLoading, setDemoLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-  const [excerptOpen, setExcerptOpen] = useState(false)
+  const [excerptOpen, setExcerptOpen] = useState(true)
 
   const { signIn, signUp, signInAsGuest } = useAuth()
 
@@ -182,13 +182,15 @@ function AuthPageView({
       <section className="auth-left" aria-label="Authentication">
         <header className="auth-left-topbar">
           <div className="auth-brand">
-            <img
-              src="/logo.svg"
-              alt="AI Sensei logo"
-              className="auth-brand-logo"
-              width={32}
-              height={32}
-            />
+            <span className="auth-brand-logo-wrap">
+              <img
+                src="/logo.svg"
+                alt="AI Sensei logo"
+                className="auth-brand-logo"
+                width={32}
+                height={32}
+              />
+            </span>
             <span className="auth-brand-name">AI Sensei</span>
           </div>
 
@@ -205,9 +207,9 @@ function AuthPageView({
 
         <main className="auth-left-body">
           <h1 className="auth-heading">
-            Study smarter,
+            Ask your textbooks.
             <br />
-            not harder.
+            Verify every answer.
           </h1>
           <p className="auth-subtitle">
             Upload your textbooks and lecture PDFs, then ask questions grounded directly in your
@@ -222,7 +224,7 @@ function AuthPageView({
               onClick={handleDemoSignIn}
               disabled={anyBusy}
             >
-              <Sparkle size={17} weight="fill" aria-hidden="true" />
+              <BookOpenText size={17} weight="fill" aria-hidden="true" />
               {demoLoading ? 'Starting demo…' : 'Try Demo (No Sign-Up)'}
             </button>
 
@@ -375,7 +377,15 @@ function AuthPageView({
                 <p>
                   In an isolated system with no net external force, the internal impulse exerted by
                   object A on B is equal and opposite to B on A, so total linear momentum before
-                  and after impact remains constant.
+                  and after impact remains constant.{' '}
+                  <button
+                    type="button"
+                    className="auth-inline-cite"
+                    onClick={() => setExcerptOpen(prev => !prev)}
+                    aria-label="Toggle source 1 excerpt"
+                  >
+                    [1]
+                  </button>
                 </p>
 
                 <button
@@ -409,10 +419,6 @@ function AuthPageView({
               </div>
             </div>
           </div>
-
-          <p className="auth-preview-hint">
-            Click the citation badge above to inspect the grounded textbook excerpt.
-          </p>
         </div>
       </aside>
     </div>
