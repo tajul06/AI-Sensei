@@ -72,6 +72,10 @@ def evaluate_math(expression: str) -> str:
 
 
 def _default_router_llm() -> ChatOpenAI:
+    if not NVIDIA_API_KEY:
+        raise RuntimeError(
+            "Environment variable 'NVIDIA_API_KEY' is required to run the NVIDIA NIM router."
+        )
     return ChatOpenAI(
         base_url=NVIDIA_BASE_URL,
         api_key=NVIDIA_API_KEY,

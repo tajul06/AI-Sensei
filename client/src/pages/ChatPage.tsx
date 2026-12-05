@@ -434,7 +434,7 @@ export default function ChatPage() {
                 )}
                 {asking && retrievalStage && (
                   <span className="workspace-status-text" role="status">
-                    {STAGE_LABELS[retrievalStage]}
+                    {STAGE_LABELS[retrievalStage] ?? retrievalStage}
                   </span>
                 )}
               </div>
