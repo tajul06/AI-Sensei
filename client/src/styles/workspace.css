@@ -669,6 +669,15 @@
 
 /* ─── Retrieval Status Pill ──────────────────────────────────────────────── */
 
+.retrieval-status-line {
+  margin-bottom: 10px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
 .retrieval-pill {
   display: inline-flex;
   align-items: center;

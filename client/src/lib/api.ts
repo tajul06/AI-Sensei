@@ -75,7 +75,12 @@ async function parseErrorMessage(res: Response, fallback: string): Promise<strin
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type RetrievalStage = 'searching' | 'reranking' | 'answering'
+/**
+ * Retrieval stage emitted via `__STAGE__:` stream markers, e.g.
+ * `'Searching textbook...'`, `'Refining query...'`, `'Evaluating math...'`,
+ * or legacy `'searching' | 'reranking' | 'answering'`.
+ */
+export type RetrievalStage = string
 
 export interface QuotaStatus {
   used: number
@@ -131,7 +136,6 @@ export interface UploadedFile {
 const STAGE_MARKER = '\n__STAGE__:'
 const LEADING_STAGE_MARKER = '__STAGE__:'
 const SOURCES_MARKER = '\n__SOURCES__:'
-const VALID_STAGES = new Set<RetrievalStage>(['searching', 'reranking', 'answering'])
 const MAX_MARKER_PREFIX_LEN = Math.max(STAGE_MARKER.length, SOURCES_MARKER.length) - 1
 
 function trailingMarkerPrefixLength(text: string): number {
@@ -178,8 +182,8 @@ export async function askQuestion(
   let sourcesBuffer = ''
 
   const emitStage = (raw: string) => {
-    const stage = raw.trim() as RetrievalStage
-    if (VALID_STAGES.has(stage)) {
+    const stage = raw.trim()
+    if (stage) {
       onStage?.(stage)
     }
   }

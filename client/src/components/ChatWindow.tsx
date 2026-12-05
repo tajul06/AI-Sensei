@@ -40,11 +40,16 @@ interface Props {
   onHighlightSources?: () => void
 }
 
-const RETRIEVAL_STEPS: { key: RetrievalStage; label: string }[] = [
-  { key: 'searching', label: 'Searching' },
-  { key: 'reranking', label: 'Reranking' },
-  { key: 'answering', label: 'Answering' },
-]
+const LEGACY_STAGE_LABELS: Record<string, string> = {
+  searching: 'Searching textbook...',
+  reranking: 'Reranking sources...',
+  answering: 'Composing answer...',
+}
+
+function formatRetrievalStage(stage: RetrievalStage | null): string {
+  if (!stage) return 'Searching textbook...'
+  return LEGACY_STAGE_LABELS[stage] ?? stage
+}
 
 const REFUSAL_PATTERN =
   /not covered|don't have (enough )?information|do not have (enough )?information|don't have that covered|do not have that covered|try uploading more notes|uploaded material yet|enable at least one document|no relevant (passages|sources|documents)/i
@@ -146,36 +151,23 @@ function renderInlineCitations(
 
 function RetrievalStatusPill({
   isStreaming,
+  hasContent,
   retrievalStage,
   sources,
   onOpenSources,
 }: {
   isStreaming: boolean
+  hasContent: boolean
   retrievalStage: RetrievalStage | null
   sources: LeanSource[]
   onOpenSources?: () => void
 }) {
   if (isStreaming) {
-    const activeStage = retrievalStage ?? 'searching'
-    const activeIdx = RETRIEVAL_STEPS.findIndex(s => s.key === activeStage)
+    if (hasContent) return null
 
     return (
-      <div className="retrieval-pill active" role="status" aria-live="polite">
-        <span className="retrieval-dot" aria-hidden="true" />
-        <span className="retrieval-steps">
-          {RETRIEVAL_STEPS.map((step, i) => (
-            <Fragment key={step.key}>
-              {i > 0 && <span className="retrieval-sep" aria-hidden="true">→</span>}
-              <span
-                className={`retrieval-step ${
-                  i === activeIdx ? 'current' : i < activeIdx ? 'done' : ''
-                }`}
-              >
-                {step.label}
-              </span>
-            </Fragment>
-          ))}
-        </span>
+      <div className="retrieval-status-line" role="status" aria-live="polite">
+        {formatRetrievalStage(retrievalStage)}
       </div>
     )
   }
@@ -343,6 +335,7 @@ export default function ChatWindow({
           >
             <RetrievalStatusPill
               isStreaming={isStreamingThis}
+              hasContent={Boolean(msg.content)}
               retrievalStage={retrievalStage}
               sources={normalizedSources}
               onOpenSources={() => {

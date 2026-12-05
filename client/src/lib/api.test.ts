@@ -183,6 +183,39 @@ describe('api client', () => {
     expect(chunks2.join('')).toBe('Clean text')
   })
 
+  it('forwards agent status strings (__STAGE__:Searching textbook..., Refining query..., Evaluating math...) to onStage without leaking into onChunk', async () => {
+    const encoder = new TextEncoder()
+    const stream = new ReadableStream({
+      start(c) {
+        c.enqueue(encoder.encode('__STAGE__:Searching textbook...\n'))
+        c.enqueue(encoder.encode('\n__STAGE__:Refining query...\n'))
+        c.enqueue(encoder.encode('\n__STAGE__:Evaluating math...\nForce equals mass.'))
+        c.close()
+      },
+    })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(stream, { status: 200 })))
+
+    const chunks: string[] = []
+    const stages: RetrievalStage[] = []
+
+    await askQuestion(
+      'Derive F = ma',
+      'Physics',
+      'sess-1',
+      t => chunks.push(t),
+      undefined,
+      undefined,
+      s => stages.push(s)
+    )
+
+    expect(stages).toEqual([
+      'Searching textbook...',
+      'Refining query...',
+      'Evaluating math...',
+    ])
+    expect(chunks.join('')).toBe('Force equals mass.')
+  })
+
   it('handles __STAGE__ and __SOURCES__ split across arbitrary chunk boundaries and incomplete abort', async () => {
     const encoder = new TextEncoder()
     const leanSources: LeanSource[] = [
