@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
   CheckCircle,
+  MagnifyingGlass,
   Moon,
   SignOut,
   Sun,
@@ -17,12 +18,12 @@ import {
   createSession,
   getQuota,
   listSessions,
+  listUploadedFiles,
   type ChatSession,
   type QuotaStatus,
 } from '../lib/api'
 import {
   SUBJECTS,
-  SUBJECT_META,
   type Subject,
 } from '../lib/constants'
 import '../styles/dashboard.css'
@@ -52,6 +53,8 @@ export default function DashboardPage() {
 
   const [sessions, setSessions] = useState<ChatSession[]>([])
   const [quota, setQuota] = useState<QuotaStatus | null>(null)
+  const [fileCounts, setFileCounts] = useState<Partial<Record<Subject, number>>>({})
+  const [searchQuery, setSearchQuery] = useState('')
   const [creatingSubject, setCreatingSubject] = useState<Subject | null>(null)
   const [uploadSubject, setUploadSubject] = useState<Subject | null>(null)
   const [toasts, setToasts] = useState<Toast[]>([])
@@ -89,10 +92,30 @@ export default function DashboardPage() {
         // Quota badge stays hidden if unavailable
       })
 
+    Promise.allSettled(
+      SUBJECTS.map(async subject => {
+        const res = await listUploadedFiles(subject)
+        return [subject, res.files.length] as const
+      })
+    ).then(results => {
+      if (!active) return
+      const next: Partial<Record<Subject, number>> = {}
+      for (const item of results) {
+        if (item.status === 'fulfilled') {
+          next[item.value[0]] = item.value[1]
+        }
+      }
+      setFileCounts(next)
+    })
+
     return () => {
       active = false
     }
   }, [])
+
+  const filteredSubjects = SUBJECTS.filter(subject =>
+    subject.toLowerCase().includes(searchQuery.trim().toLowerCase())
+  )
 
   async function handleStartStudying(subject: Subject) {
     if (creatingSubject) return
@@ -194,25 +217,60 @@ export default function DashboardPage() {
 
         <section className="dashboard-section" aria-labelledby="subjects-heading">
           <div className="dashboard-section-header">
-            <h2 id="subjects-heading" className="dashboard-section-title">
-              All Subjects
-            </h2>
-            <span className="dashboard-section-meta">{SUBJECTS.length} subjects</span>
+            <div className="dashboard-section-title-group">
+              <h2 id="subjects-heading" className="dashboard-section-title">
+                All Subjects
+              </h2>
+              <span className="dashboard-section-meta">{filteredSubjects.length} subjects</span>
+            </div>
+
+            <label className="subject-search-wrap">
+              <MagnifyingGlass size={14} className="subject-search-icon" aria-hidden="true" />
+              <input
+                type="search"
+                className="subject-search-input"
+                placeholder="Filter subjects…"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                aria-label="Filter subjects"
+              />
+            </label>
           </div>
 
           <div className="subject-grid">
-            {SUBJECTS.map(subject => {
-              const meta = SUBJECT_META[subject]
+            {filteredSubjects.map(subject => {
               const isSampleReady = isGuest && DEMO_SAMPLE_SUBJECTS.has(subject)
               const isCreating = creatingSubject === subject
+              const count = fileCounts[subject]
+              const docStatus =
+                count === undefined
+                  ? isSampleReady
+                    ? '1 PDF · Ready'
+                    : 'No PDFs yet'
+                  : count === 0
+                    ? 'No PDFs yet'
+                    : `${count} ${count === 1 ? 'PDF' : 'PDFs'} · Ready`
 
               return (
-                <article key={subject} className="subject-card">
+                <article
+                  key={subject}
+                  className="subject-card"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => void handleStartStudying(subject)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      void handleStartStudying(subject)
+                    }
+                  }}
+                  aria-disabled={creatingSubject !== null}
+                >
                   <div>
                     <div className="subject-card-top">
                       <div className="subject-card-identity">
                         <span className="subject-icon-box">
-                          <SubjectIcon subject={subject} size={22} />
+                          <SubjectIcon subject={subject} size={22} monochrome />
                         </span>
                         <h3 className="subject-card-name">{subject}</h3>
                       </div>
@@ -225,30 +283,26 @@ export default function DashboardPage() {
                       )}
                     </div>
 
-                    <p className="subject-card-prompt" style={{ marginTop: 12 }}>
-                      {meta.prompts[0]}
-                    </p>
+                    <p className="subject-status-mono">{docStatus}</p>
                   </div>
 
                   <div className="subject-card-actions">
-                    <button
-                      type="button"
-                      className="subject-btn-primary"
-                      onClick={() => void handleStartStudying(subject)}
-                      disabled={creatingSubject !== null}
-                    >
-                      <span>{isCreating ? 'Starting…' : 'Start Studying'}</span>
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </button>
+                    <span className="subject-open-label">
+                      <span>{isCreating ? 'Opening…' : 'Open'}</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </span>
 
                     <button
                       type="button"
                       className="subject-btn-secondary"
-                      onClick={() => setUploadSubject(subject)}
+                      onClick={e => {
+                        e.stopPropagation()
+                        setUploadSubject(subject)
+                      }}
                       disabled={creatingSubject !== null}
                     >
-                      <UploadSimple size={15} aria-hidden="true" />
-                      <span>Upload PDFs</span>
+                      <UploadSimple size={14} aria-hidden="true" />
+                      <span>Upload PDF</span>
                     </button>
                   </div>
                 </article>
@@ -262,7 +316,15 @@ export default function DashboardPage() {
         <UploadModal
           defaultSubject={uploadSubject}
           onClose={() => setUploadSubject(null)}
-          onSuccess={msg => addToast('success', msg)}
+          onSuccess={msg => {
+            addToast('success', msg)
+            const target = uploadSubject
+            listUploadedFiles(target)
+              .then(res => {
+                setFileCounts(prev => ({ ...prev, [target]: res.files.length }))
+              })
+              .catch(() => {})
+          }}
           onError={msg => addToast('error', msg)}
         />
       )}

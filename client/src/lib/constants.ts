@@ -27,7 +27,7 @@ export type SubjectIconName =
   | 'Brain'
   | 'Feather'
   | 'UsersThree'
-  | 'Sparkle'
+  | 'BookBookmark'
 
 export interface SubjectMeta {
   icon: SubjectIconName
@@ -147,7 +147,7 @@ export const SUBJECT_META: Record<Subject, SubjectMeta> = {
     ],
   },
   Religion: {
-    icon: 'Sparkle',
+    icon: 'BookBookmark',
     color: '#9C7326',
     prompts: [
       'Summarize the foundational teachings in this chapter',
@@ -166,10 +166,10 @@ export const GUEST_DEMO_PROMPTS: Partial<Record<Subject, readonly string[]>> = {
     'How do I find the slope of a tangent line at a point?',
   ],
   Chemistry: [
-    'Summarize the structure of an atom and subatomic particles',
-    'How do you balance a chemical equation and use stoichiometry?',
-    'Explain molar mass and how to convert between grams and moles',
-    'Compare ionic and covalent bonding with examples from the text',
+    "What are the 5 postulates of Dalton's atomic theory?",
+    "How did Rutherford's gold foil experiment change the model of the atom?",
+    'Why is the atomic mass of an element on the periodic table usually not a whole number?',
+    'An ion has 53 protons, 74 neutrons, and 54 electrons. What is its mass number and net charge?',
   ],
   History: [
     'What factors led to the rise of early river valley civilizations?',

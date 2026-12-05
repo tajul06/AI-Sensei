@@ -45,3 +45,5 @@ client/coverage/
 pre readme.md
 docs/superpowers/
 client/logo/
+
+.superpowers/
