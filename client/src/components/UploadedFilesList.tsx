@@ -61,14 +61,12 @@ export default function UploadedFilesList({
     setDeletingId(file.id)
     try {
       await deleteUploadedFile(file.id)
-      setState(prev => {
-        const nextFiles = prev.files.filter(f => f.id !== file.id)
-        onFilesLoadedRef.current?.(nextFiles)
-        return {
-          ...prev,
-          files: nextFiles,
-        }
-      })
+      const nextFiles = files.filter(f => f.id !== file.id)
+      setState(prev => ({
+        ...prev,
+        files: prev.files.filter(f => f.id !== file.id),
+      }))
+      onFilesLoadedRef.current?.(nextFiles)
     } catch (err: unknown) {
       onError?.(err instanceof Error ? err.message : 'Failed to delete file')
     } finally {

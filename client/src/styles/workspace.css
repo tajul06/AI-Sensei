@@ -29,6 +29,7 @@
   border-bottom: var(--border-width) solid var(--border-subtle);
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 10px;
 }
 
@@ -529,17 +530,19 @@
   flex-direction: column;
 }
 
-.workspace-stream .chat-messages {
+.workspace-stream .chat-window {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   padding: 28px 24px;
 }
 
-.workspace-stream .messages-inner,
+.workspace-stream .chat-window > .message-row,
+.workspace-stream .chat-window > .empty-chat,
 .workspace-stream .input-wrapper {
   max-width: 740px;
-  margin: 0 auto;
+  margin-left: auto;
+  margin-right: auto;
   width: 100%;
 }
 
@@ -694,6 +697,8 @@
     top: 0;
     left: 0;
     bottom: 0;
+    max-height: none;
+    border-bottom: none;
     z-index: 40;
     transform: translateX(-100%);
   }
