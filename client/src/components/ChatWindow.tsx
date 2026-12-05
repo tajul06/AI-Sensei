@@ -200,6 +200,13 @@ function RetrievalStatusPill({
   return null
 }
 
+function normalizeDisplayMath(content: string): string {
+  return content.replace(/\$\$([\s\S]*?)\$\$/g, (_match, inner: string) => {
+    const trimmed = inner.trim()
+    return `\n\n$$\n${trimmed}\n$$\n\n`
+  })
+}
+
 function AssistantProse({
   content,
   sources,
@@ -239,7 +246,7 @@ function AssistantProse({
       rehypePlugins={[rehypeKatex]}
       components={components}
     >
-      {content}
+      {normalizeDisplayMath(content)}
     </ReactMarkdown>
   )
 }
