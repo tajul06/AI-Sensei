@@ -75,9 +75,30 @@ async function parseErrorMessage(res: Response, fallback: string): Promise<strin
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
+export type RetrievalStage = 'searching' | 'reranking' | 'answering'
+
+export interface QuotaStatus {
+  used: number
+  limit: number
+  is_guest: boolean
+}
+
+export interface LeanSource {
+  index: number
+  filename: string
+  page: number | string | null
+  section?: string | null
+  excerpt: string
+}
+
 export interface SourceDocument {
-  page_content: string
-  metadata: Record<string, unknown>
+  page_content?: string
+  metadata?: Record<string, unknown>
+  index?: number
+  filename?: string
+  page?: number | string | null
+  section?: string | null
+  excerpt?: string
 }
 
 export interface AskResponse {
@@ -94,6 +115,7 @@ export interface ChatSession {
 export interface ChatMessage {
   role: 'user' | 'assistant'
   content: string
+  sources?: LeanSource[]
   created_at?: string
 }
 
@@ -106,7 +128,22 @@ export interface UploadedFile {
 
 // ─── Endpoints ────────────────────────────────────────────────────────────────
 
+const STAGE_MARKER = '\n__STAGE__:'
+const LEADING_STAGE_MARKER = '__STAGE__:'
 const SOURCES_MARKER = '\n__SOURCES__:'
+const VALID_STAGES = new Set<RetrievalStage>(['searching', 'reranking', 'answering'])
+const MAX_MARKER_PREFIX_LEN = Math.max(STAGE_MARKER.length, SOURCES_MARKER.length) - 1
+
+function trailingMarkerPrefixLength(text: string): number {
+  const maxLen = Math.min(text.length, MAX_MARKER_PREFIX_LEN)
+  for (let len = maxLen; len >= 1; len--) {
+    const suffix = text.slice(text.length - len)
+    if (STAGE_MARKER.startsWith(suffix) || SOURCES_MARKER.startsWith(suffix)) {
+      return len
+    }
+  }
+  return 0
+}
 
 /** POST /ask/ — ask a question in a session */
 export async function askQuestion(
@@ -115,13 +152,18 @@ export async function askQuestion(
   sessionId: string,
   onChunk: (text: string) => void,
   signal?: AbortSignal,
-  onSources?: (sources: SourceDocument[]) => void
+  onSources?: (sources: LeanSource[]) => void,
+  onStage?: (stage: RetrievalStage) => void,
+  activeFiles?: string[]
 ): Promise<void> {
   const headers = await authHeaders()
   const body = new FormData()
   body.append('user_query', userQuery)
   body.append('subject', subject)
   body.append('session_id', sessionId)
+  if (activeFiles !== undefined) {
+    body.append('active_files', JSON.stringify(activeFiles))
+  }
 
   const res = await fetch(`${BASE_URL}/ask/`, { method: 'POST', headers, body, signal })
   if (!res.ok) {
@@ -131,8 +173,16 @@ export async function askQuestion(
   const reader = res.body.getReader()
   const decoder = new TextDecoder()
   let pending = ''
+  let atStreamStart = true
   let collectingSources = false
   let sourcesBuffer = ''
+
+  const emitStage = (raw: string) => {
+    const stage = raw.trim() as RetrievalStage
+    if (VALID_STAGES.has(stage)) {
+      onStage?.(stage)
+    }
+  }
 
   const processText = (text: string) => {
     if (!text) return
@@ -141,29 +191,65 @@ export async function askQuestion(
       return
     }
     pending += text
-    const markerIdx = pending.indexOf(SOURCES_MARKER)
-    if (markerIdx !== -1) {
-      const answerPart = pending.slice(0, markerIdx)
-      if (answerPart) onChunk(answerPart)
-      sourcesBuffer = pending.slice(markerIdx + SOURCES_MARKER.length)
-      pending = ''
-      collectingSources = true
-      return
+
+    while (atStreamStart) {
+      if (pending.length === 0) return
+      if (pending.startsWith(LEADING_STAGE_MARKER)) {
+        const nlIdx = pending.indexOf('\n', LEADING_STAGE_MARKER.length)
+        if (nlIdx === -1) return
+        emitStage(pending.slice(LEADING_STAGE_MARKER.length, nlIdx))
+        pending = pending.slice(nlIdx + 1)
+        continue
+      }
+      if (LEADING_STAGE_MARKER.startsWith(pending)) {
+        return
+      }
+      atStreamStart = false
     }
-    // Keep at most SOURCES_MARKER.length - 1 chars in case marker spans chunks
-    const safeLen = pending.length - (SOURCES_MARKER.length - 1)
-    if (safeLen > 0) {
-      onChunk(pending.slice(0, safeLen))
-      pending = pending.slice(safeLen)
+
+    while (pending.length > 0) {
+      const stageIdx = pending.indexOf(STAGE_MARKER)
+      const sourcesIdx = pending.indexOf(SOURCES_MARKER)
+
+      if (sourcesIdx !== -1 && (stageIdx === -1 || sourcesIdx < stageIdx)) {
+        const answerPart = pending.slice(0, sourcesIdx)
+        if (answerPart) onChunk(answerPart)
+        sourcesBuffer = pending.slice(sourcesIdx + SOURCES_MARKER.length)
+        pending = ''
+        collectingSources = true
+        return
+      }
+
+      if (stageIdx !== -1) {
+        const answerPart = pending.slice(0, stageIdx)
+        if (answerPart) onChunk(answerPart)
+        pending = pending.slice(stageIdx)
+        const nlIdx = pending.indexOf('\n', STAGE_MARKER.length)
+        if (nlIdx === -1) return
+        emitStage(pending.slice(STAGE_MARKER.length, nlIdx))
+        pending = pending.slice(nlIdx + 1)
+        continue
+      }
+
+      const holdLen = trailingMarkerPrefixLength(pending)
+      const safeLen = pending.length - holdLen
+      if (safeLen > 0) {
+        onChunk(pending.slice(0, safeLen))
+        pending = pending.slice(safeLen)
+      }
+      break
     }
   }
 
   while (true) {
     const { done, value } = await reader.read()
     if (done) break
+    if (signal?.aborted) return
     processText(decoder.decode(value, { stream: true }))
   }
+  if (signal?.aborted) return
   processText(decoder.decode())
+  if (signal?.aborted) return
 
   if (collectingSources) {
     if (sourcesBuffer && onSources) {
@@ -175,8 +261,23 @@ export async function askQuestion(
       }
     }
   } else if (pending) {
-    onChunk(pending)
+    const isIncompleteStage =
+      pending.startsWith(STAGE_MARKER) ||
+      (atStreamStart && pending.startsWith(LEADING_STAGE_MARKER))
+    if (!isIncompleteStage) {
+      onChunk(pending)
+    }
   }
+}
+
+/** GET /quota/ — fetch the current user's question quota status */
+export async function getQuota(): Promise<QuotaStatus> {
+  const headers = await authHeaders()
+  const res = await fetch(`${BASE_URL}/quota/`, { method: 'GET', headers })
+  if (!res.ok) {
+    throw new Error(await parseErrorMessage(res, `Failed to fetch quota: ${res.status}`))
+  }
+  return res.json()
 }
 
 /** POST /upload_pdf/ — upload one or more PDFs for a subject */
