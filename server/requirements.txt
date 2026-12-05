@@ -12,15 +12,12 @@ langchain
 langchain-classic
 langchain-core
 langchain-google-genai
+langchain-openai
 langchain-text-splitters
+langgraph
 
 #vector database
 pinecone
-
-#embeddings
-
-langchain-huggingface
-huggingface-hub
 
 
 #pdf processing
@@ -33,6 +30,7 @@ python-dotenv
 #typing &utilities
 pydantic
 requests
+sympy
 
 #logging
 loguru

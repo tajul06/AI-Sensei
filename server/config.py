@@ -12,7 +12,7 @@ HF_TOKEN = os.getenv("HF_TOKEN")
 CEREBRAS_API_KEY = os.getenv("CEREBRAS_API_KEY")
 
 #Upload settings
-MAX_PAGES = 20
+MAX_PAGES = 30
 MAX_FILE_SIZE_MB = 25
 ALLOWED_FILE_TYPES = [".pdf"]
 

@@ -16,3 +16,34 @@ references
 assets
 .github/copilot-instructions
 .github/copilot-instructions.md
+
+# IDE / Agent / OS
+.vscode/
+.agents/
+~/
+
+# Test & coverage artifacts
+.pytest_cache/
+**/.coverage
+**/coverage.xml
+htmlcov/
+
+# Local uploads, test PDFs, and generated eval outputs
+server/uploaded_docs/
+test pdf/
+eval/eval_results.csv
+
+# Logs, OS, and tool caches
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+client/coverage/
+*.tsbuildinfo
+.ruff_cache/
+.mypy_cache/
+pre readme.md
+docs/superpowers/
+client/logo/
+
+.superpowers/

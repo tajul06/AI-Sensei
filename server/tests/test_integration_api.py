@@ -24,6 +24,29 @@ def test_cors_headers():
 
 
 @pytest.mark.integration
+def test_cors_headers_on_unhandled_500():
+    """Unhandled exceptions caught by middleware must still include CORS headers."""
+    from fastapi import APIRouter
+
+    boom_router = APIRouter()
+
+    @boom_router.get("/_test_boom")
+    async def _boom():
+        raise RuntimeError("boom")
+
+    app.include_router(boom_router)
+    try:
+        response = client.get(
+            "/_test_boom",
+            headers={"Origin": "https://ai-sensei-lime.vercel.app"},
+        )
+        assert response.status_code == 500
+        assert "access-control-allow-origin" in response.headers
+    finally:
+        app.router.routes = [r for r in app.router.routes if getattr(r, "path", None) != "/_test_boom"]
+
+
+@pytest.mark.integration
 def test_uploaded_files_requires_auth():
     """Test uploaded files endpoint requires authentication."""
     response = client.get("/uploaded_files/")

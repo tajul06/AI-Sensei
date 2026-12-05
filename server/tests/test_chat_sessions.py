@@ -5,7 +5,8 @@ from services.chat_history import (
     create_session,
     list_user_sessions,
     get_recent_messages,
-    get_full_history
+    get_full_history,
+    verify_session_access,
 )
 
 
@@ -237,3 +238,27 @@ def test_chat_sessions_routes_await_async_handlers(monkeypatch):
         assert hist_resp.json() == {"messages": [{"role": "user", "content": "hi"}]}
     finally:
         app.dependency_overrides.pop(get_current_user, None)
+
+
+@pytest.mark.asyncio
+async def test_verify_session_access_authenticated_owner_and_non_owner():
+    """verify_session_access allows matching owner row and raises PermissionError otherwise."""
+    with patch("services.chat_history._get_supabase") as mock_get:
+        mock_client = create_mock_supabase_client()
+
+        owner_resp = Mock(data=[{"id": "sess-1"}])
+        non_owner_resp = Mock(data=[])
+        mock_execute = AsyncMock(side_effect=[owner_resp, non_owner_resp])
+        mock_eq_user = Mock(execute=mock_execute)
+        mock_eq_id = Mock()
+        mock_eq_id.eq.return_value = mock_eq_user
+        mock_select = Mock()
+        mock_select.eq.return_value = mock_eq_id
+        mock_table = Mock()
+        mock_table.select.return_value = mock_select
+        mock_client.table.return_value = mock_table
+        mock_get.return_value = mock_client
+
+        await verify_session_access("sess-1", "user-1")
+        with pytest.raises(PermissionError):
+            await verify_session_access("sess-1", "user-2")

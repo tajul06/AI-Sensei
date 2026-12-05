@@ -1,0 +1,280 @@
+[
+  {
+    "id": "MATH_01",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What is a difference quotient, and under what conditions is it defined? Explain both the standard form and the form involving an increment h, including the restrictions on the variables and function domain.",
+    "ground_truth_answer": "A difference quotient is an expression used to calculate the slope of a secant line between two points on the graph of a function. Let f be a function defined on an interval I containing a, and let x be an element of I with x ≠ a. The standard difference quotient is Q = (f(x) - f(a))/(x - a). Alternatively, if h ≠ 0 and a + h belongs to I, the difference quotient with increment h is Q = (f(a + h) - f(a))/h.",
+    "conditions_and_domain": [
+      "The function f must be defined on an interval I containing the point a.",
+      "For the standard difference quotient, x must belong to I.",
+      "The standard difference quotient requires x ≠ a to prevent division by zero.",
+      "For the increment form, h must be nonzero.",
+      "The point a + h must belong to the interval I.",
+      "The function values f(a), f(x), and, for the increment form, f(a + h) must be defined."
+    ],
+    "derivation_steps": [
+      "Identify the two points on the graph: (a, f(a)) and (x, f(x)).",
+      "Calculate the change in the function values: f(x) - f(a).",
+      "Calculate the change in the independent variable: x - a.",
+      "Divide the change in function values by the change in the independent variable to obtain the difference quotient.",
+      "For the increment form, substitute x = a + h to obtain (f(a + h) - f(a))/h."
+    ],
+    "key_facts": [
+      "A difference quotient represents the slope of a secant line.",
+      "The standard form is Q = (f(x) - f(a))/(x - a).",
+      "The increment form is Q = (f(a + h) - f(a))/h.",
+      "The denominators must be nonzero, and the relevant function arguments must belong to the function's domain."
+    ],
+    "source_reference": {
+      "location": "Section 3.1, page 2, Definition, Equations 3.1 and 3.2.",
+      "quote": "Let f be a function defined on an interval I containing a. If x ≠ a is in I, then Q = (f(x) − f(a))/(x − a) is a difference quotient. Also, if h ≠ 0 is chosen so that a + h is in I, then Q = (f(a + h) − f(a))/h is a difference quotient with increment h."
+    }
+  },
+  {
+    "id": "MATH_02",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What is the mathematical definition of the tangent line to the graph of a function at a point? State the required conditions on the function's domain, identify the point through which the tangent line passes, and give both equivalent limit expressions for its slope.",
+    "ground_truth_answer": "Let f(x) be a function defined in an open interval containing a. The tangent line to the graph of f(x) at x = a is the line passing through the point (a, f(a)) whose slope is the limit of the slopes of secant lines as their second point approaches (a, f(a)). The slope can be expressed as m_tan = lim_{x→a} (f(x) - f(a))/(x - a), or equivalently as m_tan = lim_{h→0} (f(a + h) - f(a))/h. The tangent line is defined by this construction provided the corresponding limit exists and is finite.",
+    "conditions_and_domain": [
+      "The function f must be defined in an open interval containing a.",
+      "The point of tangency must be (a, f(a)), with a belonging to the function's domain.",
+      "For the first limit, x must approach a through values for which the difference quotient is defined.",
+      "For the second limit, h must approach zero through nonzero increments for which a + h belongs to the function's domain.",
+      "The limit defining the slope must exist as a finite real number.",
+      "The tangent line must pass through the point (a, f(a))."
+    ],
+    "derivation_steps": [
+      "Choose a point (a, f(a)) on the graph.",
+      "Construct a secant line through (a, f(a)) and another point (x, f(x)).",
+      "Calculate its slope using the difference quotient.",
+      "Allow the second point to approach the first point by taking x → a.",
+      "Alternatively, express the second point as (a + h, f(a + h)) and take h → 0.",
+      "If the resulting limit exists as a finite real number, use it as the slope of the tangent line through (a, f(a))."
+    ],
+    "key_facts": [
+      "The tangent line passes through (a, f(a)).",
+      "Its slope is the limit of the corresponding secant-line slopes.",
+      "The x-based definition uses lim_{x→a} (f(x) - f(a))/(x - a).",
+      "The increment-based definition uses lim_{h→0} (f(a + h) - f(a))/h."
+    ],
+    "source_reference": {
+      "location": "Section 3.1, page 4, Definition, Equations 3.3 and 3.4.",
+      "quote": "Let f(x) be a function defined in an open interval containing a. The tangent line to f(x) at a is the line passing through the point (a, f(a)) having slope m_tan = lim_{x→a} (f(x) − f(a))/(x − a), provided this limit exists. Equivalently, we may define the tangent line to f(x) at a to be the line passing through the point (a, f(a)) having slope m_tan = lim_{h→0} (f(a + h) − f(a))/h, provided this limit exists."
+    }
+  },
+  {
+    "id": "MATH_03",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "What is the derivative of a function at a point, and how is it formally defined using a limit? State the required domain conditions, explain the existence requirement, and provide both equivalent mathematical definitions of the derivative.",
+    "ground_truth_answer": "Let f(x) be a function defined in an open interval containing a. The derivative of f(x) at a, denoted by f'(a), is defined as the limit f'(a) = lim_{x→a} (f(x) - f(a))/(x - a), provided this limit exists. Equivalently, the derivative is defined by f'(a) = lim_{h→0} (f(a + h) - f(a))/h. The derivative represents the slope of the tangent line and the instantaneous rate of change of the function at a. If the required limit does not exist as a finite real number, the derivative at that point is not defined.",
+    "conditions_and_domain": [
+      "The function f must be defined in an open interval containing a.",
+      "The point a must belong to the domain of f.",
+      "For the x-based definition, the difference quotient must be defined for values of x approaching a, with x ≠ a.",
+      "For the increment-based definition, h must be nonzero and a + h must belong to the function's domain.",
+      "The corresponding two-sided limit must exist as a finite real number.",
+      "The function value f(a) must be defined."
+    ],
+    "derivation_steps": [
+      "Start with the difference quotient (f(x) - f(a))/(x - a).",
+      "Take the limit as x approaches a.",
+      "Alternatively, replace x with a + h in the difference quotient.",
+      "Take the limit as h approaches zero through nonzero values.",
+      "If the limit exists as a finite real number, identify its value as f'(a).",
+      "Interpret this value as both the tangent-line slope and the instantaneous rate of change at a."
+    ],
+    "key_facts": [
+      "The derivative at a is denoted by f'(a).",
+      "The derivative is defined through the limit of a difference quotient.",
+      "The two equivalent definitions use x → a and h → 0, respectively.",
+      "The derivative exists only when the defining limit exists as a finite real number."
+    ],
+    "source_reference": {
+      "location": "Section 3.1, page 6, The Derivative of a Function at a Point, Definition, Equations 3.5 and 3.6.",
+      "quote": "Let f(x) be a function defined in an open interval containing a. The derivative of the function f(x) at a, denoted by f'(a), is defined by f'(a) = lim_{x→a} (f(x) − f(a))/(x − a), provided this limit exists. Alternatively, we may also define the derivative of f(x) at a as f'(a) = lim_{h→0} (f(a + h) − f(a))/h."
+    }
+  },
+  {
+    "id": "MATH_04",
+    "category": "factual",
+    "is_answerable": true,
+    "question": "State the theorem that establishes the relationship between differentiability and continuity at a point. Specify its hypotheses, conclusion, and the mathematical implication it establishes. Does the theorem also establish that continuity guarantees differentiability?",
+    "ground_truth_answer": "The Differentiability Implies Continuity Theorem states that if f(x) is a function, a belongs to its domain, and f is differentiable at a, then f is continuous at a. Differentiability at a means that the derivative f'(a), defined by the limit of the difference quotient, exists. Consequently, the function must satisfy lim_{x→a} f(x) = f(a). The theorem establishes that differentiability implies continuity, but it does not establish the converse: a function can be continuous at a point without being differentiable there.",
+    "conditions_and_domain": [
+      "f must be a function.",
+      "The point a must belong to the domain of f.",
+      "f must be differentiable at a.",
+      "The derivative limit lim_{x→a} (f(x) - f(a))/(x - a) must exist as a finite real number.",
+      "The function value f(a) must be defined.",
+      "The conclusion concerns continuity at the same point a.",
+      "The theorem does not require differentiability throughout the entire domain.",
+      "Continuity alone is insufficient to establish differentiability."
+    ],
+    "derivation_steps": [
+      "Assume that f is differentiable at a.",
+      "By the definition of differentiability, the derivative f'(a) exists.",
+      "Express the difference f(x) - f(a) using the product of the difference quotient and x - a for x ≠ a.",
+      "Take the limit as x approaches a.",
+      "The difference quotient approaches the finite value f'(a), while x - a approaches zero.",
+      "Therefore, lim_{x→a} f(x) = f(a), establishing continuity at a."
+    ],
+    "key_facts": [
+      "Differentiability at a implies continuity at a.",
+      "The point a must belong to the domain of the function.",
+      "The existence of f'(a) is the essential hypothesis.",
+      "Continuity does not necessarily imply differentiability."
+    ],
+    "source_reference": {
+      "location": "Section 3.2, page 16, Theorem 3.1, Differentiability Implies Continuity.",
+      "quote": "Let f(x) be a function and a be in its domain. If f(x) is differentiable at a, then f is continuous at a."
+    }
+  }
+  ,{
+    "id": "MATH_05",
+    "category": "conceptual_multihop",
+    "is_answerable": true,
+    "question": "How does the sign of a derivative determine whether a function is increasing or decreasing, and how does a horizontal tangent relate to the derivative's value? Explain the logical relationship between the geometric behavior of a function and the algebraic properties of its derivative, including what happens when the derivative changes sign.",
+    "ground_truth_answer": "The derivative of a function represents its instantaneous rate of change and the slope of its tangent line at each point where the derivative exists. When the derivative is positive throughout an interval, the tangent slopes are positive, indicating that the function is increasing on that interval. Conversely, when the derivative is negative throughout an interval, the tangent slopes are negative, indicating that the function is decreasing. A horizontal tangent has slope zero, so the derivative equals zero at the corresponding point. If the derivative changes from positive to negative, the function transitions from increasing to decreasing, indicating a local maximum under the relevant differentiability conditions. If the derivative changes from negative to positive, the function transitions from decreasing to increasing, indicating a local minimum.",
+    "conditions_and_domain": [
+      "The function must be defined on the interval being considered.",
+      "The derivative must exist at the points where its sign is being interpreted.",
+      "The derivative must be positive throughout an interval to establish that the function is increasing there.",
+      "The derivative must be negative throughout an interval to establish that the function is decreasing there.",
+      "A horizontal tangent requires the derivative to exist and equal zero at the corresponding point.",
+      "A change in derivative sign must occur across the point under consideration to establish the corresponding increasing-to-decreasing or decreasing-to-increasing behavior.",
+      "The derivative sign conclusions apply to intervals within the function's domain."
+    ],
+    "derivation_steps": [
+      "Begin with the interpretation of the derivative as the instantaneous rate of change and tangent-line slope of a function.",
+      "If the derivative is positive, the tangent lines have positive slopes, so the function increases as the independent variable increases.",
+      "If the derivative is negative, the tangent lines have negative slopes, so the function decreases as the independent variable increases.",
+      "At a point where the tangent line is horizontal, its slope is zero, which means the derivative is zero.",
+      "Examine the derivative on both sides of a critical point to determine whether its sign changes.",
+      "A positive-to-negative sign change indicates that the function changes from increasing to decreasing, while a negative-to-positive sign change indicates that it changes from decreasing to increasing.",
+      "Thus, the derivative provides an algebraic method for interpreting the geometric behavior of the original function."
+    ],
+    "key_facts": [
+      "A positive derivative corresponds to an increasing function on the interval.",
+      "A negative derivative corresponds to a decreasing function on the interval.",
+      "A horizontal tangent corresponds to a zero derivative.",
+      "A change in derivative sign identifies a transition between increasing and decreasing behavior."
+    ],
+    "source_reference": {
+      "location": "Section 3.2, pages 14–15, Graphing a Derivative, Figures 3.12 and 3.13.",
+      "quote": "The derivative is positive everywhere because the function is increasing. [...] The derivative is zero where the function has a horizontal tangent."
+    }
+  },
+  {
+    "id": "MATH_06",
+    "category": "conceptual_multihop",
+    "is_answerable": true,
+    "question": "Why can a function be continuous at a point but fail to be differentiable there? Explain how the theorem relating differentiability and continuity establishes a necessary condition for differentiability, and connect this result to the geometric behavior of sharp corners and vertical tangent lines. How do the corresponding limit behaviors explain the failure of differentiability?",
+    "ground_truth_answer": "The relationship between continuity and differentiability is established by the theorem that differentiability at a point implies continuity at that point, making continuity a necessary condition for differentiability. However, the converse is not guaranteed because continuity alone does not ensure that the limit defining the derivative exists as a finite real number. At a sharp corner, the slopes of the secant lines approaching the point from the left and right approach different values, so the two-sided derivative limit does not exist. At a vertical tangent, the slopes become unbounded, preventing the derivative from existing as a finite real number. Therefore, both situations can produce functions that remain continuous at the point but are not differentiable there. More complicated graphical behavior can also prevent the derivative limit from existing, demonstrating that continuity alone is insufficient to guarantee differentiability.",
+    "conditions_and_domain": [
+      "The function must be defined at the point a.",
+      "For the differentiability-implies-continuity theorem, a must belong to the domain of the function.",
+      "Differentiability at a requires the two-sided derivative limit to exist as a finite real number.",
+      "Continuity at a requires that the limit of the function as x approaches a equals f(a).",
+      "For a sharp-corner failure, the left-hand and right-hand limiting slopes must not agree.",
+      "For a vertical-tangent failure, the derivative quotient must fail to approach a finite real number.",
+      "Continuity does not independently guarantee the existence of the derivative.",
+      "The derivative must be evaluated using points within the function's domain approaching a."
+    ],
+    "derivation_steps": [
+      "Start with the theorem stating that if a function is differentiable at a point, then it must also be continuous at that point.",
+      "Recognize that this establishes continuity as a necessary condition for differentiability, rather than a sufficient condition.",
+      "Consider a continuous function with a sharp corner at a point.",
+      "Examine the slopes of secant lines approaching that point from the left and right; if their limiting slopes differ, the two-sided derivative limit does not exist.",
+      "Next, consider a continuous function with a vertical tangent; the slopes become unbounded as the point is approached, so no finite derivative exists.",
+      "Both examples satisfy continuity while violating the derivative's existence requirement.",
+      "Consequently, continuity is insufficient to establish differentiability, and differentiability requires additional smoothness conditions at the point."
+    ],
+    "key_facts": [
+      "Differentiability implies continuity, but continuity does not imply differentiability.",
+      "A sharp corner prevents differentiability when the left-hand and right-hand limiting slopes disagree.",
+      "A vertical tangent prevents the derivative from existing as a finite real number.",
+      "A function may be continuous at a point while its derivative limit fails to exist."
+    ],
+    "source_reference": {
+      "location": "Section 3.2, pages 16–18, Theorem 3.1, Differentiability Implies Continuity, Figures 3.14–3.16, and Summary.",
+      "quote": "We observe that if a function is not continuous, it cannot be differentiable, since every differentiable function must be continuous. However, if a function is continuous, it may still fail to be differentiable. [...] Visually, this resulted in a sharp corner on the graph of the function at From this we conclude that in order to be differentiable at a point, a function must be “smooth” at that point. [...] a function fails to be differentiable at a point where there is a vertical tangent line."
+    }
+  }
+  ,
+  {
+    "id": "MATH_07",
+    "category": "table_equation",
+    "question": "A function s(t) gives the position of an object moving along a coordinate axis. Which formula should be used to calculate its average velocity over an interval with endpoints a and t? State the restriction on the relationship between t and a given in the definition, and explain what quantity the formula represents.",
+    "ground_truth_answer": "The average velocity is given by Equation 3.7: \\(v_{\\mathrm{ave}}=\\frac{s(t)-s(a)}{t-a}\\). The formula applies when \\(t>a\\) or \\(t<a\\), so the two time values must be distinct. It calculates the change in position divided by the change in time over the interval between a and t. The result is the average rate of change of position over that interval.",
+    "derivation_steps": [
+      "Step 1: State the exact formula from Equation 3.7: \\(v_{\\mathrm{ave}}=\\frac{s(t)-s(a)}{t-a}\\).",
+      "Step 2: Identify the interval restriction stated in the source: \\(t>a\\) or \\(t<a\\). Therefore, \\(t-a\\neq 0\\), and the quotient is defined.",
+      "Step 3: Interpret the numerator as the change in position, \\(s(t)-s(a)\\), and the denominator as the elapsed time, \\(t-a\\).",
+      "Final Step: The average velocity over the interval is \\(\\boxed{v_{\\mathrm{ave}}=\\frac{s(t)-s(a)}{t-a}}\\), provided \\(t\\neq a\\)."
+    ],
+    "source_reference": "Section 3.1, page 8, Equation 3.7, under “Velocities and Rates of Change.” The source states that average velocity over a time interval is given by the difference quotient and specifies the cases t > a or t < a."
+  },
+  {
+    "id": "MATH_08",
+    "category": "table_equation",
+    "question": "A position function s(t) describes the motion of an object. Which formula from the chapter gives its instantaneous velocity at time a? Explain how this formula is related to average velocity and identify the limit condition required for the formula to give a value.",
+    "ground_truth_answer": "The instantaneous velocity at time a is given by Equation 3.8: \\(v(a)=s'(a)=\\lim_{t\\to a}\\frac{s(t)-s(a)}{t-a}\\). This formula is obtained by taking the limit of the average velocity as t approaches a. The limit must exist for the instantaneous velocity to be defined by this expression. Thus, instantaneous velocity is the derivative of the position function at the specified time.",
+    "derivation_steps": [
+      "Step 1: State the exact formula from Equation 3.8: \\(v(a)=s'(a)=\\lim_{t\\to a}\\frac{s(t)-s(a)}{t-a}\\).",
+      "Step 2: Recognize the quotient \\(\\frac{s(t)-s(a)}{t-a}\\) as the average velocity expression from Equation 3.7.",
+      "Step 3: Take the limit as \\(t\\to a\\), which describes the average velocity approaching the instantaneous velocity at time a. The limit must exist.",
+      "Final Step: The instantaneous velocity is \\(\\boxed{v(a)=s'(a)=\\lim_{t\\to a}\\frac{s(t)-s(a)}{t-a}}\\), provided the limit exists."
+    ],
+    "source_reference": "Section 3.1, page 8, Equation 3.8, under “Velocities and Rates of Change.” The accompanying text explains that as t approaches a, average velocity approaches instantaneous velocity at a."
+  },
+  {
+    "id": "MATH_09",
+    "category": "table_equation",
+    "question": "Find the equation of the tangent line to \\(f(x)=\\frac{1}{x}\\) at \\(x=2\\). Use the derivative definition to calculate the slope, simplify the difference quotient while respecting its domain restriction, and then use the point-slope equation to obtain the tangent line.",
+    "ground_truth_answer": "Using Equation 3.3, the tangent slope is \\(m_{\\mathrm{tan}}=\\lim_{x\\to 2}\\frac{f(x)-f(2)}{x-2}\\). Substituting \\(f(x)=\\frac{1}{x}\\) and \\(f(2)=\\frac{1}{2}\\), then simplifying the quotient for \\(x\\neq 2\\), gives a slope of \\(-\\frac{1}{4}\\). The tangent line passes through \\((2,\\frac{1}{2})\\), so the point-slope equation is \\(y-\\frac{1}{2}=-\\frac{1}{4}(x-2)\\). After simplification, the tangent line is \\(\\boxed{y=-\\frac{1}{4}x+1}\\).",
+    "derivation_steps": [
+      "Step 1: State the exact un-substituted formula from Equation 3.3: \\(m_{\\mathrm{tan}}=\\lim_{x\\to a}\\frac{f(x)-f(a)}{x-a}\\), provided the limit exists.",
+      "Step 2: Substitute \\(a=2\\), \\(f(x)=\\frac{1}{x}\\), and \\(f(2)=\\frac{1}{2}\\): \\(m_{\\mathrm{tan}}=\\lim_{x\\to 2}\\frac{\\frac{1}{x}-\\frac{1}{2}}{x-2}\\).",
+      "Step 3: Multiply the numerator and denominator of the complex fraction by \\(2x\\): \\(m_{\\mathrm{tan}}=\\lim_{x\\to 2}\\frac{2-x}{2x(x-2)}\\). Since \\(2-x=-(x-2)\\), for \\(x\\neq 2\\) this becomes \\(m_{\\mathrm{tan}}=\\lim_{x\\to 2}-\\frac{1}{2x}\\).",
+      "Step 4: Evaluate the limit: \\(m_{\\mathrm{tan}}=-\\frac{1}{2(2)}=-\\frac{1}{4}\\). The point of tangency is \\((2,f(2))=(2,\\frac{1}{2})\\).",
+      "Step 5: Apply the point-slope equation: \\(y-\\frac{1}{2}=-\\frac{1}{4}(x-2)\\). Expand: \\(y-\\frac{1}{2}=-\\frac{1}{4}x+\\frac{1}{2}\\).",
+      "Final Step: Add \\(\\frac{1}{2}\\) to both sides to obtain the tangent line \\(\\boxed{y=-\\frac{1}{4}x+1}\\)."
+    ],
+    "source_reference": "Section 3.1, page 5, Example 3.3, “Finding the Equation of a Tangent Line.” The example uses Equation 3.3 for f(x) = 1/x at x = 2, simplifies the quotient using 2x, notes the restriction x ≠ 2, obtains slope −1/4, and gives the tangent line y = −1/4 x + 1."
+  },
+  {
+    "id": "MATH_10",
+    "category": "table_equation",
+    "question": "A toy company sells x electronic gaming systems at a price of \\(p=-0.01x+400\\) dollars per system. Its manufacturing cost is \\(C(x)=100x+10{,}000\\) dollars. Using the profit definition and the derivative definition, determine the rate of change of profit when 10,000 systems are produced. Show how revenue and cost are combined, simplify the difference quotient, and state the production implication given in the example.",
+    "ground_truth_answer": "Revenue is \\(R(x)=xp=x(-0.01x+400)=-0.01x^2+400x\\), and profit is revenue minus cost, giving \\(P(x)=-0.01x^2+300x-10{,}000\\). Using the derivative definition, \\(P'(10{,}000)=\\lim_{x\\to 10{,}000}\\frac{P(x)-P(10{,}000)}{x-10{,}000}\\). Since \\(P(10{,}000)=1{,}990{,}000\\), simplifying and factoring the numerator gives a limit of 100. Therefore, the rate of change of profit is \\(\\boxed{P'(10{,}000)=100}\\), and the example concludes that the company should increase production because both the rate of change of profit and the profit are positive.",
+    "derivation_steps": [
+      "Step 1: State the exact un-substituted derivative formula from Equation 3.5: \\(P'(a)=\\lim_{x\\to a}\\frac{P(x)-P(a)}{x-a}\\), provided the limit exists. Also use the profit relationship stated in Example 3.10: \\(P(x)=R(x)-C(x)\\).",
+      "Step 2: Calculate revenue using the selling price: \\(R(x)=xp=x(-0.01x+400)=-0.01x^2+400x\\).",
+      "Step 3: Subtract the manufacturing cost to obtain profit: \\(P(x)=R(x)-C(x)=(-0.01x^2+400x)-(100x+10{,}000)=-0.01x^2+300x-10{,}000\\).",
+      "Step 4: Substitute \\(a=10{,}000\\) into the derivative definition: \\(P'(10{,}000)=\\lim_{x\\to 10{,}000}\\frac{P(x)-P(10{,}000)}{x-10{,}000}\\). Evaluate the profit at that production level: \\(P(10{,}000)=-0.01(10{,}000)^2+300(10{,}000)-10{,}000=1{,}990{,}000\\).",
+      "Step 5: Substitute the profit expression and value: \\(P'(10{,}000)=\\lim_{x\\to 10{,}000}\\frac{-0.01x^2+300x-10{,}000-1{,}990{,}000}{x-10{,}000}=\\lim_{x\\to 10{,}000}\\frac{-0.01x^2+300x-2{,}000{,}000}{x-10{,}000}\\).",
+      "Step 6: Factor the numerator: \\(-0.01x^2+300x-2{,}000{,}000=-0.01(x-10{,}000)(x-20{,}000)\\). For \\(x\\neq 10{,}000\\), cancel the common factor to obtain \\(P'(10{,}000)=\\lim_{x\\to 10{,}000}-0.01(x-20{,}000)\\).",
+      "Final Step: Evaluate the limit: \\(P'(10{,}000)=-0.01(10{,}000-20{,}000)=100\\). Since \\(P'(10{,}000)>0\\) and \\(P(10{,}000)>0\\), the example concludes that the company should increase production."
+    ],
+    "source_reference": "Section 3.1, page 11, Example 3.10, “Rate of Change of Profit.” The worked example gives p = −0.01x + 400, C(x) = 100x + 10,000, defines P(x) = R(x) − C(x), evaluates P'(10,000) using Equation 3.5, and concludes that production should increase."
+  },
+  {
+    "id": "MATH_11",
+    "category": "unanswerable",
+    "question": "What is the fundamental theorem of arithmetic, and how does it establish the uniqueness of prime factorization for every integer greater than 1?",
+    "ground_truth_answer": "This question cannot be answered using the provided chapter source. The chapter focuses on derivatives, tangent lines, limits, and rates of change. It does not discuss the fundamental theorem of arithmetic or prime factorization. Therefore, the requested theorem and its uniqueness condition are not established in the source.",
+    "derivation_steps": [],
+    "source_reference": "No supporting formula, theorem, definition, or example appears in the provided Chapter 3 source (Sections 3.1 and 3.2)."
+  },
+  {
+    "id": "MATH_12",
+    "category": "unanswerable",
+    "question": "A fair six-sided die is rolled 8 times. What is the probability of obtaining exactly three sixes, and how can this probability be derived using the binomial distribution?",
+    "ground_truth_answer": "This question cannot be answered using the provided chapter source. The chapter discusses derivatives and their applications rather than probability distributions or random experiments. It does not define the binomial distribution or provide the probability formula needed to calculate this result. Consequently, the requested probability cannot be derived from the supplied material.",
+    "derivation_steps": [],
+    "source_reference": "No supporting probability formula, binomial distribution definition, or dice-related example appears in the provided Chapter 3 source (Sections 3.1 and 3.2)."
+  }
+]

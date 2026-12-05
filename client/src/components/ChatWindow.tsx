@@ -1,114 +1,331 @@
-import { useRef, useEffect } from 'react'
-import { useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import ReactMarkdown from 'react-markdown'
+import type { Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
-import { ChevronDown, ChevronRight, BookOpen } from 'lucide-react'
-import { SUBJECT_ICONS } from '../lib/constants'
+import {
+  ArrowClockwise,
+  BookOpen,
+  Check,
+  Copy,
+  SlidersHorizontal,
+  UploadSimple,
+} from '@phosphor-icons/react'
+import { GUEST_DEMO_PROMPTS, SUBJECT_META } from '../lib/constants'
 import type { Subject } from '../lib/constants'
-import type { SourceDocument } from '../lib/api'
+import type { LeanSource, RetrievalStage, SourceDocument } from '../lib/api'
 
 export interface Message {
   id: string
   role: 'user' | 'assistant'
   content: string
-  sources?: SourceDocument[]
+  sources?: LeanSource[] | SourceDocument[]
+  aborted?: boolean
 }
 
 interface Props {
   messages: Message[]
   loading: boolean
+  asking?: boolean
+  retrievalStage?: RetrievalStage | null
   subject: Subject
+  isGuest?: boolean
   onSuggestion?: (text: string) => void
+  onCitationClick?: (index: number, sources?: LeanSource[]) => void
+  onRetry?: (messageIndex: number) => void
+  onOpenUpload?: () => void
+  onHighlightSources?: () => void
 }
 
-const SUGGESTIONS: Record<string, string[]> = {
-  Physics: ['What is Newton\'s second law?', 'Explain quantum entanglement', 'What is relativity?'],
-  Chemistry: ['What is a covalent bond?', 'Explain the periodic table', 'What is pH?'],
-  Biology: ['What is DNA?', 'Explain photosynthesis', 'What is cellular respiration?'],
-  Math: ['Solve for x: 2x+5=13', 'What is the Pythagorean theorem?', 'Explain derivatives'],
-  default: ['Ask me anything about this subject!', 'Summarize my uploaded notes', 'Give me practice questions'],
+const LEGACY_STAGE_LABELS: Record<string, string> = {
+  searching: 'Searching textbook...',
+  reranking: 'Reranking sources...',
+  answering: 'Composing answer...',
 }
 
-function SourcesAccordion({ sources }: { sources: SourceDocument[] }) {
-  const [open, setOpen] = useState(false)
+function formatRetrievalStage(stage: RetrievalStage | null): string {
+  if (!stage) return 'Searching textbook...'
+  return LEGACY_STAGE_LABELS[stage] ?? stage
+}
 
-  return (
-    <div className="sources-accordion">
-      <button
-        className="sources-toggle"
-        onClick={() => setOpen(o => !o)}
-        aria-expanded={open}
-      >
-        {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-        <BookOpen size={12} />
-        {sources.length} source document{sources.length !== 1 ? 's' : ''}
-      </button>
-      {open && (
-        <div className="sources-body">
-          {sources.map((src, i) => {
-            const page = src.metadata?.page as number | undefined
-            const source = src.metadata?.source as string | undefined
+const REFUSAL_PATTERN =
+  /not covered|don't have (enough )?information|do not have (enough )?information|don't have that covered|do not have that covered|try uploading more notes|uploaded material yet|enable at least one document|no relevant (passages|sources|documents)/i
+
+export function normalizeSources(sources?: LeanSource[] | SourceDocument[]): LeanSource[] {
+  if (!sources || sources.length === 0) return []
+  return sources.map((src, idx) => {
+    const pageContent = 'page_content' in src ? src.page_content : undefined
+    const metadata = 'metadata' in src ? src.metadata : undefined
+
+    if ('filename' in src && typeof src.filename === 'string' && src.filename) {
+      return {
+        index: src.index ?? idx + 1,
+        filename: src.filename,
+        page: src.page ?? null,
+        section: src.section ?? null,
+        excerpt: src.excerpt ?? pageContent ?? '',
+      }
+    }
+    const rawSource = typeof metadata?.source === 'string' ? metadata.source : 'Source'
+    const filename = rawSource.split(/[\\/]/).pop() || 'Source'
+    const rawPage = metadata?.page
+    const page =
+      typeof rawPage === 'number'
+        ? rawPage + 1
+        : typeof rawPage === 'string'
+          ? rawPage
+          : src.page ?? null
+    return {
+      index: src.index ?? idx + 1,
+      filename,
+      page,
+      section: src.section ?? null,
+      excerpt: src.excerpt ?? pageContent ?? '',
+    }
+  })
+}
+
+function isRefusalResponse(
+  content: string,
+  sourcesCount: number,
+  isComplete: boolean,
+  aborted?: boolean
+): boolean {
+  if (aborted || !isComplete || !content.trim()) return false
+  if (sourcesCount === 0) return true
+  return REFUSAL_PATTERN.test(content)
+}
+
+function renderInlineCitations(
+  children: ReactNode,
+  sources: LeanSource[],
+  onCitationClick?: (index: number, sources?: LeanSource[]) => void
+): ReactNode {
+  if (typeof children === 'string') {
+    if (!children.includes('[')) return children
+    const parts = children.split(/(\[\d+(?:\s*,\s*\d+)*\])/g)
+    if (parts.length === 1) return children
+
+    let prevBadgeKey: string | null = null
+    return parts.map((part, idx) => {
+      const match = /^\[(\d+(?:\s*,\s*\d+)*)\]$/.exec(part)
+      if (!match) {
+        const trimmed = prevBadgeKey !== null ? part.replace(/^\s+([.,:])/, '$1') : part
+        if (part.trim().length > 0) prevBadgeKey = null
+        return <Fragment key={idx}>{trimmed}</Fragment>
+      }
+
+      const nums = match[1]
+        .split(',')
+        .map(s => Number.parseInt(s.trim(), 10))
+        .filter(n => !Number.isNaN(n))
+
+      return (
+        <Fragment key={idx}>
+          {nums.map((num, nIdx) => {
+            if (sources.length === 0 || num < 1 || num > sources.length) {
+              prevBadgeKey = null
+              return <Fragment key={nIdx}>{`[${num}]`}</Fragment>
+            }
+
+            const source = sources.find(s => s.index === num) ?? sources[num - 1]
+            if (!source) {
+              prevBadgeKey = null
+              return <Fragment key={nIdx}>{`[${num}]`}</Fragment>
+            }
+
+            const label =
+              source.page !== null && source.page !== undefined
+                ? `${source.filename} · p. ${source.page}`
+                : source.filename
+            const badgeKey = `${source.filename}::${source.page ?? ''}`
+            if (badgeKey === prevBadgeKey) {
+              return null
+            }
+            prevBadgeKey = badgeKey
+
             return (
-              <div key={i} className="source-card">
-                <div className="source-meta">
-                  {source && <span>📄 {String(source).split(/[\\/]/).pop()}</span>}
-                  {page !== undefined && <span>Page {page + 1}</span>}
-                </div>
-                <p className="source-text">{src.page_content}</p>
-              </div>
+              <button
+                key={nIdx}
+                type="button"
+                className="citation-badge"
+                onClick={() => onCitationClick?.(source.index ?? num, sources)}
+                aria-label={`Source ${num}: ${label}`}
+              >
+                {label}
+              </button>
             )
           })}
-        </div>
-      )}
-    </div>
-  )
+        </Fragment>
+      )
+    })
+  }
+
+  if (Array.isArray(children)) {
+    return children.map((child, idx) => (
+      <Fragment key={idx}>{renderInlineCitations(child, sources, onCitationClick)}</Fragment>
+    ))
+  }
+
+  return children
 }
 
-function TypingIndicator() {
-  return (
-    <div className="message-row ai">
-      <div className="message-avatar ai-avatar">🎓</div>
-      <div className="message-body">
-        <div className="message-bubble">
-          <div className="typing-indicator">
-            <div className="typing-dot" />
-            <div className="typing-dot" />
-            <div className="typing-dot" />
-          </div>
-        </div>
+function RetrievalStatusPill({
+  isStreaming,
+  hasContent,
+  retrievalStage,
+  sources,
+  onOpenSources,
+}: {
+  isStreaming: boolean
+  hasContent: boolean
+  retrievalStage: RetrievalStage | null
+  sources: LeanSource[]
+  onOpenSources?: () => void
+}) {
+  if (isStreaming) {
+    if (hasContent) return null
+
+    return (
+      <div className="retrieval-status-line" role="status" aria-live="polite">
+        {formatRetrievalStage(retrievalStage)}
       </div>
-    </div>
+    )
+  }
+
+  if (sources.length > 0) {
+    return (
+      <button
+        type="button"
+        className="retrieval-pill grounded"
+        onClick={onOpenSources}
+      >
+        <BookOpen size={13} />
+        <span>
+          Grounded in {sources.length} {sources.length === 1 ? 'source' : 'sources'}
+        </span>
+      </button>
+    )
+  }
+
+  return null
+}
+
+function normalizeDisplayMath(content: string): string {
+  return content
+    .replace(/\\\[([\s\S]*?)\\\]/g, (_match, inner: string) => `\n\n$$\n${inner.trim()}\n$$\n\n`)
+    .replace(/\\\(([\s\S]*?)\\\)/g, (_match, inner: string) => `$${inner.trim()}$`)
+    .replace(/\$\$([\s\S]*?)\$\$/g, (_match, inner: string) => `\n\n$$\n${inner.trim()}\n$$\n\n`)
+}
+
+function AssistantProse({
+  content,
+  sources,
+  onCitationClick,
+}: {
+  content: string
+  sources: LeanSource[]
+  onCitationClick?: (index: number, sources?: LeanSource[]) => void
+}) {
+  const components = useMemo<Components>(
+    () => ({
+      a: ({ node: _node, ...props }) => (
+        <a {...props} target="_blank" rel="noopener noreferrer" />
+      ),
+      p: ({ children }) => <p>{renderInlineCitations(children, sources, onCitationClick)}</p>,
+      li: ({ children }) => <li>{renderInlineCitations(children, sources, onCitationClick)}</li>,
+      td: ({ children }) => <td>{renderInlineCitations(children, sources, onCitationClick)}</td>,
+      th: ({ children }) => <th>{renderInlineCitations(children, sources, onCitationClick)}</th>,
+      blockquote: ({ children }) => (
+        <blockquote>{renderInlineCitations(children, sources, onCitationClick)}</blockquote>
+      ),
+      h1: ({ children }) => <h1>{renderInlineCitations(children, sources, onCitationClick)}</h1>,
+      h2: ({ children }) => <h2>{renderInlineCitations(children, sources, onCitationClick)}</h2>,
+      h3: ({ children }) => <h3>{renderInlineCitations(children, sources, onCitationClick)}</h3>,
+      h4: ({ children }) => <h4>{renderInlineCitations(children, sources, onCitationClick)}</h4>,
+      strong: ({ children }) => (
+        <strong>{renderInlineCitations(children, sources, onCitationClick)}</strong>
+      ),
+      em: ({ children }) => <em>{renderInlineCitations(children, sources, onCitationClick)}</em>,
+    }),
+    [onCitationClick, sources]
+  )
+
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm, remarkMath]}
+      rehypePlugins={[rehypeKatex]}
+      components={components}
+    >
+      {normalizeDisplayMath(content)}
+    </ReactMarkdown>
   )
 }
 
-export default function ChatWindow({ messages, loading, subject, onSuggestion }: Props) {
+export default function ChatWindow({
+  messages,
+  loading,
+  asking = false,
+  retrievalStage = null,
+  subject,
+  isGuest = false,
+  onSuggestion,
+  onCitationClick,
+  onRetry,
+  onOpenUpload,
+  onHighlightSources,
+}: Props) {
   const bottomRef = useRef<HTMLDivElement>(null)
+  const [copiedId, setCopiedId] = useState<string | null>(null)
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    bottomRef.current?.scrollIntoView({ behavior: 'auto' })
   }, [messages, loading])
 
+  async function handleCopy(id: string, content: string) {
+    try {
+      await navigator.clipboard?.writeText(content)
+      setCopiedId(id)
+      window.setTimeout(() => {
+        setCopiedId(prev => (prev === id ? null : prev))
+      }, 1800)
+    } catch {
+      // Clipboard API may be unavailable in restricted contexts
+    }
+  }
+
   if (messages.length === 0 && !loading) {
-    const suggestions = SUGGESTIONS[subject] ?? SUGGESTIONS.default
+    const starterPrompts =
+      (isGuest && GUEST_DEMO_PROMPTS[subject]) ||
+      SUBJECT_META[subject]?.prompts ||
+      SUBJECT_META.Physics.prompts
     return (
       <div className="chat-window">
         <div className="empty-chat">
-          <div className="empty-chat-subject-icon">{SUBJECT_ICONS[subject] ?? '📚'}</div>
+          <img
+            src="/zen-sensei.webp"
+            alt="AI Sensei"
+            className="empty-chat-illustration"
+            width={150}
+          />
           <h3>Ask anything about {subject}</h3>
-          <p>Upload your PDFs and start asking questions. I'll answer based on your study material.</p>
+          <p>
+            Upload your PDFs and start asking questions. I&apos;ll answer grounded in your study material.
+          </p>
           {onSuggestion && (
             <div className="suggestions">
-              {suggestions.map((s, i) => (
+              {starterPrompts.map((prompt, i) => (
                 <button
                   key={i}
+                  type="button"
                   id={`suggestion-${i}`}
                   className="suggestion-chip"
-                  onClick={() => onSuggestion(s)}
+                  onClick={() => onSuggestion(prompt)}
                 >
-                  {s}
+                  {prompt}
                 </button>
               ))}
             </div>
@@ -121,32 +338,102 @@ export default function ChatWindow({ messages, loading, subject, onSuggestion }:
 
   return (
     <div className="chat-window" id="chat-window-scroll">
-      {messages.map(msg => (
-        <div
-          key={msg.id}
-          className={`message-row ${msg.role === 'user' ? 'user' : 'ai'}`}
-          id={`msg-${msg.id}`}
-        >
-          <div className={`message-avatar ${msg.role === 'user' ? 'user-avatar-msg' : 'ai-avatar'}`}>
-            {msg.role === 'user' ? '👤' : '🎓'}
-          </div>
-          <div className="message-body">
-            <div className="message-bubble">
-              {msg.role === 'assistant' ? (
-                <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
-                  {msg.content}
-                </ReactMarkdown>
+      {messages.map((msg, index) => {
+        if (msg.role === 'user') {
+          return (
+            <div key={msg.id} className="prose-turn prose-turn-user border-b border-hairline pb-4 mb-4" id={`msg-${msg.id}`}>
+              <h2 className="prose-user-prompt">{msg.content}</h2>
+            </div>
+          )
+        }
+
+        const isLast = index === messages.length - 1
+        const isStreamingThis = isLast && asking
+        const isComplete = !isStreamingThis && !loading
+        const normalizedSources = normalizeSources(msg.sources)
+        const showRefusal = isRefusalResponse(
+          msg.content,
+          normalizedSources.length,
+          isComplete,
+          msg.aborted
+        )
+
+        return (
+          <article
+            key={msg.id}
+            className="prose-turn prose-turn-assistant"
+            id={`msg-${msg.id}`}
+          >
+            <RetrievalStatusPill
+              isStreaming={isStreamingThis}
+              hasContent={Boolean(msg.content)}
+              retrievalStage={retrievalStage}
+              sources={normalizedSources}
+              onOpenSources={() => {
+                if (normalizedSources.length > 0) {
+                  onCitationClick?.(normalizedSources[0].index ?? 1, normalizedSources)
+                }
+              }}
+            />
+
+            <div className="prose-content">
+              {msg.content === '' && isStreamingThis ? (
+                <p className="prose-streaming-placeholder">Preparing grounded explanation…</p>
               ) : (
-                msg.content
+                <AssistantProse
+                  content={msg.content}
+                  sources={normalizedSources}
+                  onCitationClick={onCitationClick}
+                />
               )}
             </div>
-            {msg.role === 'assistant' && msg.sources && msg.sources.length > 0 && (
-              <SourcesAccordion sources={msg.sources} />
+
+            {showRefusal && (
+              <div className="refusal-actions">
+                <button
+                  type="button"
+                  className="refusal-action-btn"
+                  onClick={() => onOpenUpload?.()}
+                >
+                  <UploadSimple size={14} />
+                  <span>Upload PDF</span>
+                </button>
+                <button
+                  type="button"
+                  className="refusal-action-btn"
+                  onClick={() => onHighlightSources?.()}
+                >
+                  <SlidersHorizontal size={14} />
+                  <span>Check active sources</span>
+                </button>
+              </div>
             )}
-          </div>
-        </div>
-      ))}
-      {loading && <TypingIndicator />}
+
+            {!isStreamingThis && msg.content.trim().length > 0 && (
+              <div className="prose-turn-actions">
+                <button
+                  type="button"
+                  className="prose-action-btn"
+                  onClick={() => handleCopy(msg.id, msg.content)}
+                  aria-label="Copy response"
+                >
+                  {copiedId === msg.id ? <Check size={14} /> : <Copy size={14} />}
+                  <span>{copiedId === msg.id ? 'Copied' : 'Copy'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="prose-action-btn"
+                  onClick={() => onRetry?.(index)}
+                  aria-label="Retry prompt"
+                >
+                  <ArrowClockwise size={14} />
+                  <span>Retry</span>
+                </button>
+              </div>
+            )}
+          </article>
+        )
+      })}
       <div ref={bottomRef} />
     </div>
   )

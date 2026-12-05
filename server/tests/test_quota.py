@@ -1,7 +1,11 @@
 """User quota management tests."""
+from datetime import date
+from unittest.mock import AsyncMock, Mock, patch
+
 import pytest
-from unittest.mock import Mock, patch, AsyncMock
-from services.quota import check_and_increment_quota
+from fastapi.testclient import TestClient
+
+from services.quota import DAILY_LIMIT, check_and_increment_quota, get_quota_status
 
 
 def create_mock_supabase_client():
@@ -138,3 +142,103 @@ async def test_quota_increment_recorded():
         assert result is True
         # Verify update was called (second table() call)
         assert mock_client.table.call_count == 2
+
+
+@pytest.mark.asyncio
+async def test_get_quota_status_returns_used_and_limit_without_incrementing():
+    """get_quota_status returns today's request_count and DAILY_LIMIT without updating."""
+    with patch("services.quota._get_supabase", new_callable=AsyncMock) as mock_get:
+        mock_client = create_mock_supabase_client()
+        today = date.today().isoformat()
+
+        mock_response = Mock()
+        mock_response.data = [{"user_id": "u1", "request_count": 7, "quota_date": today}]
+
+        mock_execute = AsyncMock(return_value=mock_response)
+        mock_eq = Mock()
+        mock_eq.execute = mock_execute
+        mock_select = Mock()
+        mock_select.eq.return_value = mock_eq
+        mock_table = Mock()
+        mock_table.select.return_value = mock_select
+        mock_client.table.return_value = mock_table
+        mock_get.return_value = mock_client
+
+        status = await get_quota_status("u1")
+
+        assert status == {"used": 7, "limit": DAILY_LIMIT, "is_guest": False}
+        mock_table.update.assert_not_called()
+        mock_table.insert.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_get_quota_status_resets_stale_date():
+    """get_quota_status returns used=0 when quota_date is not today."""
+    with patch("services.quota._get_supabase", new_callable=AsyncMock) as mock_get:
+        mock_client = create_mock_supabase_client()
+
+        mock_response = Mock()
+        mock_response.data = [{"user_id": "u1", "request_count": 12, "quota_date": "2000-01-01"}]
+
+        mock_execute = AsyncMock(return_value=mock_response)
+        mock_eq = Mock()
+        mock_eq.execute = mock_execute
+        mock_select = Mock()
+        mock_select.eq.return_value = mock_eq
+        mock_table = Mock()
+        mock_table.select.return_value = mock_select
+        mock_client.table.return_value = mock_table
+        mock_get.return_value = mock_client
+
+        status = await get_quota_status("u1")
+
+        assert status == {"used": 0, "limit": DAILY_LIMIT, "is_guest": False}
+        mock_table.update.assert_not_called()
+        mock_table.insert.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_get_quota_status_new_user_returns_zero():
+    """get_quota_status returns used=0 without inserting when user has no quota row."""
+    with patch("services.quota._get_supabase", new_callable=AsyncMock) as mock_get:
+        mock_client = create_mock_supabase_client()
+
+        mock_response = Mock()
+        mock_response.data = []
+
+        mock_execute = AsyncMock(return_value=mock_response)
+        mock_eq = Mock()
+        mock_eq.execute = mock_execute
+        mock_select = Mock()
+        mock_select.eq.return_value = mock_eq
+        mock_table = Mock()
+        mock_table.select.return_value = mock_select
+        mock_client.table.return_value = mock_table
+        mock_get.return_value = mock_client
+
+        status = await get_quota_status("u_new")
+
+        assert status == {"used": 0, "limit": DAILY_LIMIT, "is_guest": False}
+        mock_table.insert.assert_not_called()
+        mock_table.update.assert_not_called()
+
+
+def test_get_quota_endpoint_returns_status():
+    """GET /quota/ returns quota status JSON for the authenticated user."""
+    from main import app
+    from services.auth import get_current_user
+
+    app.dependency_overrides[get_current_user] = lambda: "u1"
+    try:
+        with patch(
+            "api.user_qs.get_quota_status",
+            new=AsyncMock(return_value={"used": 7, "limit": DAILY_LIMIT, "is_guest": False}),
+        ) as mock_status:
+            client = TestClient(app)
+            response = client.get("/quota/")
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    assert response.json() == {"used": 7, "limit": DAILY_LIMIT, "is_guest": False}
+    mock_status.assert_awaited_once_with("u1")

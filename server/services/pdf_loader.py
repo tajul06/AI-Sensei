@@ -27,6 +27,35 @@ UPLOAD_CHUNK_SIZE = 1024 * 1024  # 1 MB
 DEFAULT_MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_SIZE_MB", "25")) * 1024 * 1024
 
 
+class UnreadablePDFError(Exception):
+    """Raised when a PDF has too little extractable text or too many corrupted pages."""
+
+
+def check_pdf_health(documents: List[Document]) -> dict:
+    """Inspect extracted PDF pages for low character count or encoding errors."""
+    flagged_pages = []
+    total_text = 0
+
+    for idx, doc in enumerate(documents):
+        text = doc.page_content or ""
+        stripped = text.strip()
+        total_text += len(stripped)
+        page = doc.metadata.get("page", idx + 1)
+
+        if len(stripped) < 50:
+            flagged_pages.append({"page": page, "reason": "low_character_count"})
+        elif len(text) > 0 and (text.count("\ufffd") / len(text)) > 0.05:
+            flagged_pages.append({"page": page, "reason": "high_encoding_error_ratio"})
+
+    total_pages = len(documents)
+    if total_pages == 0 or (len(flagged_pages) / total_pages) > 0.8 or total_text < 200:
+        raise UnreadablePDFError(
+            f"PDF appears unreadable ({len(flagged_pages)}/{total_pages} pages flagged, {total_text} chars)."
+        )
+
+    return {"total_pages": total_pages, "flagged_pages": flagged_pages}
+
+
 def _stream_file_to_disk(
     src_file,
     dest_path: Path,
@@ -218,39 +247,55 @@ def save_uploaded_files(uploaded_files) -> List[Tuple[str, str]]:
     return file_entries
 
 
-def _load_with_pypdf(file_path: str) -> List[Document]:
+def get_pdf_page_count(file_path: str) -> int:
+    """Return the total number of pages in a PDF file."""
+    reader = PdfReader(file_path)
+    return len(reader.pages)
+
+
+async def get_pdf_page_count_async(file_path: str) -> int:
+    """Return the total number of pages in a PDF file asynchronously."""
+    return await asyncio.to_thread(get_pdf_page_count, file_path)
+
+
+def _load_with_pypdf(file_path: str, pages: list[int] | None = None) -> List[Document]:
     """Load PDF pages using pypdf directly to avoid langchain_community overhead."""
     reader = PdfReader(file_path)
+    indices = pages if pages is not None else range(len(reader.pages))
     return [
         Document(
-            page_content=page.extract_text() or "",
+            page_content=reader.pages[idx].extract_text() or "",
             metadata={"source": file_path, "page": idx},
         )
-        for idx, page in enumerate(reader.pages)
+        for idx in indices
+        if 0 <= idx < len(reader.pages)
     ]
 
 
-async def load_pdf_documents_async(file_path: str, subject: str) -> List[Document]:
+async def load_pdf_documents_async(
+    file_path: str, subject: str, pages: list[int] | None = None
+) -> List[Document]:
     """
     Load PDF documents asynchronously using appropriate loader based on subject group.
     
     Args:
         file_path: Path to PDF file
         subject: Subject name
+        pages: Optional list of 0-based page indices to load
         
     Returns:
         List of Document objects
     """
     group = group_for_subject(subject)
     
-    logger.info(f"[PDF_LOADER] Loading PDF: {Path(file_path).name} (group: {group})")
+    logger.info(f"[PDF_LOADER] Loading PDF: {Path(file_path).name} (group: {group}, pages={pages})")
     load_start = datetime.now()
     
     # Run blocking PDF loading in thread pool
     if group in ("math", "stem"):
-        documents = await asyncio.to_thread(load_with_pymupdf4llm, file_path)
+        documents = await asyncio.to_thread(load_with_pymupdf4llm, file_path, pages)
     else:
-        documents = await asyncio.to_thread(_load_with_pypdf, file_path)
+        documents = await asyncio.to_thread(_load_with_pypdf, file_path, pages)
     
     load_time = (datetime.now() - load_start).total_seconds()
     logger.info(f"[PDF_LOADER] Loaded {len(documents)} pages in {load_time:.2f}s")
@@ -258,26 +303,29 @@ async def load_pdf_documents_async(file_path: str, subject: str) -> List[Documen
     return documents
 
 
-def load_pdf_documents(file_path: str, subject: str) -> List[Document]:
+def load_pdf_documents(
+    file_path: str, subject: str, pages: list[int] | None = None
+) -> List[Document]:
     """
     Load PDF documents using appropriate loader based on subject group (synchronous version).
     
     Args:
         file_path: Path to PDF file
         subject: Subject name
+        pages: Optional list of 0-based page indices to load
         
     Returns:
         List of Document objects
     """
     group = group_for_subject(subject)
     
-    logger.info(f"[PDF_LOADER] Loading PDF: {Path(file_path).name} (group: {group})")
+    logger.info(f"[PDF_LOADER] Loading PDF: {Path(file_path).name} (group: {group}, pages={pages})")
     load_start = datetime.now()
     
     if group in ("math", "stem"):
-        documents = load_with_pymupdf4llm(file_path)
+        documents = load_with_pymupdf4llm(file_path, pages)
     else:
-        documents = _load_with_pypdf(file_path)
+        documents = _load_with_pypdf(file_path, pages)
     
     load_time = (datetime.now() - load_start).total_seconds()
     logger.info(f"[PDF_LOADER] Loaded {len(documents)} pages in {load_time:.2f}s")

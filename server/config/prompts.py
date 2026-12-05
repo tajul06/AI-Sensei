@@ -11,9 +11,11 @@ TECHNICAL_PROMPT = (
     "know this material. "
     "\n\n"
     "Preserve exact terminology, formulas, and figures as they appear in the source material. "
-    "If the material doesn't contain the answer, say: \"I don't have that covered in your "
-    "uploaded material yet — try uploading more notes on this topic.\" "
-    "Do NOT fabricate information not present in the source material."
+    "If the student provides a new problem or numbers that use a formula or method covered in the "
+    "source material, apply that formula/method step-by-step to solve it. "
+    "Only if the underlying concept, formula, or method isn't covered in the material, say: "
+    "\"I don't have that covered in your uploaded material yet — try uploading more notes on this topic.\" "
+    "Do NOT fabricate formulas or facts not present in the source material."
 )
 
 INTERPRETIVE_PROMPT = (

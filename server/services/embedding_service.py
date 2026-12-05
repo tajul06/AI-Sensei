@@ -9,8 +9,8 @@ import re
 from typing import List
 from datetime import datetime
 
-from config.settings import HF_TOKEN, GOOGLE_API_KEY
-from config.models import EMBEDDING_PROVIDER, HF_EMBEDDING_MODEL, GEMINI_EMBEDDING_MODEL, EMBEDDING_DIMENSION
+from config.settings import GOOGLE_API_KEY
+from config.models import EMBEDDING_PROVIDER, GEMINI_EMBEDDING_MODEL, EMBEDDING_DIMENSION
 from logger import logger
 
 
@@ -41,15 +41,6 @@ def get_embedding_model():
             output_dimensionality=EMBEDDING_DIMENSION,
         )
         logger.info(f"[EMBEDDING] Model ready: {GEMINI_EMBEDDING_MODEL}")
-    elif provider == "huggingface":
-        from langchain_huggingface import HuggingFaceEndpointEmbeddings
-        logger.info("[EMBEDDING] Initializing HuggingFace embedding model...")
-        _embed_model = HuggingFaceEndpointEmbeddings(
-            model=HF_EMBEDDING_MODEL,
-            task="feature-extraction",
-            huggingfacehub_api_token=HF_TOKEN,
-        )
-        logger.info(f"[EMBEDDING] Model ready: {HF_EMBEDDING_MODEL}")
     else:
         raise ValueError(f"Unsupported embedding provider: {EMBEDDING_PROVIDER}")
     

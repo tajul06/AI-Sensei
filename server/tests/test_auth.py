@@ -78,3 +78,18 @@ def test_get_current_user_invalid_token(mock_get_key, mock_decode):
         get_current_user(mock_request, "Bearer invalid_token")
     
     assert exc_info.value.status_code == 401
+
+
+@patch("services.auth._jwks_client.get_signing_key_from_jwt")
+def test_get_current_user_jwks_client_error_returns_401(mock_get_key):
+    """Test JWKS fetch/lookup errors return 401 instead of 500."""
+    from jwt.exceptions import PyJWKClientError
+
+    mock_request = Mock()
+    mock_request.state = Mock()
+    mock_get_key.side_effect = PyJWKClientError("Unable to find a signing key")
+
+    with pytest.raises(HTTPException) as exc_info:
+        get_current_user(mock_request, "Bearer some.rs256.token")
+
+    assert exc_info.value.status_code == 401

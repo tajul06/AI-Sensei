@@ -1,7 +1,10 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
+import { ThemeProvider } from './contexts/ThemeContext'
 import AuthPage from './pages/AuthPage'
 import ChatPage from './pages/ChatPage'
+import DashboardPage from './pages/DashboardPage'
+import './styles/tokens.css'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
@@ -15,21 +18,13 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
         justifyContent: 'center',
         background: 'var(--bg-base)',
         flexDirection: 'column',
-        gap: 16,
+        gap: 14,
       }}>
-        <div style={{
-          width: 48,
-          height: 48,
-          background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
-          borderRadius: 12,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 24,
-          animation: 'typingBounce 1.2s infinite',
-        }}>
-          🎓
-        </div>
+        <img
+          src="/logo.svg"
+          alt="AI Sensei"
+          style={{ width: 40, height: 40, display: 'block' }}
+        />
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Loading AI Sensei…</p>
       </div>
     )
@@ -42,26 +37,52 @@ function AppRoutes() {
   const { user } = useAuth()
   return (
     <Routes>
-      <Route path="/auth" element={user ? <Navigate to="/" replace /> : <AuthPage />} />
+      <Route path="/auth" element={user ? <Navigate to="/dashboard" replace /> : <AuthPage />} />
       <Route
         path="/"
+        element={
+          <ProtectedRoute>
+            <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/chat/:sessionId"
         element={
           <ProtectedRoute>
             <ChatPage />
           </ProtectedRoute>
         }
       />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route
+        path="/chat"
+        element={
+          <ProtectedRoute>
+            <ChatPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   )
 }
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   )
 }

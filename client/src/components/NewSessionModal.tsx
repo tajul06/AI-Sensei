@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { X } from 'lucide-react'
+import { X } from '@phosphor-icons/react'
 import { createSession } from '../lib/api'
-import { SUBJECTS, SUBJECT_ICONS, SUBJECT_COLORS } from '../lib/constants'
+import { SUBJECTS, SUBJECT_COLORS } from '../lib/constants'
 import type { Subject } from '../lib/constants'
 import type { ChatSession } from '../lib/api'
+import SubjectIcon from './SubjectIcon'
 
 interface Props {
   onClose: () => void
@@ -51,7 +52,7 @@ export default function NewSessionModal({ onClose, onCreated, onError }: Props) 
               onChange={e => setSubject(e.target.value as Subject)}
             >
               {SUBJECTS.map(s => (
-                <option key={s} value={s}>{SUBJECT_ICONS[s]} {s}</option>
+                <option key={s} value={s}>{s}</option>
               ))}
             </select>
           </div>
@@ -77,7 +78,7 @@ export default function NewSessionModal({ onClose, onCreated, onError }: Props) 
               justifyContent: 'center',
               fontSize: 24,
             }}>
-              {SUBJECT_ICONS[subject]}
+              <SubjectIcon subject={subject} size={24} />
             </div>
             <div>
               <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: 15 }}>{subject}</div>
