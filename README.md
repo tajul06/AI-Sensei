@@ -2,7 +2,7 @@
 <p align="center">
   <strong>AI-powered study assistant and RAG application for authenticated PDF-based questions and streamed answers.</strong>
   <br />
-  <em>React · FastAPI · LangChain · Pinecone · Google Gemini · Supabase</em>
+  <em>React · FastAPI · LangGraph · Pinecone · NVIDIA NIM · Google Gemini · Supabase</em>
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 |---|---|
 | **PDF Question Answering** | Upload subject PDFs, parse with PyMuPDF4LLM / PyPDF (routing math-heavy and diagram pages to Gemini Vision at 150 DPI), chunk with LangChain, and ask questions scoped to user and subject. |
 | **Streaming Responses** | Stream answers from the async FastAPI backend directly to the React interface with source emission. |
-| **LangChain RAG Pipeline** | Orchestrate query condensation, Pinecone retrieval, reranking, and Google Gemini generation via `RagPipelineService`. |
+| **Bounded LangGraph Agent** | Orchestrate `search_textbook` (Pinecone + Jina Reranker) and safe local SymPy `evaluate_math` via a bounded `StateGraph` (`recursion_limit=10`), using NVIDIA NIM for routing/query-rewriting and Google Gemini for final synthesis. |
 | **Retrieval & Reranking** | Retrieve candidate document chunks from Pinecone and rerank them with Jina AI prior to answer generation. |
 | **Session History** | Persist and retrieve conversation history per subject session backed by Supabase. |
 | **Supabase Authentication** | Secure API endpoints with JWT verification (`get_current_user`) supporting email/password and Google OAuth, plus quota checks. |
@@ -48,11 +48,13 @@
 graph LR
     A[Client<br/>React 19 + Vite] -->|Supabase session| B[Supabase<br/>Auth & History]
     A -->|Bearer API requests| C[FastAPI<br/>Backend API]
-    C --> D[LangChain<br/>RAG Orchestrator]
+    C --> D[LangGraph<br/>Bounded StateGraph]
     D --> E[(Pinecone<br/>Vector Index)]
-    D --> F[Hugging Face<br/>Embeddings]
+    D --> F[Gemini<br/>Embeddings]
     D --> G[Jina AI<br/>Reranker]
-    D --> H[Google Gemini<br/>LLM Generation]
+    D --> I[NVIDIA NIM<br/>Router & Rewrite]
+    D --> J[SymPy<br/>Math Evaluator]
+    D --> H[Google Gemini<br/>Final Synthesis]
 
     classDef client fill:#3B82F6,stroke:#2563EB,color:#fff,stroke-width:2px
     classDef service fill:#10B981,stroke:#059669,color:#fff,stroke-width:2px
@@ -64,12 +66,15 @@ graph LR
     class C,D service
     class B auth
     class E data
-    class F,G,H external
+    class F,G,H,I external
+    class J service
 ```
 
 ### Key Components
 
-- **RAG Pipeline (`server/services/rag_pipeline.py`)**: `RagPipelineService` orchestrates query condensation, Pinecone retrieval, reranking, streaming, and source emission.
+- **LangGraph Agent & Tools (`server/services/agent_graph.py`, `server/services/agent_tools.py`)**: Bounded `StateGraph` (`recursion_limit=10`) with NVIDIA NIM routing/query-rewriting, `search_textbook` (Pinecone + score-preserving Jina Reranker), safe local SymPy `evaluate_math`, and Gemini `generate_final`.
+- **RAG Pipeline (`server/services/rag_pipeline.py`)**: `RagPipelineService` streams LangGraph `v2` custom status events and `generate_final` tokens, persists history, and emits lean `__SOURCES__`.
+- **Container & CI/CD (`server/Dockerfile`, `.github/workflows/docker-ghcr.yml`)**: Multi-stage `python:3.14-slim` image running `uvicorn` on port `8000`, built and pushed with SHA tags to `ghcr.io` for Azure Container Apps.
 - **Vector Store & Ingestion (`server/services/load_vectorstore.py`, `server/services/pdf_loader.py`, `server/config/perser.py`)**: Async PDF loading (`load_with_pymupdf4llm`) with Gemini Vision transcription at 150 DPI for math-heavy/diagram pages, chunking, batched embedding (`create_embeddings_async`), and Pinecone upsertion with serialized concurrent ingestion.
 - **Chat & Auth (`server/services/chat_history.py`, `server/services/chat_sessions.py`)**: Supabase-backed session and message persistence with JWT user authentication (`get_current_user`) and quota checks (`check_and_increment_quota`).
 - **Evaluation (`eval/`)**: Offline evaluation and benchmark harness (`run_eval.py`, `eval_query.py`) for RAG pipeline latency and quality.
