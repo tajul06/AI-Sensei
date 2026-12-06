@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 from typing import Annotated, Any, Callable, Literal, TypedDict
 
 from langchain_core.documents import Document
@@ -85,11 +86,15 @@ def _default_router_llm() -> ChatOpenAI:
 
 
 def _default_final_llm() -> ChatGoogleGenerativeAI:
-    return ChatGoogleGenerativeAI(
-        model=GEMINI_MODEL,
-        api_key=GOOGLE_API_KEY,
-        max_output_tokens=1024,
-    )
+    base_url = (os.getenv("GEMINI_BASE_URL") or "").strip() or None
+    kwargs: dict[str, Any] = {
+        "model": GEMINI_MODEL,
+        "api_key": GOOGLE_API_KEY,
+        "max_output_tokens": 1024,
+    }
+    if base_url:
+        kwargs["base_url"] = base_url
+    return ChatGoogleGenerativeAI(**kwargs)
 
 
 def check_retrieval_quality(
