@@ -5,6 +5,7 @@ Supports both sync and async operations.
 """
 
 import asyncio
+import os
 import re
 from typing import List
 from datetime import datetime
@@ -35,11 +36,15 @@ def get_embedding_model():
     if provider == "gemini":
         from langchain_google_genai import GoogleGenerativeAIEmbeddings
         logger.info("[EMBEDDING] Initializing Gemini embedding model...")
-        _embed_model = GoogleGenerativeAIEmbeddings(
-            model=GEMINI_EMBEDDING_MODEL,
-            google_api_key=GOOGLE_API_KEY,
-            output_dimensionality=EMBEDDING_DIMENSION,
-        )
+        base_url = (os.getenv("GEMINI_BASE_URL") or "").strip() or None
+        kwargs = {
+            "model": GEMINI_EMBEDDING_MODEL,
+            "google_api_key": GOOGLE_API_KEY,
+            "output_dimensionality": EMBEDDING_DIMENSION,
+        }
+        if base_url:
+            kwargs["base_url"] = base_url
+        _embed_model = GoogleGenerativeAIEmbeddings(**kwargs)
         logger.info(f"[EMBEDDING] Model ready: {GEMINI_EMBEDDING_MODEL}")
     else:
         raise ValueError(f"Unsupported embedding provider: {EMBEDDING_PROVIDER}")
