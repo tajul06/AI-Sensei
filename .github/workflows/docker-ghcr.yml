@@ -64,7 +64,8 @@ jobs:
       - name: Update Azure Container App
         run: |
           IMAGE_REPO=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
           az containerapp update \
             --name ai-sensei \
             --resource-group agentic-rag-chatbot \
-            --image "ghcr.io/${IMAGE_REPO}:${{ needs.build-and-push.outputs.version }}"
+            --image "ghcr.io/${IMAGE_REPO}:${SHORT_SHA}"
