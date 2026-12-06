@@ -18,4 +18,4 @@ SUPABASE_URL = _require_env("SUPABASE_URL")
 SUPABASE_SECRET_KEY = _require_env("SUPABASE_SECRET_KEY")
 GUEST_JWT_SECRET = os.getenv("GUEST_JWT_SECRET") or SUPABASE_SECRET_KEY
 JINA_API_KEY = _require_env("JINA_API_KEY")
-NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY")
+NVIDIA_API_KEY = (os.getenv("NVIDIA_API_KEY") or "").strip() or None
