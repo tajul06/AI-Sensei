@@ -87,6 +87,7 @@ def _default_router_llm() -> ChatOpenAI:
 
 def _default_final_llm() -> ChatGoogleGenerativeAI:
     base_url = (os.getenv("GEMINI_BASE_URL") or "").strip() or None
+    cf_token = (os.getenv("CF_AIG_TOKEN") or "").strip() or None
     kwargs: dict[str, Any] = {
         "model": GEMINI_MODEL,
         "api_key": GOOGLE_API_KEY,
@@ -94,6 +95,8 @@ def _default_final_llm() -> ChatGoogleGenerativeAI:
     }
     if base_url:
         kwargs["base_url"] = base_url
+    if cf_token:
+        kwargs["additional_headers"] = {"cf-aig-authorization": f"Bearer {cf_token}"}
     return ChatGoogleGenerativeAI(**kwargs)
 
 

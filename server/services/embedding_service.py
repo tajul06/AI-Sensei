@@ -37,6 +37,7 @@ def get_embedding_model():
         from langchain_google_genai import GoogleGenerativeAIEmbeddings
         logger.info("[EMBEDDING] Initializing Gemini embedding model...")
         base_url = (os.getenv("GEMINI_BASE_URL") or "").strip() or None
+        cf_token = (os.getenv("CF_AIG_TOKEN") or "").strip() or None
         kwargs = {
             "model": GEMINI_EMBEDDING_MODEL,
             "google_api_key": GOOGLE_API_KEY,
@@ -44,6 +45,8 @@ def get_embedding_model():
         }
         if base_url:
             kwargs["base_url"] = base_url
+        if cf_token:
+            kwargs["additional_headers"] = {"cf-aig-authorization": f"Bearer {cf_token}"}
         _embed_model = GoogleGenerativeAIEmbeddings(**kwargs)
         logger.info(f"[EMBEDDING] Model ready: {GEMINI_EMBEDDING_MODEL}")
     else:
