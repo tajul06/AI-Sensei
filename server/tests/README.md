@@ -30,20 +30,39 @@ pytest --cov=. --cov-report=html
 
 ```
 tests/
-├── conftest.py                    # Shared fixtures and configuration
-├── test_auth.py                   # Authentication service tests (5 tests) ✅
-├── test_chat_sessions.py          # Chat session management tests (5 tests) ✅
-├── test_document_processing.py    # Document loading and embedding tests (7 tests) ✅
-├── test_fastapi.py                # Basic FastAPI integration tests (1 test) ✅
-├── test_health.py                 # Health check endpoint tests (3 tests) ✅
-├── test_integration_api.py        # Full API integration tests (7 tests)
-├── test_pinecone_client.py        # Vector database client tests (4 tests)
-├── test_query_pipeline.py         # RAG query pipeline tests (6 tests)
-├── test_quota.py                  # User quota management tests (3 tests)
-├── test_rate_limiting.py          # Rate limiting tests (3 tests) ✅
-├── test_reranker.py               # Document reranking tests (3 tests) ✅
-├── test_stream.py                 # LangChain streaming tests (3 tests)
-└── test_subject_validation.py     # Subject validation tests (4 tests)
+├── conftest.py                         # Shared fixtures and configuration
+├── test_agent_graph.py                 # Bounded LangGraph agent & routing tests
+├── test_auth.py                        # Authentication service tests
+├── test_chat_sessions.py               # Chat session management tests
+├── test_concurrent_upload_collision.py # Concurrent PDF upload locking tests
+├── test_document_processing.py         # Document loading and chunking tests
+├── test_embedding_service.py           # Gemini embedding service tests
+├── test_eval_query.py                  # Eval query endpoint tests
+├── test_evaluate_math.py               # SymPy math tool safety & evaluation tests
+├── test_fastapi.py                     # Basic FastAPI integration tests
+├── test_guest_auth.py                  # Guest JWT issuance & verification tests
+├── test_guest_cleanup.py               # Guest namespace cleanup tests
+├── test_guest_hybrid_retrieval.py      # Guest demo + user namespace retrieval tests
+├── test_guest_persistence.py           # Guest session/message persistence tests
+├── test_guest_store_and_quota.py       # Guest in-memory store & quota tests
+├── test_guest_upload_caps.py           # Guest PDF upload cap tests
+├── test_health.py                      # Health check endpoint tests
+├── test_ingestion_health.py            # Ingestion health & vision routing tests
+├── test_integration_api.py             # Full API integration tests
+├── test_memory_optimization.py         # Memory optimization & batching tests
+├── test_path_traversal_security.py     # Filename sanitization & path traversal tests
+├── test_pinecone_client.py             # Vector database client tests
+├── test_query_pipeline.py              # RAG query pipeline tests
+├── test_quota.py                       # User quota management tests
+├── test_rag_citations.py               # Citation formatting & source emission tests
+├── test_rag_pipeline.py                # RagPipelineService streaming tests
+├── test_rate_limiting.py               # Rate limiting tests
+├── test_reranker.py                    # Document reranking tests
+├── test_reranker_scores.py             # Score-preserving reranker tests
+├── test_security_standalone.py         # Standalone security validation tests
+├── test_stream.py                      # LangChain streaming tests
+├── test_subject_validation.py          # Subject validation tests
+└── test_uploaded_files.py              # Uploaded files list/delete endpoint tests
 ```
 
 ## Running Tests
