@@ -4,11 +4,11 @@ from pathlib import Path
 
 load_dotenv(dotenv_path=Path(__file__).resolve().parents[1] / ".env")
 
-def _require_env(name:str) -> str:
-    value = os.getenv(name)
+def _require_env(name: str) -> str:
+    value = (os.getenv(name) or "").strip()
     if not value:
         raise RuntimeError(f"Environment variable '{name}' is required but not set.")
-    
+
     return value
 
 PINECONE_API_KEY = _require_env("PINECONE_API_KEY")
