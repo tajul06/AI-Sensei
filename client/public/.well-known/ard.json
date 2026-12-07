@@ -1,0 +1,12 @@
+{
+  "version": "1.0",
+  "name": "AI Sensei",
+  "description": "Your personal AI study companion. Upload your PDFs and ask questions to get instant answers.",
+  "resources": [
+    {
+      "name": "llms.txt",
+      "url": "/llms.txt",
+      "type": "text/markdown"
+    }
+  ]
+}
