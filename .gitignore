@@ -8,10 +8,11 @@ trial_front/
 
 client/node_modules/
 client/dist/
+**/.vite/
 server/clear_vect.py
 SKILL.md
-graphify-out 
-frontend 
+graphify-out/
+frontend/
 references
 assets
 .github/copilot-instructions
@@ -20,6 +21,7 @@ assets
 # IDE / Agent / OS
 .vscode/
 .agents/
+.claude/
 ~/
 
 # Test & coverage artifacts
@@ -29,6 +31,7 @@ assets
 htmlcov/
 
 # Local uploads, test PDFs, and generated eval outputs
+uploaded_docs/
 server/uploaded_docs/
 test pdf/
 eval/eval_results.csv
@@ -55,5 +58,3 @@ CHAT_SESSIONS_STATUS.md
 SECURITY_AUDIT_PATH_TRAVERSAL.md
 TEST_RESULTS.md
 TEST_SUITE_SUMMARY.md
-
-docs/superpowers/

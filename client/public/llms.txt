@@ -1,0 +1,8 @@
+# AI Sensei
+
+> Your personal AI study companion. Upload your PDFs and ask questions to get instant answers.
+
+## Links
+
+- [Home](/)
+- [Chat](/chat)

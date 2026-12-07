@@ -104,7 +104,7 @@ graph LR
 
 - **Python**: `3.14` (see `.python-version`)
 - **Node.js**: `20+` and `npm`
-- **External Services**: Credentials for Supabase, Pinecone, Google Gemini, Hugging Face, and Jina AI
+- **External Services**: Credentials for Supabase, Pinecone, Google Gemini, and Jina AI (plus optional NVIDIA NIM for query routing/rewriting)
 
 ### 1. Backend Setup
 
@@ -116,17 +116,23 @@ pip install -r server/requirements.txt
 
 ### 2. Configuration
 
-Create `server/.env`:
+Create `server/.env` (see [server/.env.example](server/.env.example)):
 
 ```dotenv
 PINECONE_API_KEY=your-pinecone-api-key
 PINECONE_INDEX_NAME=your-pinecone-index
 GOOGLE_API_KEY=your-google-api-key
-HF_TOKEN=your-huggingface-token
+JINA_API_KEY=your-jina-api-key
 SUPABASE_URL=https://your-project-ref.supabase.co
 SUPABASE_SECRET_KEY=your-supabase-secret-key
-JINA_API_KEY=your-jina-api-key
-VOYAGE_API_KEY=your-voyage-api-key
+
+# Optional: NVIDIA NIM router & query rewriter
+NVIDIA_API_KEY=your-nvidia-nim-api-key
+NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1
+NVIDIA_MODEL=nvidia/nemotron-3.5-lightning-30b-a3b
+
+# Optional: Guest JWT secret (defaults to SUPABASE_SECRET_KEY)
+GUEST_JWT_SECRET=
 ```
 
 Copy `client/.env.example` to `client/.env` (or create `client/.env`):
@@ -139,10 +145,11 @@ VITE_API_BASE_URL=http://localhost:8000
 
 ### 3. Run Locally
 
-Start the backend:
+Start the backend from `server/`:
 
 ```powershell
-uvicorn server.main:app --reload
+cd server
+uvicorn main:app --reload
 ```
 
 Start the client in a separate terminal:
@@ -162,11 +169,12 @@ npm run dev
 
 ## API Reference
 
-All application endpoints except `GET /health` require `Authorization: Bearer <supabase_access_token>`.
+All application endpoints except `GET /health` and `POST /auth/guest` require `Authorization: Bearer <token>` (Supabase user JWT or guest JWT).
 
 | Method | Path | Description | Auth |
 |---|---|---|---|
 | `GET`, `HEAD` | `/health` | API health check. | Public |
+| `POST` | `/auth/guest` | Issue a temporary guest JWT for Try Demo mode (5/hour). | Public |
 | `POST` | `/upload_pdf/` | Upload, chunk, and index subject PDFs. | Bearer |
 | `POST` | `/ask/` | Condense question, retrieve, rerank, and stream answer. | Bearer |
 | `GET` | `/uploaded_files/` | List uploaded files for a subject. | Bearer |
@@ -201,12 +209,16 @@ Run the offline RAG evaluation and benchmark scripts in `eval/` (`run_eval.py`, 
 |---|---|---|
 | `PINECONE_API_KEY` | Pinecone API key | Required |
 | `PINECONE_INDEX_NAME` | Pinecone vector index name | Required |
-| `GOOGLE_API_KEY` | Google Gemini API key | Required |
-| `HF_TOKEN` | Hugging Face inference token for embeddings | Required |
+| `GOOGLE_API_KEY` | Google Gemini API key (generation, vision, embeddings) | Required |
+| `JINA_API_KEY` | Jina AI reranking API key | Required |
 | `SUPABASE_URL` | Supabase project endpoint | Required |
 | `SUPABASE_SECRET_KEY` | Supabase service secret key | Required |
-| `JINA_API_KEY` | Jina AI reranking API key | Required |
-| `VOYAGE_API_KEY` | Voyage AI embedding API key | Required |
+| `NVIDIA_API_KEY` | NVIDIA NIM API key for router/query-rewriting | Optional |
+| `NVIDIA_BASE_URL` | NVIDIA NIM OpenAI-compatible base URL | Optional (default: `https://integrate.api.nvidia.com/v1`) |
+| `NVIDIA_MODEL` | NVIDIA NIM model identifier | Optional (default: `meta/llama-3.3-70b-instruct`) |
+| `GUEST_JWT_SECRET` | Secret used to sign/verify guest JWTs | Optional (defaults to `SUPABASE_SECRET_KEY`) |
+| `GEMINI_BASE_URL` | Custom Gemini base URL (e.g., Cloudflare AI Gateway) | Optional |
+| `CF_AIG_TOKEN` | Cloudflare AI Gateway auth token | Optional |
 | `MAX_UPLOAD_SIZE_MB` | Maximum PDF upload size in MB | Optional (default: `25`) |
 
 ### Frontend (`client/.env`)
@@ -226,7 +238,7 @@ Run the offline RAG evaluation and benchmark scripts in `eval/` (`run_eval.py`, 
 | **Client** | React 19, TypeScript, Vite, React Router, Supabase JS, Lucide React |
 | **Client Rendering** | React Markdown, remark-gfm, remark-math, rehype-katex, KaTeX |
 | **Backend** | Python 3.14, FastAPI, Uvicorn, Pydantic, SlowAPI |
-| **AI & Orchestration** | LangChain (Core, Community, Classic, Splitters), Google Gemini (`langchain-google-genai`), Hugging Face, Jina AI |
+| **AI & Orchestration** | LangGraph, LangChain (Core, Community, Classic, Splitters), Google Gemini (`langchain-google-genai`), NVIDIA NIM (`langchain-openai`), Jina AI, SymPy |
 | **Vector & Storage** | Pinecone (Vector Index), Supabase (PostgreSQL Auth & Chat History) |
 | **Document Processing** | PyMuPDF4LLM (`pymupdf4llm`), PyPDFLoader, RecursiveCharacterTextSplitter |
 
@@ -269,7 +281,8 @@ Ai Sensei/
 ### Backend
 
 ```powershell
-pytest server/tests
+$env:PYTHONPATH="server"
+pytest server/tests -m "not integration"
 ```
 
 ### Frontend
@@ -294,12 +307,13 @@ The client is configured for Vercel deployment with `client/vercel.json`:
 - **Output Directory**: `dist`
 - **Environment Variables**: Configure `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_API_BASE_URL`.
 
-### Backend
+### Backend (Docker / Azure Container Apps)
 
-Deploy the FastAPI application using any container or Python service:
+Build and run the multi-stage container defined in [server/Dockerfile](server/Dockerfile) (automated CI/CD pushes SHA-tagged images to `ghcr.io` via [.github/workflows/docker-ghcr.yml](.github/workflows/docker-ghcr.yml)), or run directly from `server/`:
 
 ```powershell
-uvicorn server.main:app --host 0.0.0.0 --port 8000
+cd server
+uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
 Set `VITE_API_BASE_URL` in the frontend to point to the deployed backend URL.
@@ -308,7 +322,7 @@ Set `VITE_API_BASE_URL` in the frontend to point to the deployed backend URL.
 
 ## Limitations
 
-- **External Service Dependencies**: Requires active Google Gemini, Pinecone, Supabase, Hugging Face, and Jina AI credentials and network access; offline/local-only LLM execution is not supported out of the box.
+- **External Service Dependencies**: Requires active Google Gemini, Pinecone, Supabase, and Jina AI credentials (plus optional NVIDIA NIM) and network access; offline/local-only LLM execution is not supported out of the box.
 
 ---
 

@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-Set `VITE_API_URL` in `client/.env` if pointing to a remote backend (defaults to `http://localhost:8000`).
+Set `VITE_API_BASE_URL` in `client/.env` if pointing to a remote backend (defaults to `http://localhost:8000`).
 
 ## Build & Test
 
